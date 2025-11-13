@@ -1,0 +1,116 @@
+# ============================================
+# .gitignore para Tienda E-commerce PHP
+# ============================================
+
+# Composer
+/vendor/
+composer.phar
+composer.lock
+
+# Variables de entorno y configuración sensible
+.env
+.env.local
+.env.production
+.env.*.local
+/Config/config.local.php
+
+# Archivos temporales
+/tmp/*
+!/tmp/.gitkeep
+/temp/*
+*.tmp
+*.temp
+*.log
+*.cache
+
+# Logs
+/logs/*
+!/logs/.gitkeep
+error.log
+debug.log
+php_error.log
+
+# Archivos subidos por usuarios
+/Assets/img/productos/*
+!/Assets/img/productos/.gitkeep
+/Assets/img/categorias/*
+!/Assets/img/categorias/.gitkeep
+/Assets/img/usuarios/*
+!/Assets/img/usuarios/.gitkeep
+/uploads/*
+!/uploads/.gitkeep
+
+# Archivos de respaldo de base de datos
+*.sql.gz
+*.sql.zip
+/database/backups/*
+!/database/backups/.gitkeep
+
+# IDEs y editores
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+nbproject/private/
+nbproject/project.properties
+nbproject/project.xml
+
+# Sistemas operativos
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# Archivos de desarrollo
+/node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Archivos de caché
+.cache/
+*.cache
+/cache/*
+!/cache/.gitkeep
+
+# Archivos de sesión
+/sessions/*
+!/sessions/.gitkeep
+
+# PHPUnit y tests
+/vendor/
+phpunit.xml
+.phpunit.result.cache
+/coverage/
+
+# Archivos de compilación y distribución
+/dist/
+/build/
+*.min.js
+*.min.css
+
+# Archivos sensibles
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Archivos de sistema
+*.pid
+*.seed
+*.pid.lock
+
+# Archivos varios
+*.bak
+*.backup
+*.old
+*.orig

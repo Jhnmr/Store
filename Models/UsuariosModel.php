@@ -11,8 +11,8 @@ class UsuariosModel extends Query
 
     public function validarLogin($email)
     {
-        $sql = "SELECT * FROM usuarios WHERE email = '$email'";
-        return $this->select($sql);
+        $sql = "SELECT * FROM usuarios WHERE email = ?";
+        return $this->select($sql, [$email]);
     }
 
     public function registrarCliente($datos)

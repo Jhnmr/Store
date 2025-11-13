@@ -35,31 +35,31 @@ class PrincipalModel extends Query
 
     public function getProducto($id)
     {
-        $sql = "SELECT p.*, c.nombre as categoria FROM productos p 
-                INNER JOIN categorias c ON p.id_categoria = c.id 
-                WHERE p.id = $id AND p.estado = 1";
-        return $this->select($sql);
+        $sql = "SELECT p.*, c.nombre as categoria FROM productos p
+                INNER JOIN categorias c ON p.id_categoria = c.id
+                WHERE p.id = ? AND p.estado = 1";
+        return $this->select($sql, [$id]);
     }
 
     public function getProductosRelacionados($categoria_id)
     {
-        $sql = "SELECT p.*, c.nombre as categoria FROM productos p 
-                INNER JOIN categorias c ON p.id_categoria = c.id 
-                WHERE p.id_categoria = $categoria_id AND p.estado = 1 LIMIT 4";
-        return $this->selectAll($sql);
+        $sql = "SELECT p.*, c.nombre as categoria FROM productos p
+                INNER JOIN categorias c ON p.id_categoria = c.id
+                WHERE p.id_categoria = ? AND p.estado = 1 LIMIT 4";
+        return $this->selectAll($sql, [$categoria_id]);
     }
 
     public function getCategoria($id)
     {
-        $sql = "SELECT * FROM categorias WHERE id = $id AND estado = 1";
-        return $this->select($sql);
+        $sql = "SELECT * FROM categorias WHERE id = ? AND estado = 1";
+        return $this->select($sql, [$id]);
     }
 
     public function getProductosCategoria($categoria_id)
     {
-        $sql = "SELECT p.*, c.nombre as categoria FROM productos p 
-                INNER JOIN categorias c ON p.id_categoria = c.id 
-                WHERE p.id_categoria = $categoria_id AND p.estado = 1";
-        return $this->selectAll($sql);
+        $sql = "SELECT p.*, c.nombre as categoria FROM productos p
+                INNER JOIN categorias c ON p.id_categoria = c.id
+                WHERE p.id_categoria = ? AND p.estado = 1";
+        return $this->selectAll($sql, [$categoria_id]);
     }
 } 
