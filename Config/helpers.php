@@ -76,4 +76,82 @@ class Helpers
     {
         unlink('assets/images/' . $folder . $name);
     }
+
+    /**
+     * Generar token CSRF
+     */
+    public function generateCSRFToken()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+            $_SESSION['csrf_token_time'] = time();
+        }
+
+        return $_SESSION['csrf_token'];
+    }
+
+    /**
+     * Validar token CSRF
+     */
+    public function validateCSRFToken($token)
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        // Verificar que existe el token en sesión
+        if (empty($_SESSION['csrf_token'])) {
+            return false;
+        }
+
+        // Verificar que el token no haya expirado (1 hora)
+        if (!empty($_SESSION['csrf_token_time'])) {
+            $tiempo_transcurrido = time() - $_SESSION['csrf_token_time'];
+            if ($tiempo_transcurrido > 3600) {
+                unset($_SESSION['csrf_token']);
+                unset($_SESSION['csrf_token_time']);
+                return false;
+            }
+        }
+
+        // Comparar tokens de forma segura
+        return hash_equals($_SESSION['csrf_token'], $token);
+    }
+
+    /**
+     * Obtener campo oculto con token CSRF para formularios
+     */
+    public function csrfField()
+    {
+        $token = $this->generateCSRFToken();
+        return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars($token) . '">';
+    }
+
+    /**
+     * Obtener meta tag con token CSRF para AJAX
+     */
+    public function csrfMeta()
+    {
+        $token = $this->generateCSRFToken();
+        return '<meta name="csrf-token" content="' . htmlspecialchars($token) . '">';
+    }
+
+    /**
+     * Regenerar token CSRF
+     */
+    public function regenerateCSRFToken()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        $_SESSION['csrf_token_time'] = time();
+
+        return $_SESSION['csrf_token'];
+    }
 }
