@@ -44,7 +44,7 @@ class ProductController extends Controller
             ->when($search !== '', function (Builder $query) use ($search) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
                 $query->where(fn (Builder $query) => $query
-                    ->where('name', 'like', $like)
+                    ->whereJsonLike('name', $like)
                     ->orWhere('brand', 'like', $like)
                     ->orWhereHas('variants', fn (Builder $query) => $query->where('sku', 'like', $like)));
             })

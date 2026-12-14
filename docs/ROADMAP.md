@@ -52,6 +52,7 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Términos y condiciones, privacidad y devoluciones (plantillas editables)
 - [x] SEO (URLs amigables, sitemap)
 - [x] Copias de seguridad y guía de publicación (`docs/PUBLICAR.md`)
+- [x] Probar la tienda en local con un solo comando y datos de prueba (`docs/PROBAR-EN-LOCAL.md`)
 - [ ] Contratar hosting y dominio, y publicar (lo hace el dueño con la guía)
 
 ## Después del lanzamiento

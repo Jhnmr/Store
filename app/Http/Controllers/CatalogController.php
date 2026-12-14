@@ -42,7 +42,7 @@ class CatalogController extends Controller
             ->when($filters['q'] ?? null, function (Builder $query, string $term) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
                 $query->where(fn (Builder $query) => $query
-                    ->where('name', 'like', $like)
+                    ->whereJsonLike('name', $like)
                     ->orWhere('brand', 'like', $like)
                     ->orWhereHas('variants', fn (Builder $query) => $query->where('sku', 'like', $like)));
             })

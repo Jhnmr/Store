@@ -10,4 +10,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# PHP corre con el mismo usuario que tu sesión de Linux, así los archivos que crea
+# (vendor/, storage/) siguen siendo tuyos y la tienda puede escribir sus registros.
+ARG UID=1000
+ARG GID=1000
+RUN groupmod -o -g "${GID}" www-data && usermod -o -u "${UID}" -g "${GID}" www-data
+
+ENV COMPOSER_HOME=/tmp/composer
 WORKDIR /var/www/html
