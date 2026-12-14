@@ -4,7 +4,7 @@ Tienda en línea modular y parametrizable hecha con **Laravel 13** y **Bootstrap
 una tienda de productos (ropa, calzado…) o de servicios: nombre, colores, logo, países, monedas e idiomas se
 configuran sin tocar código.
 
-> Estado: **fase 1 de 6** (base del proyecto). Ver [docs/ROADMAP.md](docs/ROADMAP.md) para lo que falta y
+> Estado: **fase 2 de 6** (usuarios, roles y panel). Ver [docs/ROADMAP.md](docs/ROADMAP.md) para lo que falta y
 > [docs/HISTORIAL.md](docs/HISTORIAL.md) para lo que se ha hecho.
 
 ## Qué incluye hoy
@@ -14,6 +14,9 @@ configuran sin tocar código.
 - Tipo de cambio actualizado a diario o fijado a mano por el administrador.
 - Español e inglés, con selector de país e idioma.
 - Ajustes de tienda y tema (colores, bordes, tipografía, logo).
+- Cuentas de cliente con verificación de correo y recuperación de contraseña.
+- Panel de administración (`/admin`) con ajustes, diseño, países, idiomas, monedas, usuarios, roles y registro de actividad.
+- Roles: administrador, empleado, editor y cliente, y los que quieras crear.
 - Cabeceras de seguridad y pruebas automáticas.
 
 ## Requisitos
@@ -33,6 +36,8 @@ docker compose up -d --build
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
+docker compose exec app php artisan storage:link
+docker compose exec app php artisan store:create-admin
 npm install && npm run build
 ```
 
@@ -46,6 +51,8 @@ cp .env.example .env          # ajustar DB_* con los datos de tu MySQL
 composer install
 php artisan key:generate
 php artisan migrate --seed
+php artisan storage:link
+php artisan store:create-admin   # crea tu usuario administrador
 npm install && npm run build
 php artisan serve             # http://localhost:8000
 ```
@@ -57,6 +64,7 @@ php artisan serve             # http://localhost:8000
 | `php artisan test` | Ejecuta las pruebas automáticas |
 | `vendor/bin/pint` | Ordena el estilo del código |
 | `php artisan rates:update` | Actualiza los tipos de cambio automáticos |
+| `php artisan store:create-admin` | Crea un usuario administrador |
 | `php artisan schedule:work` | Ejecuta las tareas programadas (tipo de cambio diario a las 06:00) |
 
 En producción, el programador de tareas se activa con un cron que ejecute `php artisan schedule:run` cada minuto.
@@ -65,7 +73,9 @@ En producción, el programador de tareas se activa con un cron que ejecute `php 
 
 | Carpeta | Contenido |
 | --- | --- |
-| `app/Models` | País, moneda, idioma y ajustes |
+| `app/Models` | Usuario, país, moneda, idioma, ajustes y registro de actividad |
+| `app/Http/Controllers/Admin` | Panel de administración |
+| `app/Support/Permissions.php` | Lista de permisos y roles |
 | `app/Services/Currency` | Conversión y formato de precios, proveedores de tipo de cambio |
 | `app/Support` | Ajustes de tienda, tema y país/idioma actual |
 | `config/store.php` | Valores por defecto de la tienda |

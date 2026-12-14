@@ -25,6 +25,9 @@ class Theme
         return [
             '--bs-primary' => $primary,
             '--bs-primary-rgb' => self::rgb($primary),
+            '--bs-link-color' => $primary,
+            '--bs-link-color-rgb' => self::rgb($primary),
+            '--bs-link-hover-color' => $primary,
             '--bs-secondary' => $secondary,
             '--bs-secondary-rgb' => self::rgb($secondary),
             '--bs-body-bg' => $color('background_color'),

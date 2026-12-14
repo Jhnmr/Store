@@ -2,6 +2,22 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-14 · Fase 2: usuarios, roles y panel
+
+- Cuentas con Laravel Fortify: registro, inicio de sesión, verificación de correo, recuperación y cambio de
+  contraseña. Contraseñas de mínimo 10 caracteres con letras y números; 5 intentos por minuto.
+- Las cuentas se pueden desactivar; una cuenta desactivada no puede iniciar sesión.
+- Roles y permisos con spatie/laravel-permission: administrador (todo), empleado (catálogo y pedidos),
+  editor (contenido, países e idiomas) y cliente. Se pueden crear roles nuevos desde el panel.
+- Protecciones contra escalar privilegios: nadie reparte permisos que no tiene, solo un administrador da o
+  quita el rol de administrador y siempre queda al menos un administrador activo.
+- Panel de administración con ajustes de la tienda, diseño (colores, bordes, tipografía, logo, ícono),
+  países, idiomas, monedas y tipos de cambio, usuarios, roles y registro de actividad.
+- Registro de actividad: inicios y cierres de sesión, intentos fallidos (sin la contraseña) y cada cambio
+  hecho en el panel con su valor anterior y nuevo.
+- Comando `php artisan store:create-admin` para crear el primer administrador.
+- Panel y correos traducidos a español e inglés.
+
 ## 2026-12-14 · Fase 1: nueva base en Laravel
 
 - Se reemplazó el código anterior (MVC propio en PHP) por un proyecto limpio en **Laravel 13**.

@@ -24,14 +24,24 @@
             </a>
 
             @include('partials.preferences')
+
+            <div class="ms-3 d-flex align-items-center gap-2">
+                @auth
+                    @can(\App\Support\Permissions::ADMIN_ACCESS)
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.dashboard') }}">{{ __('Panel') }}</a>
+                    @endcan
+                    <a class="btn btn-sm btn-outline-primary" href="{{ route('account') }}">{{ __('Mi cuenta') }}</a>
+                @else
+                    <a class="btn btn-sm btn-link" href="{{ route('login') }}">{{ __('Iniciar sesión') }}</a>
+                    <a class="btn btn-sm btn-primary" href="{{ route('register') }}">{{ __('Crear cuenta') }}</a>
+                @endauth
+            </div>
         </nav>
     </header>
 
     <main class="flex-grow-1 py-5">
         <div class="container">
-            @if ($errors->any())
-                <div class="alert alert-warning" role="alert">{{ $errors->first() }}</div>
-            @endif
+            <x-status />
 
             @yield('content')
         </div>

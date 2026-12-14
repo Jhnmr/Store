@@ -36,6 +36,17 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => ['active' => false]);
+    }
+
+    /** Usuario con un rol (los roles se crean con RolesSeeder). */
+    public function withRole(string $role): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->assignRole($role));
+    }
+
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [

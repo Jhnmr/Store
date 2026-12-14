@@ -10,13 +10,14 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Cabeceras de seguridad
 - [x] Docker para desarrollo local y pruebas en GitHub Actions
 
-## Fase 2 · Usuarios, roles y seguridad
-- [ ] Registro, inicio de sesión, verificación de correo y recuperación de contraseña
-- [ ] Roles y permisos: administrador, empleado, cliente; permisos por módulo (p. ej. editor de contenido e idiomas)
-- [ ] Comando para crear el primer administrador
-- [ ] Límite de intentos de inicio de sesión
-- [ ] Panel de administración: ajustes de tienda, países, idiomas y tipos de cambio
-- [ ] Registro de actividad (logs)
+## Fase 2 · Usuarios, roles y seguridad (terminada)
+- [x] Registro, inicio de sesión, verificación de correo y recuperación de contraseña
+- [x] Roles y permisos: administrador, empleado, editor, cliente; permisos por módulo
+- [x] Comando para crear el primer administrador (`php artisan store:create-admin`)
+- [x] Límite de intentos de inicio de sesión
+- [x] Panel de administración: ajustes, diseño, países, idiomas, monedas, usuarios, roles
+- [x] Registro de actividad (logs)
+- [ ] Pendiente para más adelante: verificación en dos pasos para el personal
 
 ## Fase 3 · Catálogo e inventario
 - [ ] Categorías y subcategorías

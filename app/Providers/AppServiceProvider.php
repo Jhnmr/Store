@@ -2,13 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\Currency\ExchangeRateProvider;
 use App\Services\Currency\OpenExchangeRateApiProvider;
 use App\Services\Currency\PriceFormatter;
+use App\Support\Permissions;
 use App\Support\Settings;
 use App\Support\StoreContext;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // El rol administrador tiene siempre todos los permisos, también los que se agreguen después.
+        Gate::before(fn (User $user) => $user->hasRole(Permissions::ROLE_ADMIN) ? true : null);
+
+        // Contraseñas: mínimo 10 caracteres con letras y números.
+        Password::defaults(fn () => Password::min(10)->letters()->numbers());
+
         // @price($montoEnMonedaBase) muestra el precio en la moneda del país actual.
         Blade::directive('price', fn (string $expression) => "<?php echo e(app(\App\Services\Currency\PriceFormatter::class)->display({$expression}, app(\App\Support\StoreContext::class)->country())); ?>");
     }

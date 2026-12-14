@@ -26,5 +26,17 @@ su tasa e indicador de "precio con impuesto incluido", listos para activar (Nica
 cuando el negocio se registre.
 
 ## 2026-12-14 · Sin administrador por defecto
-El proyecto anterior traía `admin@tienda.com` con contraseña `password`. El administrador se creará con un
-comando que pide la contraseña (fase 2).
+El proyecto anterior traía `admin@tienda.com` con contraseña `password`. El administrador se crea con
+`php artisan store:create-admin`, que pide la contraseña sin mostrarla.
+
+## 2026-12-14 · Fortify y spatie/laravel-permission para cuentas y permisos
+Fortify da el inicio de sesión, registro y contraseñas sin imponer un diseño, así las pantallas usan el mismo
+Bootstrap y tema de la tienda. spatie/laravel-permission es el paquete de roles más usado en Laravel. La lista de
+permisos vive en `App\Support\Permissions`; el administrador los tiene todos siempre, incluso los que se
+agreguen después.
+
+## 2026-12-14 · Logos solo en PNG, JPG o WebP
+No se aceptan SVG porque pueden llevar código que se ejecuta en el navegador.
+
+## 2026-12-14 · Verificación en dos pasos, más adelante
+Fortify la trae lista, pero necesita pantallas propias. Se activará para el personal antes del lanzamiento.
