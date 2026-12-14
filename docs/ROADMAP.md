@@ -48,7 +48,14 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 
 ## Fase 6 · Extras y lanzamiento
 - [x] Cupones, reseñas, dashboard y reportes (PDF/Excel)
-- [ ] Editor de diseño en el panel; exportar/importar el perfil de la tienda
-- [ ] Términos y condiciones, privacidad y devoluciones
-- [ ] SEO (URLs amigables, sitemap)
-- [ ] Hosting, dominio, HTTPS y copias de seguridad
+- [x] Editor de diseño en el panel; exportar/importar el perfil de la tienda
+- [x] Términos y condiciones, privacidad y devoluciones (plantillas editables)
+- [x] SEO (URLs amigables, sitemap)
+- [x] Copias de seguridad y guía de publicación (`docs/PUBLICAR.md`)
+- [ ] Contratar hosting y dominio, y publicar (lo hace el dueño con la guía)
+
+## Después del lanzamiento
+- [ ] Verificación en dos pasos para el personal
+- [ ] Zonas y precios de envío reales; conectar una transportadora
+- [ ] Conectar una pasarela de pago cuando haya contrato (BAC, Pagadito o PayPal)
+- [ ] Factura electrónica cuando el negocio tenga RUC

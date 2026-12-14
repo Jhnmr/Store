@@ -32,6 +32,10 @@ configuran sin tocar código.
 - Comprobante del pedido en PDF (no es factura fiscal).
 - Cupones de descuento (porcentaje, monto fijo o envío gratis) con vigencia, compra mínima y límites de uso.
 - Reseñas de productos de clientes que compraron, publicadas después de moderarlas.
+- Páginas editables (términos, privacidad, devoluciones y las que quieras) con plantillas iniciales.
+- SEO: descripción y Open Graph por página, datos estructurados de producto, `sitemap.xml` y `robots.txt`.
+- Clonar la tienda: exportar e importar su perfil (ajustes, diseño, países, monedas, idiomas y páginas).
+- Copias de seguridad diarias y guía para publicarla en [`docs/PUBLICAR.md`](docs/PUBLICAR.md).
 - Inicio del panel con pendientes del día y ventas de 30 días; reportes de ventas por periodo en PDF y Excel.
 - Cabeceras de seguridad y pruebas automáticas.
 
@@ -81,6 +85,9 @@ php artisan serve             # http://localhost:8000
 | `vendor/bin/pint` | Ordena el estilo del código |
 | `php artisan rates:update` | Actualiza los tipos de cambio automáticos |
 | `php artisan store:create-admin` | Crea un usuario administrador |
+| `php artisan store:backup` | Copia de seguridad de la base de datos y los archivos subidos |
+| `php artisan store:export-profile perfil.json` | Exporta el perfil de la tienda (para clonarla) |
+| `php artisan store:import-profile perfil.json` | Importa un perfil de tienda |
 | `php artisan db:seed --class=DemoCatalogSeeder` | Carga productos de ejemplo (ropa y calzado) y zonas de envío de ejemplo |
 | `php artisan db:seed --class=DemoServicesSeeder` | Carga servicios de ejemplo y un horario de atención |
 | `php artisan storage:link` | Publica las imágenes subidas (se ejecuta una vez) |

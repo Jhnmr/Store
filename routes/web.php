@@ -8,8 +8,10 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderPaymentController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ProductReviewController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +23,12 @@ Route::get('/tienda/{category:slug}', [CatalogController::class, 'index'])->name
 Route::get('/producto/{product:slug}', [CatalogController::class, 'show'])->name('catalog.product');
 Route::post('/producto/{product:slug}/opiniones', [ProductReviewController::class, 'store'])
     ->middleware(['auth', 'verified', 'throttle:5,1'])->name('reviews.store');
+
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+
+// Páginas de contenido (términos, privacidad, devoluciones...).
+Route::get('/p/{page}', [PageController::class, 'show'])->name('pages.show');
 
 // Carrito y compra (invitados o clientes con cuenta).
 Route::get('/carrito', [CartController::class, 'show'])->name('cart.show');
@@ -68,11 +76,16 @@ Route::prefix('admin')
             Route::put('diseno', [Admin\ThemeController::class, 'update'])->name('theme.update');
             Route::get('pagos', [Admin\PaymentMethodController::class, 'edit'])->name('payments.edit');
             Route::put('pagos', [Admin\PaymentMethodController::class, 'update'])->name('payments.update');
+            Route::get('perfil', [Admin\StoreProfileController::class, 'edit'])->name('profile.edit');
+            Route::get('perfil/exportar', [Admin\StoreProfileController::class, 'export'])->name('profile.export');
+            Route::post('perfil/importar', [Admin\StoreProfileController::class, 'import'])->name('profile.import');
             Route::resource('cupones', Admin\CouponController::class)
                 ->except(['show'])->parameters(['cupones' => 'coupon'])->names('coupons');
         });
 
         Route::middleware('can:'.Permissions::CONTENT_MANAGE)->group(function () {
+            Route::resource('paginas', Admin\PageController::class)
+                ->except(['show'])->parameters(['paginas' => 'page'])->names('pages');
             Route::get('resenas', [Admin\ReviewController::class, 'index'])->name('reviews.index');
             Route::put('resenas/{review}', [Admin\ReviewController::class, 'update'])->name('reviews.update');
             Route::delete('resenas/{review}', [Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');

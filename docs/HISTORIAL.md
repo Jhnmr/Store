@@ -2,6 +2,22 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-14 · Fase 6b: páginas legales, SEO, clonar la tienda y publicación
+
+- Páginas de contenido editables por el rol de contenido, en cada idioma, con formato Markdown seguro (se elimina
+  el HTML y los enlaces `javascript:`). Plantillas iniciales de términos, privacidad (Ley 787 de Nicaragua y
+  Ley 8968 de Costa Rica) y devoluciones, con marcadores como `{tienda}` y `{correo}` que toman los datos de la
+  tienda. Enlaces en el pie de página y aviso de términos al confirmar la compra.
+- SEO: descripción, enlace canónico, Open Graph y tarjeta de Twitter en cada página; datos estructurados de
+  producto (precio, disponibilidad y estrellas); `sitemap.xml` y `robots.txt` generados (fuera de producción
+  bloquea todo).
+- Perfil de la tienda: exportar e importar (panel y comandos) ajustes, diseño con logo e ícono, países, monedas,
+  idiomas y páginas. No incluye datos de pago ni la moneda base, y cada valor importado se valida.
+- `php artisan store:backup`: ZIP diario con la base de datos y los archivos subidos; conserva las últimas 14.
+- Guía `docs/PUBLICAR.md` para un servidor de ~US$ 15–20 al mes, con HTTPS, correo, tareas y copias fuera del servidor.
+- Corrección: la imagen de Docker no tenía soporte WebP en GD (las imágenes subidas habrían fallado); se agregó,
+  junto con el cliente de MySQL para las copias.
+
 ## 2026-12-14 · Fase 6a: cupones, reseñas y reportes
 
 - Cupones: porcentaje, monto fijo o envío gratis, con fechas de vigencia (en la zona horaria de la tienda),

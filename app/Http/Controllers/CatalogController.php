@@ -7,10 +7,12 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Services\Catalog\ReviewPolicy;
 use App\Services\Currency\PriceFormatter;
+use App\Support\Settings;
 use App\Support\StoreContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CatalogController extends Controller
 {
@@ -80,13 +82,16 @@ class CatalogController extends Controller
         ])->values();
 
         $approved = $product->reviews()->approved();
+        $reviewCount = (clone $approved)->count();
+        $reviewAverage = (float) (clone $approved)->avg('rating');
 
         return view('catalog.show', [
             'product' => $product,
             'reviewsEnabled' => $reviewPolicy->enabled(),
             'reviews' => (clone $approved)->with('user')->latest('id')->limit(20)->get(),
-            'reviewCount' => (clone $approved)->count(),
-            'reviewAverage' => (float) (clone $approved)->avg('rating'),
+            'reviewCount' => $reviewCount,
+            'reviewAverage' => $reviewAverage,
+            'structuredData' => $this->structuredData($product, $reviewCount, $reviewAverage),
             'canReview' => $reviewPolicy->canReview($request->user(), $product),
             'ownReview' => $request->user() ? $product->reviews()->where('user_id', $request->user()->id)->first() : null,
             'variantData' => [
@@ -102,5 +107,39 @@ class CatalogController extends Controller
                 ->where('category_id', $product->category_id)->whereKeyNot($product->id)
                 ->inRandomOrder()->limit(4)->get(),
         ]);
+    }
+
+    /** Datos estructurados (schema.org) para que los buscadores muestren precio, disponibilidad y estrellas. */
+    private function structuredData(Product $product, int $reviewCount, float $reviewAverage): array
+    {
+        $prices = $product->variants->map(fn (ProductVariant $variant) => (float) $variant->effectivePrice());
+        $available = ! $product->track_inventory || $product->variants->sum('stock') > 0;
+
+        $data = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $product->translate('name'),
+            'description' => Str::limit(trim((string) $product->translate('description')), 500),
+            'image' => $product->images->map(fn ($image) => $image->url())->values()->all(),
+            'url' => route('catalog.product', $product),
+        ];
+        if ($product->brand) {
+            $data['brand'] = ['@type' => 'Brand', 'name' => $product->brand];
+        }
+        if ($prices->isNotEmpty()) {
+            $data['offers'] = [
+                '@type' => 'AggregateOffer',
+                'priceCurrency' => strtoupper((string) app(Settings::class)->get('base_currency', 'USD')),
+                'lowPrice' => number_format($prices->min(), 2, '.', ''),
+                'highPrice' => number_format($prices->max(), 2, '.', ''),
+                'offerCount' => $prices->count(),
+                'availability' => $available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            ];
+        }
+        if ($reviewCount > 0) {
+            $data['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => round($reviewAverage, 1), 'reviewCount' => $reviewCount];
+        }
+
+        return $data;
     }
 }

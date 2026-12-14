@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Page;
 use App\Models\Region;
 use App\Notifications\OrderPlaced;
 use App\Notifications\StaffAlert;
@@ -51,6 +52,7 @@ class CheckoutController extends Controller
             'options' => $this->present($checkout->shippingOptions($cart, $country, $region), $prices, $context),
             'payments' => $payments->availableFor($country),
             'user' => $request->user(),
+            'terms' => Page::query()->published()->where('slug', 'terminos')->first(),
         ]);
     }
 

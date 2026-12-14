@@ -206,6 +206,8 @@ return [
         'min_subtotal' => 'minimum purchase',
         'max_uses_per_customer' => 'uses per customer',
         'body' => 'review',
+        'slug' => 'address',
+        'profile' => 'profile file',
     ],
 
 ];

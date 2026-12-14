@@ -62,3 +62,7 @@
     box-shadow: var(--bs-box-shadow-sm);
     pointer-events: none;
 }
+
+/* Páginas de contenido (Markdown): subtítulos proporcionados al título de la página. */
+.page-content h2 { font-size: 1.2rem; margin-top: 1.75rem; }
+.page-content h3 { font-size: 1.05rem; margin-top: 1.25rem; }
