@@ -2,6 +2,19 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-14 · Probar la tienda en local
+
+- `probar-local.sh`: un solo comando que revisa Docker, crea el `.env` con una contraseña de base de datos al azar,
+  levanta la aplicación, MySQL 8.4 y Mailpit, compila los estilos, crea las tablas y carga los datos de prueba.
+- `php artisan store:demo` (solo en entorno local): productos y servicios de ejemplo, 28 pedidos de los últimos
+  30 días, el cupón `PRUEBA10`, transferencia y SINPE Móvil con datos de prueba, y cuatro usuarios (administrador,
+  empleado, editor y cliente) con contraseñas nuevas al azar en cada ejecución.
+- Docker: los archivos que crea el contenedor quedan a nombre de tu usuario, puertos configurables
+  (`APP_PORT`, `FORWARD_DB_PORT`) y servicio de Node para compilar sin instalar nada.
+- Las pruebas se ejecutaron también contra MySQL 8.4 (antes solo SQLite) y se corrigió un error: en MySQL la búsqueda
+  de productos distinguía mayúsculas ("pantalón" no encontraba "Pantalón").
+- Guía para principiantes en `docs/PROBAR-EN-LOCAL.md`.
+
 ## 2026-12-14 · Fase 6b: páginas legales, SEO, clonar la tienda y publicación
 
 - Páginas de contenido editables por el rol de contenido, en cada idioma, con formato Markdown seguro (se elimina

@@ -48,21 +48,18 @@ configuran sin tocar código.
 
 O solamente **Docker**, que ya trae todo lo anterior.
 
-## Desarrollo local con Docker
+## Probar en local con Docker (un solo comando)
 
 ```bash
-cp .env.example .env
-docker compose up -d --build
-docker compose exec app composer install
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate --seed
-docker compose exec app php artisan storage:link
-docker compose exec app php artisan store:create-admin
-npm install && npm run build
+./probar-local.sh
 ```
 
-- Tienda: http://localhost:8080
+Levanta la aplicación, MySQL 8.4 y Mailpit, crea las tablas, carga datos de ejemplo y usuarios de prueba (con
+contraseñas al azar que muestra al final). Guía paso a paso para principiantes: [docs/PROBAR-EN-LOCAL.md](docs/PROBAR-EN-LOCAL.md).
+
+- Tienda: http://localhost:8080 · Panel: http://localhost:8080/admin
 - Correos de prueba (Mailpit): http://localhost:8025
+- MySQL desde tu computadora: `localhost:3307`
 
 ## Desarrollo local sin Docker
 
@@ -85,6 +82,7 @@ php artisan serve             # http://localhost:8000
 | `vendor/bin/pint` | Ordena el estilo del código |
 | `php artisan rates:update` | Actualiza los tipos de cambio automáticos |
 | `php artisan store:create-admin` | Crea un usuario administrador |
+| `php artisan store:demo` | Solo en local: datos de ejemplo, pedidos y usuarios de prueba con contraseñas al azar |
 | `php artisan store:backup` | Copia de seguridad de la base de datos y los archivos subidos |
 | `php artisan store:export-profile perfil.json` | Exporta el perfil de la tienda (para clonarla) |
 | `php artisan store:import-profile perfil.json` | Importa un perfil de tienda |

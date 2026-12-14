@@ -157,3 +157,13 @@ Al importar, cada valor pasa por la misma validación que en el panel y el logo 
 ## 2026-12-14 · Copias en ZIP y fuera del servidor
 Una copia diaria con la base de datos y los archivos subidos, con permisos solo para el dueño del proceso. La
 guía insiste en copiarla fuera del servidor (rclone), porque una copia en la misma máquina no protege de perderla.
+
+## 2026-12-14 · Usuarios de prueba sin contraseñas conocidas
+`store:demo` solo funciona con `APP_ENV=local` y genera contraseñas nuevas al azar en cada ejecución; se muestran en
+pantalla y se guardan en `storage/app/private` con permisos solo para el dueño. Así nunca existe una cuenta con una
+contraseña publicada en el repositorio, aunque el `.env` de pruebas llegara por error a un servidor.
+
+## 2026-12-14 · Búsqueda en columnas traducibles igual en SQLite y MySQL
+Los nombres traducibles se guardan como JSON. MySQL compara JSON en binario (distingue mayúsculas y acentos), así que
+la búsqueda usa `whereJsonLike`, que en MySQL convierte la columna a texto con la intercalación `utf8mb4_unicode_ci`.
+La integración continua sigue en SQLite por rapidez; antes de cada fase grande conviene correr las pruebas en MySQL.

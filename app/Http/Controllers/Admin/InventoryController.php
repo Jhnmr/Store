@@ -28,7 +28,7 @@ class InventoryController extends Controller
             ->where('active', true)
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('sku', 'like', $like)
-                ->orWhereHas('product', fn ($query) => $query->where('name', 'like', $like))))
+                ->orWhereHas('product', fn ($query) => $query->whereJsonLike('name', $like))))
             ->when($lowOnly, fn ($query) => $query->where('stock', '<=', $threshold))
             ->orderBy('stock')
             ->paginate(30)

@@ -12,6 +12,8 @@ use App\Support\OrderAccess;
 use App\Support\Permissions;
 use App\Support\Settings;
 use App\Support\StoreContext;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -39,6 +41,23 @@ class AppServiceProvider extends ServiceProvider
     {
         // El rol administrador tiene siempre todos los permisos, también los que se agreguen después.
         Gate::before(fn (User $user) => $user->hasRole(Permissions::ROLE_ADMIN) ? true : null);
+
+        // Búsqueda en columnas JSON de textos traducidos (p. ej. name). En MySQL una columna JSON
+        // compara en binario (distingue mayúsculas y tildes); se convierte a texto con una
+        // intercalación que no las distingue. SQLite ya compara sin mayúsculas en LIKE.
+        $jsonLike = function (string $boolean) {
+            return function (string $column, string $pattern) use ($boolean) {
+                /** @var EloquentBuilder|QueryBuilder $this */
+                $query = $this instanceof EloquentBuilder ? $this->getQuery() : $this;
+                if (in_array($query->getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                    return $this->whereRaw('CAST('.$query->getGrammar()->wrap($column).' AS CHAR) COLLATE utf8mb4_unicode_ci LIKE ?', [$pattern], $boolean);
+                }
+
+                return $this->where($column, 'like', $pattern, $boolean);
+            };
+        };
+        QueryBuilder::macro('whereJsonLike', $jsonLike('and'));
+        QueryBuilder::macro('orWhereJsonLike', $jsonLike('or'));
 
         // Contraseñas: mínimo 10 caracteres con letras y números.
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
