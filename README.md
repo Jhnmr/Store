@@ -26,6 +26,10 @@ configuran sin tocar código.
 - Carrito para invitados y clientes (se une al iniciar sesión) y compra sin cuenta.
 - Envíos por zona (departamento o provincia) y peso, retiro en tienda y envío gratis desde un monto.
 - Pedidos con estados, historial, número de guía y descuento de stock en una sola transacción.
+- Formas de pago configurables en el panel (`/admin/pagos`): transferencia o depósito, SINPE Móvil y pago contra
+  entrega; BAC Credomatic, Pagadito y PayPal listos para conectar. El cliente sube su comprobante y el personal lo
+  aprueba o rechaza.
+- Comprobante del pedido en PDF (no es factura fiscal).
 - Cabeceras de seguridad y pruebas automáticas.
 
 ## Requisitos

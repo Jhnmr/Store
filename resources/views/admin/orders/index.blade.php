@@ -8,9 +8,11 @@
     @foreach ($statuses as $key => $label)
         <li class="nav-item"><a href="{{ route('admin.orders.index', ['estado' => $key]) }}" @class(['nav-link py-1', 'active' => $status === $key])>{{ __($label) }} <span class="badge text-bg-light border">{{ $counts[$key] ?? 0 }}</span></a></li>
     @endforeach
+    <li class="nav-item ms-md-auto"><a href="{{ route('admin.orders.index', ['pago' => 'under_review']) }}" @class(['nav-link py-1', 'active' => $payment === 'under_review'])>{{ __('Comprobantes por revisar') }} <span class="badge {{ $toReview > 0 ? 'text-bg-warning' : 'text-bg-light border' }}">{{ $toReview }}</span></a></li>
 </ul>
 <form method="GET" class="row g-2 mb-3">
     @if ($status)<input type="hidden" name="estado" value="{{ $status }}">@endif
+    @if ($payment)<input type="hidden" name="pago" value="{{ $payment }}">@endif
     <div class="col-md-4"><input type="search" name="q" value="{{ $search }}" class="form-control form-control-sm" placeholder="{{ __('Número, correo, teléfono o nombre') }}"></div>
     <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">{{ __('Buscar') }}</button></div>
 </form>
@@ -25,7 +27,7 @@
             <td class="small">{{ $order->created_at->setTimezone(\App\Models\Booking::timezone())->format('d/m/Y H:i') }}</td>
             <td>{{ $order->name }}<div class="small text-body-secondary">{{ $order->phone }}</div></td>
             <td class="small">{{ $order->region_name ?? $order->shipping_label }}</td>
-            <td>@include('admin.orders._status', ['order' => $order])</td>
+            <td>@include('admin.orders._status', ['order' => $order])<div class="small text-body-secondary">{{ $order->paymentStatusLabel() }}</div></td>
             <td class="text-end small text-nowrap">{{ $order->money($order->total) }}</td>
             <td class="text-end"><a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-outline-secondary">{{ __('Abrir') }}</a></td>
         </tr>

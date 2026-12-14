@@ -12,6 +12,6 @@ class AccountOrderController extends Controller
     {
         abort_unless($order->user_id !== null && $order->user_id === $request->user()->id, 404);
 
-        return view('account.order', ['order' => $order->load(['items', 'statusChanges'])]);
+        return view('account.order', ['order' => $order->load(['items', 'statusChanges', 'paymentProofs'])]);
     }
 }

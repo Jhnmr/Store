@@ -9,6 +9,7 @@ use App\Models\Region;
 use App\Models\User;
 use App\Services\Catalog\InsufficientStockException;
 use App\Services\Catalog\InventoryService;
+use App\Services\Payments\PaymentMethod;
 use App\Services\Shipping\ShippingCalculator;
 use App\Services\Shipping\ShippingOption;
 use App\Services\Shipping\ShippingRequest;
@@ -56,9 +57,9 @@ class CheckoutService
      * @throws EmptyCartException
      * @throws RuntimeException si la forma de envío ya no está disponible
      */
-    public function placeOrder(Cart $cart, Country $country, ?Region $region, string $shippingKey, array $contact, ?User $user, string $locale): Order
+    public function placeOrder(Cart $cart, Country $country, ?Region $region, string $shippingKey, array $contact, ?User $user, string $locale, ?PaymentMethod $payment = null): Order
     {
-        return DB::transaction(function () use ($cart, $country, $region, $shippingKey, $contact, $user, $locale) {
+        return DB::transaction(function () use ($cart, $country, $region, $shippingKey, $contact, $user, $locale, $payment) {
             $items = $cart->items()->with(['variant.product', 'variant.optionValues'])->get();
             if ($items->isEmpty()) {
                 throw new EmptyCartException;
@@ -86,6 +87,10 @@ class CheckoutService
                 'reference' => Reference::unique('PED', Order::class),
                 'user_id' => $user?->id,
                 'status' => 'pending',
+                'payment_method' => $payment?->key(),
+                'payment_label' => $payment?->name(),
+                'payment_instructions' => $payment?->instructions($locale),
+                'payment_status' => 'unpaid',
                 'name' => $contact['name'],
                 'email' => $contact['email'],
                 'phone' => $contact['phone'],

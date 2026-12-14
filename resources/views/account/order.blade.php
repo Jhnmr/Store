@@ -12,6 +12,7 @@
     <p class="small text-body-secondary">{{ __('Realizado el :date', ['date' => $order->created_at->setTimezone(\App\Models\Booking::timezone())->format('d/m/Y H:i')]) }}
         @if ($order->tracking_number) · {{ __('Número de guía: :number', ['number' => $order->tracking_number]) }} @endif</p>
     @include('account._order-summary', ['order' => $order])
+    @include('account._payment', ['order' => $order])
 
     <h2 class="h6 mt-4">{{ __('Historial') }}</h2>
     <ul class="list-unstyled small">

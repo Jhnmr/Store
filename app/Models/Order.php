@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Payments\PaymentRegistry;
 use App\Support\Settings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'reference', 'user_id', 'status', 'name', 'email', 'phone', 'locale', 'country_code', 'currency_code',
+    'reference', 'user_id', 'status', 'payment_method', 'payment_label', 'payment_instructions', 'payment_status', 'paid_at', 'name', 'email', 'phone', 'locale', 'country_code', 'currency_code',
     'exchange_rate', 'shipping_method', 'shipping_label', 'region_id', 'region_name', 'city', 'address',
     'address_reference', 'tracking_number', 'subtotal', 'shipping_cost', 'tax_rate', 'tax_amount',
     'tax_included', 'total', 'weight_grams', 'customer_note', 'admin_note',
@@ -23,6 +24,13 @@ class Order extends Model
         'shipped' => 'Enviado',
         'delivered' => 'Entregado',
         'cancelled' => 'Cancelado',
+    ];
+
+    public const PAYMENT_STATUSES = [
+        'unpaid' => 'Sin pagar',
+        'under_review' => 'Comprobante por revisar',
+        'paid' => 'Pagado',
+        'rejected' => 'Comprobante rechazado',
     ];
 
     /** A qué estados se puede pasar desde cada estado. Cancelado y entregado son finales. */
@@ -46,6 +54,7 @@ class Order extends Model
             'tax_included' => 'boolean',
             'total' => 'decimal:2',
             'weight_grams' => 'integer',
+            'paid_at' => 'datetime',
         ];
     }
 
@@ -70,6 +79,25 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return HasMany<PaymentProof, $this> */
+    public function paymentProofs(): HasMany
+    {
+        return $this->hasMany(PaymentProof::class)->latest('id');
+    }
+
+    public function paymentStatusLabel(): string
+    {
+        return __(self::PAYMENT_STATUSES[$this->payment_status] ?? $this->payment_status);
+    }
+
+    /** ¿El cliente todavía puede subir un comprobante? */
+    public function acceptsPaymentProof(): bool
+    {
+        return app(PaymentRegistry::class)->find($this->payment_method)?->requiresProof() === true
+            && in_array($this->payment_status, ['unpaid', 'rejected', 'under_review'], true)
+            && $this->status !== 'cancelled';
     }
 
     public function statusLabel(): string

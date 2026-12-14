@@ -197,6 +197,12 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'payment' => 'payment method',
+        'shipping' => 'delivery method',
+        'region_id' => 'department or province',
+        'proof' => 'payment proof',
+        'review_note' => 'reason',
+    ],
 
 ];

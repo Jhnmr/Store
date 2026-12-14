@@ -46,6 +46,41 @@
     </div>
 
     <div class="col-lg-5">
+        <div class="card card-body mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 mb-0">{{ __('Pago') }}</h2>
+                <span class="badge {{ $order->payment_status === 'paid' ? 'text-bg-success' : ($order->payment_status === 'under_review' ? 'text-bg-warning' : 'text-bg-light border') }}">{{ $order->paymentStatusLabel() }}</span>
+            </div>
+            <p class="small mb-2">{{ __('Forma de pago') }}: <strong>{{ $order->payment_label ?? __('Por coordinar') }}</strong>
+                @if ($order->paid_at) · {{ __('Pagado el :date', ['date' => $order->paid_at->setTimezone($tz)->format('d/m/Y H:i')]) }} @endif</p>
+            @forelse ($order->paymentProofs as $proof)
+                <div class="border rounded p-2 mb-2 small">
+                    <div class="d-flex justify-content-between gap-2">
+                        <a href="{{ route('admin.orders.proof', [$order, $proof]) }}" target="_blank" rel="noopener">{{ __('Comprobante') }} #{{ $loop->remaining + 1 }} · {{ $proof->created_at->setTimezone($tz)->format('d/m/Y H:i') }}</a>
+                        <span>{{ $proof->statusLabel() }}</span>
+                    </div>
+                    @if ($proof->reviewer)
+                        <div class="text-body-secondary">{{ $proof->reviewer->name }} @if ($proof->review_note) — {{ $proof->review_note }} @endif</div>
+                    @endif
+                    @if ($proof->status === 'pending')
+                        <form method="POST" action="{{ route('admin.orders.review', [$order, $proof]) }}" class="mt-2">
+                            @csrf
+                            <input type="text" name="review_note" maxlength="500" class="form-control form-control-sm mb-2" placeholder="{{ __('Motivo, si lo rechazas (lo verá el cliente)') }}" aria-label="{{ __('Motivo del rechazo') }}">
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="decision" value="approve" class="btn btn-sm btn-success">{{ __('Confirmar pago') }}</button>
+                                <button type="submit" name="decision" value="reject" class="btn btn-sm btn-outline-danger">{{ __('Rechazar') }}</button>
+                            </div>
+                        </form>
+                    @endif
+                </div>
+            @empty
+                <p class="small text-body-secondary">{{ __('El cliente no ha subido comprobantes.') }}</p>
+            @endforelse
+            @error('decision')<div class="text-danger small">{{ $message }}</div>@enderror
+            @error('review_note')<div class="text-danger small">{{ $message }}</div>@enderror
+            <div><a href="{{ route('admin.orders.receipt', $order) }}" class="btn btn-sm btn-outline-secondary">{{ __('Descargar PDF del pedido') }}</a></div>
+        </div>
+
         <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="card card-body" novalidate>
             @csrf
             @method('PUT')

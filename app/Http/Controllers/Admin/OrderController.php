@@ -4,14 +4,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\PaymentProof;
 use App\Notifications\OrderStatusChanged;
+use App\Notifications\PaymentProofRejected;
 use App\Services\Shop\OrderStatusService;
+use App\Services\Shop\ReceiptPdf;
 use App\Support\ActivityLogger;
 use App\Support\Notifier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderController extends Controller
 {
@@ -19,10 +25,12 @@ class OrderController extends Controller
     {
         $status = array_key_exists((string) $request->query('estado'), Order::STATUSES) ? $request->query('estado') : null;
         $search = trim((string) $request->query('q'));
+        $payment = array_key_exists((string) $request->query('pago'), Order::PAYMENT_STATUSES) ? $request->query('pago') : null;
 
         $orders = Order::query()
             ->withCount('items')
             ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($payment, fn ($query) => $query->where('payment_status', $payment))
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('reference', $search)
                 ->orWhere('email', $search)
@@ -35,6 +43,8 @@ class OrderController extends Controller
         return view('admin.orders.index', [
             'orders' => $orders,
             'status' => $status,
+            'payment' => $payment,
+            'toReview' => Order::query()->where('payment_status', 'under_review')->where('status', '!=', 'cancelled')->count(),
             'search' => $search,
             'statuses' => Order::STATUSES,
             'counts' => Order::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
@@ -44,7 +54,7 @@ class OrderController extends Controller
     public function show(Order $order): View
     {
         return view('admin.orders.show', [
-            'order' => $order->load(['items', 'statusChanges.user', 'user']),
+            'order' => $order->load(['items', 'statusChanges.user', 'user', 'paymentProofs.reviewer']),
             'statuses' => Order::STATUSES,
         ]);
     }
@@ -74,5 +84,60 @@ class OrderController extends Controller
         }
 
         return to_route('admin.orders.show', $order)->with('status', __('Pedido actualizado.'));
+    }
+
+    /** Muestra o descarga un comprobante de pago del disco privado. */
+    public function proof(Order $order, PaymentProof $proof): StreamedResponse
+    {
+        abort_unless($proof->order_id === $order->id && Storage::disk('local')->exists($proof->path), 404);
+
+        $isPdf = str_ends_with($proof->path, '.pdf');
+
+        return $isPdf
+            ? Storage::disk('local')->download($proof->path, $order->reference.'-'.$proof->id.'.pdf')
+            : Storage::disk('local')->response($proof->path, headers: ['Cache-Control' => 'private, max-age=3600']);
+    }
+
+    /** Aprueba o rechaza un comprobante. Aprobar marca el pedido como pagado. */
+    public function review(Request $request, Order $order, PaymentProof $proof, OrderStatusService $statuses, Notifier $notifier, ActivityLogger $logger): RedirectResponse
+    {
+        abort_unless($proof->order_id === $order->id, 404);
+        $data = $request->validate([
+            'decision' => ['required', 'in:approve,reject'],
+            'review_note' => ['nullable', 'string', 'max:500', 'required_if:decision,reject'],
+        ]);
+
+        if ($proof->status !== 'pending') {
+            return back()->withErrors(['decision' => __('Este comprobante ya fue revisado.')]);
+        }
+
+        $approve = $data['decision'] === 'approve';
+        $proof->update([
+            'status' => $approve ? 'approved' : 'rejected',
+            'review_note' => $data['review_note'] ?? null,
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+        ]);
+
+        if ($approve) {
+            if (in_array('paid', $order->allowedTransitions(), true)) {
+                $statuses->change($order, 'paid', __('Comprobante de pago aprobado.'), $request->user());
+            } else {
+                $order->update(['payment_status' => 'paid', 'paid_at' => $order->paid_at ?? now()]);
+            }
+            $notifier->customer($order->email, $order->locale, new OrderStatusChanged($order->fresh()));
+        } else {
+            $order->update(['payment_status' => 'rejected']);
+            $notifier->customer($order->email, $order->locale, new PaymentProofRejected($order, $data['review_note']));
+        }
+
+        $logger->log('order.proof_reviewed', "Comprobante del pedido {$order->reference}: {$data['decision']}", $order);
+
+        return to_route('admin.orders.show', $order)->with('status', $approve ? __('Pago confirmado.') : __('Comprobante rechazado; avisamos al cliente.'));
+    }
+
+    public function receipt(Order $order, ReceiptPdf $pdf): Response
+    {
+        return $pdf->download($order);
     }
 }

@@ -2,6 +2,22 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-14 · Fase 5: pagos y comprobantes
+
+- Formas de pago como módulos: cada una es una clase registrada en `config/store.php` y se activa, se limita a
+  ciertos países y recibe sus instrucciones (cuentas, número SINPE) en el panel, en cada idioma.
+- Incluidas: transferencia o depósito bancario y SINPE Móvil (solo Costa Rica por defecto), ambas con comprobante;
+  pago contra entrega o al retirar (activo por defecto). BAC Credomatic, Pagadito y PayPal aparecen como
+  pasarelas "sin conectar" y no se pueden activar hasta escribir su integración.
+- El cliente elige la forma de pago al comprar. El pedido guarda las instrucciones que vio, así un cambio de cuenta
+  no altera pedidos anteriores.
+- Comprobantes de pago: el cliente sube foto o PDF (máximo 5 MB, hasta 5 por pedido) desde la página del pedido o
+  el enlace firmado del correo, válido 30 días. Se guardan fuera de la carpeta pública y solo el personal los ve.
+- Panel: estado del pago en cada pedido, filtro "Comprobantes por revisar", aprobar (el pedido pasa a pagado) o
+  rechazar con un motivo que recibe el cliente por correo.
+- Comprobante del pedido en PDF para el cliente y el panel, en el idioma del pedido. Aclara que no es factura fiscal.
+- Página "Métodos de pago" en el panel, con permiso de ajustes.
+
 ## 2026-12-14 · Fase 4: carrito, checkout, envíos y pedidos
 
 - Carrito guardado en la base de datos. Los invitados se identifican por su sesión; al iniciar sesión, su carrito

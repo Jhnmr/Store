@@ -59,7 +59,7 @@ class ShopTest extends TestCase
         return array_replace([
             'name' => 'Ana Pérez', 'email' => 'ana@example.com', 'phone' => '8888 8888',
             'shipping' => 'zone:'.$this->managua->shipping_zone_id, 'region_id' => $this->managua->id,
-            'city' => 'Managua', 'address' => 'Del parque 2 c. al sur',
+            'city' => 'Managua', 'address' => 'Del parque 2 c. al sur', 'payment' => 'cash_on_delivery',
         ], $overrides);
     }
 
