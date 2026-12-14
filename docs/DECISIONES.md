@@ -144,3 +144,16 @@ insultos. El nombre público es nombre e inicial del apellido.
 ## 2026-12-14 · Reportes en la moneda base y Excel sin fórmulas
 Los reportes suman en USD, la moneda en que se guardan los precios, para no mezclar tipos de cambio. En el Excel
 todo texto se escribe como texto: un nombre de cliente que empiece con "=" no se ejecuta como fórmula.
+
+## 2026-12-14 · Páginas en Markdown sin HTML
+Quien edita contenido no necesita saber HTML y tampoco puede meter scripts: el Markdown se convierte quitando
+todo HTML y los enlaces inseguros. Las plantillas legales son un punto de partida y lo dicen; no son asesoría legal.
+
+## 2026-12-14 · El perfil clona la identidad, no el negocio
+Para crear otra tienda (zapatos, servicios) se copia lo que la define: ajustes, diseño, países, monedas, idiomas y
+páginas. No viajan productos, pedidos, clientes, datos de pago ni la moneda base (cambiarla rompería los precios).
+Al importar, cada valor pasa por la misma validación que en el panel y el logo se vuelve a codificar.
+
+## 2026-12-14 · Copias en ZIP y fuera del servidor
+Una copia diaria con la base de datos y los archivos subidos, con permisos solo para el dueño del proceso. La
+guía insiste en copiarla fuera del servidor (rclone), porque una copia en la misma máquina no protege de perderla.

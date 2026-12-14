@@ -1,6 +1,14 @@
 @extends('layouts.app')
 
 @section('title', $product->translate('name'))
+@section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', $product->translate('description'))) ?: $product->translate('name'), 155))
+@section('og_type', 'product')
+@if ($product->images->isNotEmpty())
+    @section('og_image', $product->images->first()->url())
+@endif
+@push('head')
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@endpush
 
 @section('content')
 <nav aria-label="breadcrumb">

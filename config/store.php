@@ -50,6 +50,11 @@ return [
     ],
 
     // Reservas de servicios. Las horas se muestran y se eligen en esta zona horaria.
+    'backups' => [
+        // Copias diarias que se conservan en storage/app/backups.
+        'keep' => (int) env('STORE_BACKUPS_KEEP', 14),
+    ],
+
     // Reseñas de productos: siempre pasan por moderación antes de publicarse.
     'reviews' => [
         'enabled' => true,

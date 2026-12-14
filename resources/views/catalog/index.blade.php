@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('title', $category?->translate('name') ?? __('Tienda'))
+@if ($category && trim((string) $category->translate('description')) !== '')
+    @section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', $category->translate('description'))), 155))
+@endif
 
 @section('content')
 <nav aria-label="breadcrumb">

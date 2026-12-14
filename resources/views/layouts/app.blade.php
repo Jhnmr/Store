@@ -7,6 +7,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title')@yield('title') · @endif{{ $settings->get('name') }}</title>
+    @php
+        // @section('meta_description', ...) ya llega escapado; el eslogan se escapa aquí.
+        $metaDescription = trim($__env->yieldContent('meta_description')) ?: e((string) $settings->get('tagline'));
+        $ogTitle = trim($__env->yieldContent('title')) ?: e((string) $settings->get('name'));
+        $ogImage = trim($__env->yieldContent('og_image')) ?: ($settings->get('theme.logo') ? e(asset($settings->get('theme.logo'))) : '');
+    @endphp
+    <meta name="description" content="{!! $metaDescription !!}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:site_name" content="{{ $settings->get('name') }}">
+    <meta property="og:title" content="{!! $ogTitle !!}">
+    <meta property="og:description" content="{!! $metaDescription !!}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
+    @if ($ogImage !== '')<meta property="og:image" content="{!! $ogImage !!}">@endif
+    <meta name="twitter:card" content="{{ $ogImage !== '' ? 'summary_large_image' : 'summary' }}">
+    @stack('head')
     @if ($favicon = $settings->get('theme.favicon'))
         <link rel="icon" href="{{ asset($favicon) }}">
     @endif
@@ -60,6 +77,14 @@
 
     <footer class="border-top py-4 text-body-secondary small">
         <div class="container">
+            @php($footerPages = \App\Models\Page::query()->published()->where('in_footer', true)->orderBy('sort')->get(['slug', 'title']))
+            @if ($footerPages->isNotEmpty())
+                <ul class="list-inline mb-2">
+                    @foreach ($footerPages as $footerPage)
+                        <li class="list-inline-item"><a href="{{ route('pages.show', $footerPage) }}" class="link-secondary">{{ $footerPage->translate('title') }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
             © {{ now()->year }} {{ $settings->get('name') }}. {{ __('Todos los derechos reservados.') }}
         </div>
     </footer>

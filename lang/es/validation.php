@@ -200,5 +200,7 @@ return [
         'rating' => 'calificación',
         'body' => 'opinión',
         'title' => 'título',
+        'slug' => 'dirección',
+        'profile' => 'archivo de perfil',
     ],
 ];

@@ -96,6 +96,9 @@
                 @endif
                 <p class="small text-body-secondary mt-2">{{ __('El costo de envío se suma según la forma de entrega.') }}</p>
                 <p class="small text-body-secondary">{{ __('Al confirmar verás las instrucciones de pago. Tu pedido se prepara cuando el pago esté confirmado, salvo el pago contra entrega.') }}</p>
+                @if ($terms)
+                    <p class="small text-body-secondary">{{ __('Al confirmar aceptas los') }} <a href="{{ route('pages.show', $terms) }}" target="_blank" rel="noopener">{{ $terms->translate('title') }}</a>.</p>
+                @endif
                 <button type="submit" class="btn btn-primary w-100">{{ __('Confirmar pedido') }}</button>
             </div>
         </div>
