@@ -2,6 +2,23 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-14 · Fase 3b: servicios con cotización y reserva
+
+- Cada servicio se contrata por cotización, por reserva o de ambas formas; los de reserva tienen una duración.
+- Cotizaciones: el cliente (con o sin cuenta) describe el trabajo, el lugar, la fecha deseada y sube hasta 3 fotos.
+  Las fotos van al disco privado y solo las ve el personal. El personal responde con un precio (en USD, que el
+  cliente ve en su moneda) y un mensaje que le llega por correo.
+- Reservas: horario de atención semanal con varios tramos por día, días bloqueados, cada cuánto se ofrecen horas,
+  cuántas reservas se atienden a la vez, anticipación mínima y hasta cuántos días adelante. Un turno no se puede
+  tomar dos veces aunque dos clientes reserven al mismo tiempo.
+- Estados: cotización nueva, en revisión, cotizada, aceptada, rechazada o cancelada; reserva por confirmar,
+  confirmada, realizada o cancelada. Cada cambio de una reserva avisa al cliente por correo.
+- Correos al cliente en su idioma y avisos a la tienda (correo de avisos o de contacto). Si el correo falla, la
+  solicitud se guarda igual y el error queda en el log.
+- Mi cuenta muestra las reservas y cotizaciones del cliente; puede cancelar una reserva con la anticipación mínima.
+- Formularios protegidos con límite de envíos y un campo trampa para robots.
+- Servicios de ejemplo opcionales: `php artisan db:seed --class=DemoServicesSeeder`.
+
 ## 2026-12-14 · Fase 3a: catálogo e inventario
 
 - Categorías y subcategorías a cualquier profundidad; una categoría no puede quedar dentro de sí misma y solo se

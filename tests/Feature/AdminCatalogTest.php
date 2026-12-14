@@ -170,7 +170,7 @@ class AdminCatalogTest extends TestCase
     {
         $category = Category::factory()->create();
         $this->actingAs($this->employee)->post('/admin/productos', $this->productData($category, [
-            'type' => 'service', 'name' => ['es' => 'Repello de pared'], 'weight_grams' => '500', 'options' => [],
+            'type' => 'service', 'service_mode' => 'booking', 'duration_minutes' => '120', 'name' => ['es' => 'Repello de pared'], 'weight_grams' => '500', 'options' => [],
         ]));
 
         $service = Product::query()->where('slug', 'repello-de-pared')->firstOrFail();
@@ -178,6 +178,9 @@ class AdminCatalogTest extends TestCase
         $this->assertNull($service->weight_grams);
         $this->assertCount(1, $service->variants);
         $this->assertTrue($service->isAvailable());
+        $this->assertSame(120, $service->duration_minutes);
+        $this->assertTrue($service->acceptsBookings());
+        $this->assertFalse($service->acceptsQuotes());
     }
 
     public function test_rejects_non_image_uploads_and_too_many_images(): void

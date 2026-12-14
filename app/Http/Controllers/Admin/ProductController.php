@@ -220,6 +220,8 @@ class ProductController extends Controller
 
         $data = $request->validate([
             'type' => ['required', Rule::in([Product::TYPE_PHYSICAL, Product::TYPE_SERVICE])],
+            'service_mode' => ['exclude_unless:type,service', 'required', Rule::in(array_keys(Product::SERVICE_MODES))],
+            'duration_minutes' => ['exclude_unless:type,service', 'nullable', 'integer', 'min:15', 'max:1440', 'required_if:service_mode,booking,both'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'name' => ['required', 'array'],
             'name.'.$fallback => ['required', 'string', 'max:150'],
@@ -342,6 +344,8 @@ class ProductController extends Controller
 
         $product->fill([
             'type' => $data['type'],
+            'service_mode' => $isService ? $data['service_mode'] : null,
+            'duration_minutes' => $isService && in_array($data['service_mode'], ['booking', 'both'], true) ? $data['duration_minutes'] : null,
             'category_id' => $data['category_id'],
             'name' => $clean($data['name']),
             'short_description' => $clean($data['short_description'] ?? null),

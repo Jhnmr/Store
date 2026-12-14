@@ -47,5 +47,52 @@
     </div>
 </div>
 
+@if ($bookings->isNotEmpty())
+    <h2 class="h5 mt-5">{{ __('Mis reservas') }}</h2>
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>{{ __('Código') }}</th><th>{{ __('Servicio') }}</th><th>{{ __('Fecha y hora') }}</th><th>{{ __('Estado') }}</th><th></th></tr></thead>
+            <tbody>
+            @foreach ($bookings as $booking)
+                <tr>
+                    <td>{{ $booking->reference }}</td>
+                    <td>{{ $booking->product?->translate('name') }}</td>
+                    <td>{{ $booking->localStart()->format('d/m/Y H:i') }}</td>
+                    <td>{{ $booking->statusLabel() }}</td>
+                    <td class="text-end">
+                        @if (in_array($booking->id, $cancellable, true))
+                            <form method="POST" action="{{ route('account.bookings.cancel', $booking) }}" data-confirm="{{ __('¿Cancelar esta reserva?') }}">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('Cancelar') }}</button>
+                            </form>
+                        @endif
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div></div>
+@endif
+
+@if ($quotes->isNotEmpty())
+    <h2 class="h5 mt-5">{{ __('Mis cotizaciones') }}</h2>
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>{{ __('Código') }}</th><th>{{ __('Servicio') }}</th><th>{{ __('Enviada') }}</th><th>{{ __('Estado') }}</th><th>{{ __('Precio') }}</th></tr></thead>
+            <tbody>
+            @foreach ($quotes as $quote)
+                <tr>
+                    <td>{{ $quote->reference }}</td>
+                    <td>{{ $quote->product?->translate('name') ?? '—' }}</td>
+                    <td>{{ $quote->created_at->format('d/m/Y') }}</td>
+                    <td>{{ $quote->statusLabel() }}</td>
+                    <td>@if ($quote->quoted_amount !== null && $quote->quoted_at) @price($quote->quoted_amount) @else — @endif</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div></div>
+@endif
+
 <p class="text-body-secondary small mt-4">{{ __('Aquí verás tus pedidos cuando la tienda abra.') }}</p>
 @endsection

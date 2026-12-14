@@ -67,3 +67,28 @@ metadatos como la ubicación GPS y descarta cualquier contenido escondido en el 
 Se usa borrado lógico: el producto desaparece de la tienda y del panel, pero sigue existiendo para los pedidos y el
 historial de inventario.
 
+## 2026-12-14 · Reservas en la zona horaria de la tienda, guardadas en UTC
+El horario, los turnos y los correos usan la zona horaria de la tienda (Managua por defecto, editable en
+Horario de atención). En la base de datos las horas se guardan en UTC para que cambiar de servidor no las mueva.
+
+## 2026-12-14 · Capacidad común para todas las reservas
+"Reservas a la vez" limita cuántos servicios se atienden al mismo tiempo, sin importar cuál. Encaja con un
+negocio pequeño donde el mismo equipo hace todos los trabajos. Si más adelante hay equipos por servicio, se puede
+agregar capacidad por servicio.
+
+## 2026-12-14 · Un candado al reservar
+Antes de crear la reserva se toma un candado (`Cache::lock`) y se vuelve a comprobar que el turno siga libre,
+así dos clientes no pueden quedarse con el mismo turno.
+
+## 2026-12-14 · Fotos de cotizaciones en el disco privado
+Pueden mostrar casas o personas, así que no se publican: se guardan en `storage/app/private` y solo se
+muestran a quien tiene el permiso de pedidos.
+
+## 2026-12-14 · Cotizaciones y reservas usan el permiso de pedidos
+Son la forma en que se "vende" un servicio, así que las gestiona quien gestiona pedidos (administrador y
+empleado). No hizo falta un permiso nuevo.
+
+## 2026-12-14 · Correos enviados al momento
+Con un hosting de unos 20 USD al mes puede no haber un proceso en segundo plano para colas. Los correos se
+envían en la misma solicitud y, si fallan, no impiden guardar la cotización o la reserva.
+

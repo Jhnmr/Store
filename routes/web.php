@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PreferencesController;
+use App\Http\Controllers\ServiceRequestController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +14,15 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/tienda', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/tienda/{category:slug}', [CatalogController::class, 'index'])->name('catalog.category');
 Route::get('/producto/{product:slug}', [CatalogController::class, 'show'])->name('catalog.product');
+
+// Servicios: cotizaciones y reservas (invitados o clientes con cuenta).
+Route::get('/cotizar/{product:slug?}', [ServiceRequestController::class, 'quoteForm'])->name('services.quote');
+Route::post('/cotizar', [ServiceRequestController::class, 'quoteStore'])->middleware('throttle:5,1')->name('services.quote.store');
+Route::get('/reservar/{product:slug}', [ServiceRequestController::class, 'bookingForm'])->name('services.booking');
+Route::post('/reservar/{product:slug}', [ServiceRequestController::class, 'bookingStore'])->middleware('throttle:5,1')->name('services.booking.store');
+Route::get('/solicitud-enviada', [ServiceRequestController::class, 'thanks'])->name('services.thanks');
+Route::post('/cuenta/reservas/{booking}/cancelar', [ServiceRequestController::class, 'cancelBooking'])
+    ->middleware(['auth', 'verified'])->name('account.bookings.cancel');
 
 Route::post('/preferencias', [PreferencesController::class, 'update'])
     ->middleware('throttle:30,1')
@@ -68,6 +78,20 @@ Route::prefix('admin')
             Route::get('inventario', [Admin\InventoryController::class, 'index'])->name('inventory.index');
             Route::get('inventario/{variant}', [Admin\InventoryController::class, 'show'])->name('inventory.show');
             Route::post('inventario/{variant}', [Admin\InventoryController::class, 'store'])->name('inventory.store');
+        });
+
+        Route::middleware('can:'.Permissions::ORDERS_MANAGE)->group(function () {
+            Route::get('cotizaciones', [Admin\QuoteController::class, 'index'])->name('quotes.index');
+            Route::get('cotizaciones/{quote}', [Admin\QuoteController::class, 'show'])->name('quotes.show');
+            Route::put('cotizaciones/{quote}', [Admin\QuoteController::class, 'update'])->name('quotes.update');
+            Route::get('cotizaciones/{quote}/fotos/{index}', [Admin\QuoteController::class, 'photo'])->whereNumber('index')->name('quotes.photo');
+            Route::get('reservas', [Admin\BookingController::class, 'index'])->name('bookings.index');
+            Route::get('reservas/{booking}', [Admin\BookingController::class, 'show'])->name('bookings.show');
+            Route::put('reservas/{booking}', [Admin\BookingController::class, 'update'])->name('bookings.update');
+            Route::get('horario', [Admin\ScheduleController::class, 'edit'])->name('schedule.edit');
+            Route::put('horario', [Admin\ScheduleController::class, 'update'])->name('schedule.update');
+            Route::post('horario/bloqueos', [Admin\ScheduleController::class, 'block'])->name('schedule.block');
+            Route::delete('horario/bloqueos/{blockedDate}', [Admin\ScheduleController::class, 'unblock'])->name('schedule.unblock');
         });
 
         Route::get('actividad', Admin\ActivityController::class)

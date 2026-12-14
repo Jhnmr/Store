@@ -21,6 +21,8 @@ configuran sin tocar código.
 - Productos con opciones (talla, color...) y una variante por combinación, cada una con su stock, SKU y precio.
 - Inventario con historial de movimientos (quién, cuándo, por qué) y aviso de stock bajo.
 - Imágenes reducidas y convertidas a WebP al subirlas, sin metadatos.
+- Servicios con solicitud de cotización (con fotos privadas) y reserva de fecha y hora según el horario de atención.
+- Avisos por correo al cliente y a la tienda; el cliente ve y cancela sus reservas desde su cuenta.
 - Cabeceras de seguridad y pruebas automáticas.
 
 ## Requisitos
@@ -70,6 +72,7 @@ php artisan serve             # http://localhost:8000
 | `php artisan rates:update` | Actualiza los tipos de cambio automáticos |
 | `php artisan store:create-admin` | Crea un usuario administrador |
 | `php artisan db:seed --class=DemoCatalogSeeder` | Carga productos de ejemplo (ropa y calzado) |
+| `php artisan db:seed --class=DemoServicesSeeder` | Carga servicios de ejemplo y un horario de atención |
 | `php artisan storage:link` | Publica las imágenes subidas (se ejecuta una vez) |
 | `php artisan schedule:work` | Ejecuta las tareas programadas (tipo de cambio diario a las 06:00) |
 

@@ -89,6 +89,16 @@
                     <div class="form-text">{{ __('Los servicios no llevan inventario ni peso.') }}</div>
                 </div>
                 <div class="mb-3">
+                    <label for="service_mode" class="form-label">{{ __('Si es un servicio, cómo se contrata') }}</label>
+                    <select id="service_mode" name="service_mode" class="form-select @error('service_mode') is-invalid @enderror">
+                        @foreach (\App\Models\Product::SERVICE_MODES as $mode => $label)
+                            <option value="{{ $mode }}" @selected(old('service_mode', $product->service_mode ?? 'quote') === $mode)>{{ __($label) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <x-field name="duration_minutes" type="number" min="15" max="1440" step="15" :label="__('Duración de cada reserva (minutos)')" :value="$product->duration_minutes"
+                    :help="__('Solo para servicios con reserva. El precio del producto es el precio desde.')" />
+                <div class="mb-3">
                     <label for="category_id" class="form-label">{{ __('Categoría') }}</label>
                     <select id="category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror">
                         @foreach ($tree as $row)

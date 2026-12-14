@@ -19,14 +19,17 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Registro de actividad (logs)
 - [ ] Pendiente para más adelante: verificación en dos pasos para el personal
 
-## Fase 3 · Catálogo e inventario
+## Fase 3 · Catálogo, inventario y servicios (terminada)
 - [x] Categorías y subcategorías
 - [x] Productos con variantes (talla, color...) y stock por variante
 - [x] Movimientos de inventario con historial
 - [x] Búsqueda, filtros y paginación; página de producto
 - [x] Textos traducibles por idioma; imágenes optimizadas
 - [x] Datos de ejemplo (ropa y calzado)
-- [ ] Servicios con cotización y reserva de fecha/hora (fase 3b)
+- [x] Servicios con cotización y reserva de fecha/hora
+
+## Fase 3 · Pendiente para más adelante
+- [ ] Correos en cola (worker) cuando el hosting lo permita; hoy se envían al momento
 
 ## Fase 4 · Carrito, checkout y pedidos
 - [ ] Carrito para invitados y usuarios (se une al iniciar sesión)

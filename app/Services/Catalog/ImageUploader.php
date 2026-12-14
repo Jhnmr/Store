@@ -15,21 +15,21 @@ use Intervention\Image\ImageManager;
  */
 class ImageUploader
 {
-    public function store(UploadedFile $file, string $folder, int $maxSize = 1600): string
+    public function store(UploadedFile $file, string $folder, int $maxSize = 1600, string $disk = 'public'): string
     {
         $image = (new ImageManager(new Driver))->decodePath($file->getRealPath());
         $image->scaleDown($maxSize, $maxSize);
 
         $path = trim($folder, '/').'/'.Str::random(32).'.webp';
-        Storage::disk('public')->put($path, (string) $image->encodeUsingFileExtension('webp', quality: 82));
+        Storage::disk($disk)->put($path, (string) $image->encodeUsingFileExtension('webp', quality: 82));
 
         return $path;
     }
 
-    public function delete(?string $path): void
+    public function delete(?string $path, string $disk = 'public'): void
     {
         if ($path !== null && $path !== '') {
-            Storage::disk('public')->delete($path);
+            Storage::disk($disk)->delete($path);
         }
     }
 }
