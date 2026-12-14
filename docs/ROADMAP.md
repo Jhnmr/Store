@@ -41,10 +41,10 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [ ] Pendiente para más adelante: borrar carritos abandonados viejos
 
 ## Fase 5 · Pagos y comprobantes
-- [ ] Transferencia con comprobante subido y pago contra entrega
-- [ ] SINPE Móvil para Costa Rica
-- [ ] Pasarelas (BAC Credomatic, Pagadito, PayPal) preparadas pero inactivas
-- [ ] Comprobante de pedido en PDF
+- [x] Transferencia con comprobante subido y pago contra entrega
+- [x] SINPE Móvil para Costa Rica
+- [x] Pasarelas (BAC Credomatic, Pagadito, PayPal) preparadas pero inactivas
+- [x] Comprobante de pedido en PDF
 
 ## Fase 6 · Extras y lanzamiento
 - [ ] Cupones, reseñas, dashboard y reportes (PDF/Excel)

@@ -30,7 +30,11 @@ class OrderStatusService
                 }
             }
 
-            $order->update(['status' => $status]);
+            $changes = ['status' => $status];
+            if ($status === 'paid' && $order->payment_status !== 'paid') {
+                $changes += ['payment_status' => 'paid', 'paid_at' => now()];
+            }
+            $order->update($changes);
             $order->statusChanges()->create(['from_status' => $from, 'to_status' => $status, 'note' => $note, 'user_id' => $user?->id]);
         });
     }

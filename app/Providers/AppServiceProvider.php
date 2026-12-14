@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Services\Currency\ExchangeRateProvider;
 use App\Services\Currency\OpenExchangeRateApiProvider;
 use App\Services\Currency\PriceFormatter;
+use App\Services\Payments\PaymentRegistry;
 use App\Services\Shop\CartManager;
+use App\Support\OrderAccess;
 use App\Support\Permissions;
 use App\Support\Settings;
 use App\Support\StoreContext;
@@ -23,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Settings::class);
         $this->app->scoped(StoreContext::class, fn ($app) => new StoreContext($app['session.store']));
         $this->app->scoped(PriceFormatter::class);
+        $this->app->scoped(PaymentRegistry::class);
+        $this->app->scoped(OrderAccess::class, fn ($app) => new OrderAccess($app['session.store']));
         $this->app->scoped(CartManager::class, fn ($app) => new CartManager($app['session.store'], $app->make(Settings::class)));
 
         $this->app->bind(ExchangeRateProvider::class, fn () => new OpenExchangeRateApiProvider(

@@ -113,3 +113,21 @@ cancela, el stock vuelve con el motivo "Pedido cancelado".
 ## 2026-12-14 · Pago coordinado mientras llegan los métodos de pago
 Hasta la fase 5 los pedidos quedan "pendientes de pago" y la tienda coordina el cobro con el cliente.
 
+
+## 2026-12-14 · Formas de pago como módulos
+Cada forma de pago es una clase que hereda de `PaymentMethod` y se registra en `config/store.php`. Una pasarela
+nueva (BAC, Pagadito, PayPal u otra) se agrega escribiendo su clase con el cobro, la confirmación y los reembolsos;
+mientras no esté conectada, el panel no deja activarla.
+
+## 2026-12-14 · Las cuentas bancarias no van en el código
+Los números de cuenta y de SINPE se escriben en el panel y se guardan en los ajustes. El registro de actividad
+anota qué ajuste cambió, no su contenido. Así el repositorio puede ser público sin exponer datos de pago.
+
+## 2026-12-14 · Comprobantes privados y enlaces firmados
+Los comprobantes de pago se guardan en el disco privado y se sirven solo al personal con permiso de pedidos.
+Las imágenes se vuelven a codificar (sin metadatos) y los PDF solo se descargan, no se muestran en el navegador.
+Un invitado ve su pedido en la sesión con que compró o con el enlace firmado del correo, que vence a los 30 días.
+
+## 2026-12-14 · Comprobante de pedido, no factura
+Por ahora el negocio no tiene RUC, así que el PDF es un comprobante de pedido y lo dice. Cuando haya RUC se
+agrega la factura (numeración autorizada por la DGI) como otro documento, sin cambiar los pedidos.

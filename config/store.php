@@ -1,5 +1,11 @@
 <?php
 
+use App\Services\Payments\BacCredomatic;
+use App\Services\Payments\BankTransfer;
+use App\Services\Payments\CashOnDelivery;
+use App\Services\Payments\Pagadito;
+use App\Services\Payments\PayPal;
+use App\Services\Payments\SinpeMovil;
 use App\Services\Shipping\PickupProvider;
 use App\Services\Shipping\ZoneRateProvider;
 
@@ -62,6 +68,22 @@ return [
             PickupProvider::class,
             ZoneRateProvider::class,
         ],
+    ],
+
+    'payments' => [
+        // Formas de pago disponibles. Se activan y configuran en el panel → Métodos de pago.
+        'methods' => [
+            BankTransfer::class,
+            SinpeMovil::class,
+            CashOnDelivery::class,
+            BacCredomatic::class,
+            Pagadito::class,
+            PayPal::class,
+        ],
+        // Valores iniciales. La transferencia y SINPE se activan en el panel después de escribir los datos de pago.
+        'cash_on_delivery' => ['enabled' => true],
+        'bank_transfer' => ['enabled' => false],
+        'sinpe_movil' => ['enabled' => false, 'countries' => ['CR']],
     ],
 
     // Unidades máximas de un mismo artículo por pedido.

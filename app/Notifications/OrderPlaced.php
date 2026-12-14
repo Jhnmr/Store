@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Support\Settings;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\URL;
 
 class OrderPlaced extends Notification
 {
@@ -31,12 +32,20 @@ class OrderPlaced extends Notification
         }
 
         $message->line(__('Envío: :method — :cost', ['method' => $order->shipping_label, 'cost' => $order->money($order->shipping_cost)]))
-            ->line('**'.__('Total: :total', ['total' => $order->money($order->total)]).'**')
-            ->line(__('Te contactaremos para coordinar el pago. El pedido se prepara cuando el pago esté confirmado.'));
+            ->line('**'.__('Total: :total', ['total' => $order->money($order->total)]).'**');
 
-        if ($order->user_id) {
-            $message->action(__('Ver mi pedido'), route('account.orders.show', $order));
+        if ($order->payment_label) {
+            $message->line(__('Forma de pago: :method', ['method' => $order->payment_label]));
         }
+        foreach (array_filter(array_map('trim', preg_split('/\R/', (string) $order->payment_instructions))) as $line) {
+            $message->line($line);
+        }
+        $message->line($order->acceptsPaymentProof()
+            ? __('Cuando pagues, sube el comprobante desde el enlace de abajo. Preparamos el pedido al confirmar el pago.')
+            : __('Te contactaremos para coordinar el pago y la entrega.'));
+
+        // Enlace firmado: sirve también a quien compró sin cuenta.
+        $message->action(__('Ver mi pedido'), URL::temporarySignedRoute('orders.access', now()->addDays(30), $order));
 
         return $message->salutation(__('Saludos, :store', ['store' => $settings->get('name')]));
     }

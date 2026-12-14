@@ -7,6 +7,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Support\Permissions;
@@ -27,6 +28,9 @@ Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.sho
 Route::get('/checkout/envio', [CheckoutController::class, 'shipping'])->middleware('throttle:60,1')->name('checkout.shipping');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/pedido/{order}/gracias', [CheckoutController::class, 'done'])->name('checkout.done');
+Route::get('/pedido/{order}/pago', [OrderPaymentController::class, 'access'])->middleware('signed')->name('orders.access');
+Route::post('/pedido/{order}/comprobante', [OrderPaymentController::class, 'uploadProof'])->middleware('throttle:10,1')->name('orders.proof');
+Route::get('/pedido/{order}/comprobante.pdf', [OrderPaymentController::class, 'receipt'])->middleware('throttle:20,1')->name('orders.receipt');
 Route::get('/cuenta/pedidos/{order}', [AccountOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('account.orders.show');
 
 // Servicios: cotizaciones y reservas (invitados o clientes con cuenta).
@@ -57,6 +61,8 @@ Route::prefix('admin')
             Route::put('ajustes', [Admin\SettingsController::class, 'update'])->name('settings.update');
             Route::get('diseno', [Admin\ThemeController::class, 'edit'])->name('theme.edit');
             Route::put('diseno', [Admin\ThemeController::class, 'update'])->name('theme.update');
+            Route::get('pagos', [Admin\PaymentMethodController::class, 'edit'])->name('payments.edit');
+            Route::put('pagos', [Admin\PaymentMethodController::class, 'update'])->name('payments.update');
         });
 
         Route::middleware('can:'.Permissions::LOCALIZATION_MANAGE)->group(function () {
@@ -98,6 +104,9 @@ Route::prefix('admin')
             Route::get('pedidos', [Admin\OrderController::class, 'index'])->name('orders.index');
             Route::get('pedidos/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
             Route::put('pedidos/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
+            Route::get('pedidos/{order}/pdf', [Admin\OrderController::class, 'receipt'])->name('orders.receipt');
+            Route::get('pedidos/{order}/comprobantes/{proof}', [Admin\OrderController::class, 'proof'])->name('orders.proof');
+            Route::post('pedidos/{order}/comprobantes/{proof}/revisar', [Admin\OrderController::class, 'review'])->name('orders.review');
             Route::get('envios', [Admin\ShippingZoneController::class, 'index'])->name('shipping.index');
             Route::put('envios/retiro', [Admin\ShippingZoneController::class, 'pickup'])->name('shipping.pickup');
             Route::get('envios/zonas/crear', [Admin\ShippingZoneController::class, 'create'])->name('shipping.create');

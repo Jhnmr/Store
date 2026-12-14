@@ -29,6 +29,7 @@
                     ['admin.schedule.edit', __('Horario de atención'), $P::ORDERS_MANAGE],
                     ['admin.settings.edit', __('Ajustes de la tienda'), $P::SETTINGS_MANAGE],
                     ['admin.theme.edit', __('Diseño'), $P::SETTINGS_MANAGE],
+                    ['admin.payments.edit', __('Métodos de pago'), $P::SETTINGS_MANAGE],
                     ['admin.countries.index', __('Países'), $P::LOCALIZATION_MANAGE],
                     ['admin.languages.index', __('Idiomas'), $P::LOCALIZATION_MANAGE],
                     ['admin.currencies.index', __('Monedas y tipo de cambio'), $P::RATES_MANAGE],

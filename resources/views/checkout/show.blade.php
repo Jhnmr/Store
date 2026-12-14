@@ -54,6 +54,22 @@
                 </div>
             </div>
 
+            <div class="card card-body mb-4">
+                <h2 class="h6 mb-3">{{ __('Forma de pago') }}</h2>
+                @forelse ($payments as $method)
+                    <div class="form-check mb-2">
+                        <input class="form-check-input @error('payment') is-invalid @enderror" type="radio" name="payment" id="pay-{{ $method->key() }}" value="{{ $method->key() }}" @checked(old('payment', $loop->first ? $method->key() : null) === $method->key())>
+                        <label class="form-check-label" for="pay-{{ $method->key() }}">
+                            {{ $method->name() }}
+                            <span class="d-block small text-body-secondary">{{ $method->checkoutHint() }}</span>
+                        </label>
+                    </div>
+                @empty
+                    <p class="small text-body-secondary mb-0">{{ __('Después de confirmar te contactaremos para coordinar el pago.') }}</p>
+                @endforelse
+                @error('payment')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+
             <div class="card card-body">
                 <label for="customer_note" class="form-label">{{ __('Comentarios sobre tu pedido (opcional)') }}</label>
                 <textarea id="customer_note" name="customer_note" rows="2" maxlength="1000" class="form-control">{{ old('customer_note') }}</textarea>
@@ -73,7 +89,7 @@
                 </ul>
                 <div class="d-flex justify-content-between border-top pt-2"><span>{{ __('Subtotal') }}</span><strong>@price($totals['subtotal'])</strong></div>
                 <p class="small text-body-secondary mt-2">{{ __('El costo de envío se suma según la forma de entrega.') }}</p>
-                <div class="alert alert-info small">{{ __('Después de confirmar te contactaremos para coordinar el pago. Tu pedido se prepara cuando el pago esté confirmado.') }}</div>
+                <p class="small text-body-secondary">{{ __('Al confirmar verás las instrucciones de pago. Tu pedido se prepara cuando el pago esté confirmado, salvo el pago contra entrega.') }}</p>
                 <button type="submit" class="btn btn-primary w-100">{{ __('Confirmar pedido') }}</button>
             </div>
         </div>

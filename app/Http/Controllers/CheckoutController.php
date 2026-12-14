@@ -8,12 +8,14 @@ use App\Notifications\OrderPlaced;
 use App\Notifications\StaffAlert;
 use App\Services\Catalog\InsufficientStockException;
 use App\Services\Currency\PriceFormatter;
+use App\Services\Payments\PaymentRegistry;
 use App\Services\Shipping\ShippingOption;
 use App\Services\Shop\CartManager;
 use App\Services\Shop\CheckoutService;
 use App\Services\Shop\EmptyCartException;
 use App\Support\ActivityLogger;
 use App\Support\Notifier;
+use App\Support\OrderAccess;
 use App\Support\StoreContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +26,7 @@ use RuntimeException;
 
 class CheckoutController extends Controller
 {
-    public function show(Request $request, CartManager $carts, CheckoutService $checkout, StoreContext $context, PriceFormatter $prices): View|RedirectResponse
+    public function show(Request $request, CartManager $carts, CheckoutService $checkout, StoreContext $context, PriceFormatter $prices, PaymentRegistry $payments): View|RedirectResponse
     {
         $cart = $carts->current();
         $notices = $cart ? $carts->refresh($cart) : [];
@@ -46,6 +48,7 @@ class CheckoutController extends Controller
             'country' => $country,
             'regions' => $regions,
             'options' => $this->present($checkout->shippingOptions($cart, $country, $region), $prices, $context),
+            'payments' => $payments->availableFor($country),
             'user' => $request->user(),
         ]);
     }
@@ -62,15 +65,18 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, CartManager $carts, CheckoutService $checkout, StoreContext $context, Notifier $notifier, ActivityLogger $logger): RedirectResponse
+    public function store(Request $request, CartManager $carts, CheckoutService $checkout, StoreContext $context, PaymentRegistry $payments, OrderAccess $access, Notifier $notifier, ActivityLogger $logger): RedirectResponse
     {
         $cart = $carts->current();
         if ($cart === null) {
             return to_route('cart.show');
         }
         $country = $context->country();
+        $available = array_keys($payments->availableFor($country));
 
         $data = $request->validate([
+            // Si no hay ningún método activo, el pago se coordina con la tienda.
+            'payment' => [$available === [] ? 'nullable' : 'required', Rule::in($available)],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:30'],
@@ -90,7 +96,7 @@ class CheckoutController extends Controller
         }
 
         try {
-            $order = $checkout->placeOrder($cart, $country, $region, $data['shipping'], $data, $request->user(), app()->getLocale());
+            $order = $checkout->placeOrder($cart, $country, $region, $data['shipping'], $data, $request->user(), app()->getLocale(), $payments->find($data['payment'] ?? null));
         } catch (EmptyCartException) {
             return to_route('cart.show');
         } catch (InsufficientStockException) {
@@ -109,19 +115,17 @@ class CheckoutController extends Controller
             route('admin.orders.show', $order),
         ));
 
-        // El invitado solo puede ver su pedido en esta página de confirmación.
-        $request->session()->put('last_order', $order->reference);
+        // El invitado puede ver su pedido desde esta sesión (y con el enlace firmado del correo).
+        $access->grant($order);
 
         return to_route('checkout.done', $order);
     }
 
-    public function done(Request $request, Order $order): View
+    public function done(Order $order, OrderAccess $access): View
     {
-        $mine = $request->session()->get('last_order') === $order->reference
-            || ($order->user_id !== null && $order->user_id === $request->user()?->id);
-        abort_unless($mine, 404);
+        abort_unless($access->allows($order), 404);
 
-        return view('checkout.done', ['order' => $order->load('items')]);
+        return view('checkout.done', ['order' => $order->load(['items', 'paymentProofs'])]);
     }
 
     /**

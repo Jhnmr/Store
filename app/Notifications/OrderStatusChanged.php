@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Support\Settings;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\URL;
 
 class OrderStatusChanged extends Notification
 {
@@ -39,9 +40,7 @@ class OrderStatusChanged extends Notification
         if ($this->note) {
             $message->line($this->note);
         }
-        if ($order->user_id) {
-            $message->action(__('Ver mi pedido'), route('account.orders.show', $order));
-        }
+        $message->action(__('Ver mi pedido'), URL::temporarySignedRoute('orders.access', now()->addDays(30), $order));
 
         return $message->salutation(__('Saludos, :store', ['store' => app(Settings::class)->get('name')]));
     }

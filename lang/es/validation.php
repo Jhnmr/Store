@@ -186,5 +186,10 @@ return [
         'logo' => 'logo',
         'favicon' => 'ícono',
         'name.es' => 'nombre en español',
+        'payment' => 'forma de pago',
+        'shipping' => 'forma de entrega',
+        'region_id' => 'departamento o provincia',
+        'proof' => 'comprobante',
+        'review_note' => 'motivo',
     ],
 ];
