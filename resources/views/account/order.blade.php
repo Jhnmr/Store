@@ -1,0 +1,23 @@
+@extends('layouts.app')
+
+@section('title', __('Pedido').' '.$order->reference)
+
+@section('content')
+<div style="max-width: 720px; margin: 0 auto">
+    <a href="{{ route('account') }}" class="small">← {{ __('Mi cuenta') }}</a>
+    <div class="d-flex justify-content-between align-items-center my-3">
+        <h1 class="h4 mb-0">{{ __('Pedido') }} {{ $order->reference }}</h1>
+        <span class="badge text-bg-light border fs-6">{{ $order->statusLabel() }}</span>
+    </div>
+    <p class="small text-body-secondary">{{ __('Realizado el :date', ['date' => $order->created_at->setTimezone(\App\Models\Booking::timezone())->format('d/m/Y H:i')]) }}
+        @if ($order->tracking_number) · {{ __('Número de guía: :number', ['number' => $order->tracking_number]) }} @endif</p>
+    @include('account._order-summary', ['order' => $order])
+
+    <h2 class="h6 mt-4">{{ __('Historial') }}</h2>
+    <ul class="list-unstyled small">
+        @foreach ($order->statusChanges as $change)
+            <li>{{ $change->created_at->setTimezone(\App\Models\Booking::timezone())->format('d/m/Y H:i') }} · {{ __(\App\Models\Order::STATUSES[$change->to_status] ?? $change->to_status) }} @if ($change->note) — {{ $change->note }} @endif</li>
+        @endforeach
+    </ul>
+</div>
+@endsection

@@ -1,5 +1,8 @@
 <?php
 
+use App\Services\Shipping\PickupProvider;
+use App\Services\Shipping\ZoneRateProvider;
+
 /*
 |--------------------------------------------------------------------------
 | Valores por defecto de la tienda
@@ -48,6 +51,21 @@ return [
         'min_notice_hours' => 24,      // anticipación mínima para reservar
         'max_days_ahead' => 60,        // hasta cuántos días adelante se puede reservar
     ],
+
+    'shipping' => [
+        // Retiro en tienda sin costo. Si no hay dirección propia se usa contact.address.
+        'pickup_enabled' => true,
+        'pickup_address' => null,
+        // Proveedores que calculan opciones de envío. Para conectar una transportadora, agrega aquí una
+        // clase que implemente App\Services\Shipping\ShippingProvider.
+        'providers' => [
+            PickupProvider::class,
+            ZoneRateProvider::class,
+        ],
+    ],
+
+    // Unidades máximas de un mismo artículo por pedido.
+    'max_quantity_per_item' => 20,
 
     // Correo que recibe los avisos de nuevas cotizaciones y reservas (si está vacío se usa contact.email).
     'notifications_email' => env('STORE_NOTIFICATIONS_EMAIL'),

@@ -30,6 +30,13 @@
             @include('partials.preferences')
 
             <div class="ms-3 d-flex align-items-center gap-2">
+                @php
+                    $cartCount = app(\App\Services\Shop\CartManager::class)->count();
+                @endphp
+                <a class="btn btn-sm btn-outline-primary position-relative" href="{{ route('cart.show') }}">
+                    {{ __('Carrito') }}
+                    @if ($cartCount > 0)<span class="badge text-bg-primary ms-1">{{ $cartCount }}</span>@endif
+                </a>
                 @auth
                     @can(\App\Support\Permissions::ADMIN_ACCESS)
                         <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.dashboard') }}">{{ __('Panel') }}</a>

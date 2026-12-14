@@ -23,6 +23,9 @@ configuran sin tocar código.
 - Imágenes reducidas y convertidas a WebP al subirlas, sin metadatos.
 - Servicios con solicitud de cotización (con fotos privadas) y reserva de fecha y hora según el horario de atención.
 - Avisos por correo al cliente y a la tienda; el cliente ve y cancela sus reservas desde su cuenta.
+- Carrito para invitados y clientes (se une al iniciar sesión) y compra sin cuenta.
+- Envíos por zona (departamento o provincia) y peso, retiro en tienda y envío gratis desde un monto.
+- Pedidos con estados, historial, número de guía y descuento de stock en una sola transacción.
 - Cabeceras de seguridad y pruebas automáticas.
 
 ## Requisitos
@@ -71,7 +74,7 @@ php artisan serve             # http://localhost:8000
 | `vendor/bin/pint` | Ordena el estilo del código |
 | `php artisan rates:update` | Actualiza los tipos de cambio automáticos |
 | `php artisan store:create-admin` | Crea un usuario administrador |
-| `php artisan db:seed --class=DemoCatalogSeeder` | Carga productos de ejemplo (ropa y calzado) |
+| `php artisan db:seed --class=DemoCatalogSeeder` | Carga productos de ejemplo (ropa y calzado) y zonas de envío de ejemplo |
 | `php artisan db:seed --class=DemoServicesSeeder` | Carga servicios de ejemplo y un horario de atención |
 | `php artisan storage:link` | Publica las imágenes subidas (se ejecuta una vez) |
 | `php artisan schedule:work` | Ejecuta las tareas programadas (tipo de cambio diario a las 06:00) |

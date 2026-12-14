@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountOrderController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ServiceRequestController;
@@ -14,6 +17,17 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/tienda', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/tienda/{category:slug}', [CatalogController::class, 'index'])->name('catalog.category');
 Route::get('/producto/{product:slug}', [CatalogController::class, 'show'])->name('catalog.product');
+
+// Carrito y compra (invitados o clientes con cuenta).
+Route::get('/carrito', [CartController::class, 'show'])->name('cart.show');
+Route::post('/carrito', [CartController::class, 'store'])->middleware('throttle:60,1')->name('cart.store');
+Route::patch('/carrito/{item}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/carrito/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::get('/checkout/envio', [CheckoutController::class, 'shipping'])->middleware('throttle:60,1')->name('checkout.shipping');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+Route::get('/pedido/{order}/gracias', [CheckoutController::class, 'done'])->name('checkout.done');
+Route::get('/cuenta/pedidos/{order}', [AccountOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('account.orders.show');
 
 // Servicios: cotizaciones y reservas (invitados o clientes con cuenta).
 Route::get('/cotizar/{product:slug?}', [ServiceRequestController::class, 'quoteForm'])->name('services.quote');
@@ -81,6 +95,16 @@ Route::prefix('admin')
         });
 
         Route::middleware('can:'.Permissions::ORDERS_MANAGE)->group(function () {
+            Route::get('pedidos', [Admin\OrderController::class, 'index'])->name('orders.index');
+            Route::get('pedidos/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+            Route::put('pedidos/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
+            Route::get('envios', [Admin\ShippingZoneController::class, 'index'])->name('shipping.index');
+            Route::put('envios/retiro', [Admin\ShippingZoneController::class, 'pickup'])->name('shipping.pickup');
+            Route::get('envios/zonas/crear', [Admin\ShippingZoneController::class, 'create'])->name('shipping.create');
+            Route::post('envios/zonas', [Admin\ShippingZoneController::class, 'store'])->name('shipping.store');
+            Route::get('envios/zonas/{zone}/editar', [Admin\ShippingZoneController::class, 'edit'])->name('shipping.edit');
+            Route::put('envios/zonas/{zone}', [Admin\ShippingZoneController::class, 'update'])->name('shipping.update');
+            Route::delete('envios/zonas/{zone}', [Admin\ShippingZoneController::class, 'destroy'])->name('shipping.destroy');
             Route::get('cotizaciones', [Admin\QuoteController::class, 'index'])->name('quotes.index');
             Route::get('cotizaciones/{quote}', [Admin\QuoteController::class, 'show'])->name('quotes.show');
             Route::put('cotizaciones/{quote}', [Admin\QuoteController::class, 'update'])->name('quotes.update');

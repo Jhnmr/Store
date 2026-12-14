@@ -29,7 +29,7 @@
                     <label for="reason" class="form-label">{{ __('Motivo') }}</label>
                     <select id="reason" name="reason" class="form-select">
                         @foreach ($reasons as $key => $label)
-                            @continue($key === 'sale')
+                            @continue(in_array($key, ['sale', 'order_cancelled'], true))
                             <option value="{{ $key }}" @selected(old('reason', 'purchase') === $key)>{{ __($label) }}</option>
                         @endforeach
                     </select>

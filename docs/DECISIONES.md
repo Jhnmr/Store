@@ -92,3 +92,24 @@ empleado). No hizo falta un permiso nuevo.
 Con un hosting de unos 20 USD al mes puede no haber un proceso en segundo plano para colas. Los correos se
 envían en la misma solicitud y, si fallan, no impiden guardar la cotización o la reserva.
 
+## 2026-12-14 · Carrito en la base de datos
+Guardarlo en la base (y no solo en la sesión) permite unirlo al de la cuenta al iniciar sesión y, más adelante,
+recordar carritos abandonados. El invitado se identifica con un código aleatorio en su sesión.
+
+## 2026-12-14 · Envíos con proveedores intercambiables
+`ShippingCalculator` junta las opciones de cada proveedor listado en `config/store.php` → `shipping.providers`.
+Hoy hay dos: retiro en tienda y tarifas por zona y peso. Para cobrar por distancia o usar una transportadora se
+agrega otra clase con la interfaz `ShippingProvider`. El checkout no cambia.
+
+## 2026-12-14 · El pedido copia los datos
+Nombre, variante, SKU, precio y peso de cada artículo se copian al pedido, junto con la moneda y el tipo de
+cambio del cliente. Si después cambia el producto o el tipo de cambio, el pedido sigue mostrando lo que se compró y
+cuánto costó.
+
+## 2026-12-14 · El stock se descuenta al confirmar el pedido
+Se descuenta al crear el pedido (aunque falte el pago) para no vender dos veces la misma unidad. Si el pedido se
+cancela, el stock vuelve con el motivo "Pedido cancelado".
+
+## 2026-12-14 · Pago coordinado mientras llegan los métodos de pago
+Hasta la fase 5 los pedidos quedan "pendientes de pago" y la tienda coordina el cobro con el cliente.
+

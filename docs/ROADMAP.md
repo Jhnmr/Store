@@ -31,12 +31,14 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 ## Fase 3 · Pendiente para más adelante
 - [ ] Correos en cola (worker) cuando el hosting lo permita; hoy se envían al momento
 
-## Fase 4 · Carrito, checkout y pedidos
-- [ ] Carrito para invitados y usuarios (se une al iniciar sesión)
-- [ ] Checkout como invitado o con cuenta
-- [ ] Envíos por zona (departamento/provincia) y peso, preparado para conectar transportistas
-- [ ] Pedidos con estados, historial del cliente y correos de confirmación
-- [ ] Descuento de stock en una sola transacción
+## Fase 4 · Carrito, checkout y pedidos (terminada)
+- [x] Carrito para invitados y usuarios (se une al iniciar sesión)
+- [x] Checkout como invitado o con cuenta
+- [x] Envíos por zona (departamento/provincia) y peso, preparado para conectar transportistas
+- [x] Pedidos con estados, historial del cliente y correos de confirmación
+- [x] Descuento de stock en una sola transacción
+- [ ] Pendiente para más adelante: proveedor de envío por distancia o de una transportadora
+- [ ] Pendiente para más adelante: borrar carritos abandonados viejos
 
 ## Fase 5 · Pagos y comprobantes
 - [ ] Transferencia con comprobante subido y pago contra entrega

@@ -51,8 +51,8 @@ class InventoryController extends Controller
         $data = $request->validate([
             'mode' => ['required', 'in:sumar,restar,fijar'],
             'quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
-            // "Venta" la registran los pedidos, no los ajustes manuales.
-            'reason' => ['required', Rule::in(array_diff(array_keys(InventoryMovement::REASONS), ['sale']))],
+            // "Venta" y "Pedido cancelado" los registran los pedidos, no los ajustes manuales.
+            'reason' => ['required', Rule::in(array_diff(array_keys(InventoryMovement::REASONS), ['sale', 'order_cancelled']))],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
 
