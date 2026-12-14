@@ -17,6 +17,10 @@ configuran sin tocar código.
 - Cuentas de cliente con verificación de correo y recuperación de contraseña.
 - Panel de administración (`/admin`) con ajustes, diseño, países, idiomas, monedas, usuarios, roles y registro de actividad.
 - Roles: administrador, empleado, editor y cliente, y los que quieras crear.
+- Catálogo con categorías y subcategorías, búsqueda, filtros de precio y orden.
+- Productos con opciones (talla, color...) y una variante por combinación, cada una con su stock, SKU y precio.
+- Inventario con historial de movimientos (quién, cuándo, por qué) y aviso de stock bajo.
+- Imágenes reducidas y convertidas a WebP al subirlas, sin metadatos.
 - Cabeceras de seguridad y pruebas automáticas.
 
 ## Requisitos
@@ -65,6 +69,8 @@ php artisan serve             # http://localhost:8000
 | `vendor/bin/pint` | Ordena el estilo del código |
 | `php artisan rates:update` | Actualiza los tipos de cambio automáticos |
 | `php artisan store:create-admin` | Crea un usuario administrador |
+| `php artisan db:seed --class=DemoCatalogSeeder` | Carga productos de ejemplo (ropa y calzado) |
+| `php artisan storage:link` | Publica las imágenes subidas (se ejecuta una vez) |
 | `php artisan schedule:work` | Ejecuta las tareas programadas (tipo de cambio diario a las 06:00) |
 
 En producción, el programador de tareas se activa con un cron que ejecute `php artisan schedule:run` cada minuto.

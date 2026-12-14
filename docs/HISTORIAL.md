@@ -2,6 +2,22 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-14 · Fase 3a: catálogo e inventario
+
+- Categorías y subcategorías a cualquier profundidad; una categoría no puede quedar dentro de sí misma y solo se
+  elimina si está vacía (si no, se desactiva).
+- Productos físicos y servicios con nombre, resumen y descripción en cada idioma, marca, peso, precio y precio
+  anterior (descuento). Hasta 8 imágenes por producto, convertidas a WebP y reducidas a 1600 px.
+- Opciones (talla, color...) escritas como "Negro | Black". Se crea una variante por combinación (máximo 100), cada
+  una con su SKU, precio propio opcional, estado y stock. Cambiar las opciones conserva el stock de las
+  combinaciones que siguen existiendo.
+- Inventario: el stock solo cambia por movimientos (sumar, restar o fijar tras un conteo) con motivo, nota,
+  usuario y stock resultante. Nunca queda negativo; la fila se bloquea durante el cambio.
+- Tienda pública: `/tienda` con categorías, búsqueda (nombre, marca, SKU), filtro de precio en la moneda del
+  visitante y orden; ficha de producto con galería y selector de variantes; inicio con destacados y categorías.
+- Datos de ejemplo opcionales: `php artisan db:seed --class=DemoCatalogSeeder` (10 productos de ropa y calzado).
+- Los productos eliminados se archivan (borrado lógico) para no romper pedidos futuros.
+
 ## 2026-12-14 · Fase 2: usuarios, roles y panel
 
 - Cuentas con Laravel Fortify: registro, inicio de sesión, verificación de correo, recuperación y cambio de

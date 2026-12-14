@@ -23,6 +23,10 @@
                 {{ $settings->get('name') }}
             </a>
 
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('catalog.*')]) href="{{ route('catalog.index') }}">{{ __('Tienda') }}</a></li>
+            </ul>
+
             @include('partials.preferences')
 
             <div class="ms-3 d-flex align-items-center gap-2">
