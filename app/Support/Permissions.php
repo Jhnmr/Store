@@ -52,7 +52,7 @@ final class Permissions
             self::RATES_MANAGE => 'Gestionar monedas y tipos de cambio',
             self::CONTENT_MANAGE => 'Editar textos y contenido de las páginas',
             self::CATALOG_MANAGE => 'Gestionar catálogo e inventario',
-            self::ORDERS_MANAGE => 'Gestionar pedidos',
+            self::ORDERS_MANAGE => 'Gestionar pedidos, cotizaciones y reservas',
             self::USERS_MANAGE => 'Gestionar usuarios',
             self::ROLES_MANAGE => 'Gestionar roles y permisos',
             self::ACTIVITY_VIEW => 'Ver el registro de actividad',

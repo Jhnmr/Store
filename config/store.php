@@ -40,6 +40,18 @@ return [
         'timeout' => 10,
     ],
 
+    // Reservas de servicios. Las horas se muestran y se eligen en esta zona horaria.
+    'bookings' => [
+        'timezone' => env('STORE_TIMEZONE', 'America/Managua'),
+        'slot_minutes' => 30,          // cada cuánto empieza un turno posible
+        'capacity' => 1,               // reservas que se pueden atender a la vez (equipos o personas)
+        'min_notice_hours' => 24,      // anticipación mínima para reservar
+        'max_days_ahead' => 60,        // hasta cuántos días adelante se puede reservar
+    ],
+
+    // Correo que recibe los avisos de nuevas cotizaciones y reservas (si está vacío se usa contact.email).
+    'notifications_email' => env('STORE_NOTIFICATIONS_EMAIL'),
+
     'theme' => [
         'logo' => null,
         'favicon' => null,

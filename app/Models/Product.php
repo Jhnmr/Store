@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
-    'type', 'category_id', 'name', 'slug', 'short_description', 'description', 'price',
+    'type', 'service_mode', 'duration_minutes', 'category_id', 'name', 'slug', 'short_description', 'description', 'price',
     'compare_at_price', 'brand', 'weight_grams', 'track_inventory', 'active', 'featured',
 ])]
 class Product extends Model
@@ -23,6 +23,13 @@ class Product extends Model
 
     public const TYPE_SERVICE = 'service';
 
+    /** Cómo se contrata un servicio. */
+    public const SERVICE_MODES = [
+        'quote' => 'Solo cotización',
+        'booking' => 'Solo reserva de fecha y hora',
+        'both' => 'Cotización y reserva',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -32,6 +39,7 @@ class Product extends Model
             'price' => 'decimal:2',
             'compare_at_price' => 'decimal:2',
             'weight_grams' => 'integer',
+            'duration_minutes' => 'integer',
             'track_inventory' => 'boolean',
             'active' => 'boolean',
             'featured' => 'boolean',
@@ -89,6 +97,21 @@ class Product extends Model
     public function isAvailable(): bool
     {
         return ! $this->track_inventory || $this->totalStock() > 0;
+    }
+
+    public function isService(): bool
+    {
+        return $this->type === self::TYPE_SERVICE;
+    }
+
+    public function acceptsQuotes(): bool
+    {
+        return $this->isService() && in_array($this->service_mode ?? 'quote', ['quote', 'both'], true);
+    }
+
+    public function acceptsBookings(): bool
+    {
+        return $this->isService() && in_array($this->service_mode, ['booking', 'both'], true) && $this->duration_minutes > 0;
     }
 
     public function hasDiscount(): bool

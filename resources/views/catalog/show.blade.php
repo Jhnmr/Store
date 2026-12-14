@@ -67,9 +67,21 @@
                 <span id="variant-sku" class="text-body-secondary ms-2"></span>
             </div>
 
-            <button type="button" class="btn btn-primary btn-lg" disabled>
-                {{ $product->type === 'service' ? __('Solicitar cotización (muy pronto)') : __('Agregar al carrito (muy pronto)') }}
-            </button>
+            @if ($product->isService())
+                <div class="d-flex flex-wrap gap-2">
+                    @if ($product->acceptsBookings())
+                        <a href="{{ route('services.booking', $product) }}" class="btn btn-primary btn-lg">{{ __('Reservar fecha y hora') }}</a>
+                    @endif
+                    @if ($product->acceptsQuotes())
+                        <a href="{{ route('services.quote', $product) }}" @class(['btn btn-lg', 'btn-primary' => ! $product->acceptsBookings(), 'btn-outline-primary' => $product->acceptsBookings()])>{{ __('Solicitar cotización') }}</a>
+                    @endif
+                </div>
+                @if ($product->acceptsBookings())
+                    <p class="small text-body-secondary mt-2">{{ __('Duración: :minutes minutos', ['minutes' => $product->duration_minutes]) }}</p>
+                @endif
+            @else
+                <button type="button" class="btn btn-primary btn-lg" disabled>{{ __('Agregar al carrito (muy pronto)') }}</button>
+            @endif
         </form>
 
         @if ($product->translate('description'))
