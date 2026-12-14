@@ -12,6 +12,7 @@ use App\Services\Payments\PaymentRegistry;
 use App\Services\Shipping\ShippingOption;
 use App\Services\Shop\CartManager;
 use App\Services\Shop\CheckoutService;
+use App\Services\Shop\CouponException;
 use App\Services\Shop\EmptyCartException;
 use App\Support\ActivityLogger;
 use App\Support\Notifier;
@@ -103,6 +104,10 @@ class CheckoutController extends Controller
             $carts->refresh($cart);
 
             return to_route('cart.show')->withErrors(['cart' => __('Alguien compró las últimas unidades de un producto de tu carrito. Revisa las cantidades.')]);
+        } catch (CouponException $e) {
+            $cart->update(['coupon_id' => null]);
+
+            return to_route('cart.show')->withErrors(['coupon' => $e->getMessage().' '.__('Quitamos el cupón; revisa el total antes de continuar.')]);
         } catch (RuntimeException) {
             return back()->withInput()->withErrors(['shipping' => __('Esa forma de envío ya no está disponible. Elige otra.')]);
         }

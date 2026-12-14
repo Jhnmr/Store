@@ -174,6 +174,9 @@ class CartManager
                     $existing->save();
                 }
             }
+            if ($guest->coupon_id && ! $userCart->coupon_id) {
+                $userCart->update(['coupon_id' => $guest->coupon_id]);
+            }
             $guest->delete();
         });
 

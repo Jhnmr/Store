@@ -4,19 +4,58 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\Booking;
 use App\Models\Country;
 use App\Models\Currency;
 use App\Models\Language;
+use App\Models\Order;
+use App\Models\ProductReview;
+use App\Models\ProductVariant;
+use App\Models\QuoteRequest;
 use App\Models\User;
+use App\Services\Currency\PriceFormatter;
+use App\Services\Reports\SalesReport;
 use App\Support\Permissions;
+use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, Settings $settings, PriceFormatter $prices): View
     {
+        $user = $request->user();
+        $pending = [];
+        $sales = null;
+
+        if ($user->can(Permissions::ORDERS_MANAGE)) {
+            $pending[] = [__('Pedidos pendientes de pago'), Order::query()->where('status', 'pending')->count(), route('admin.orders.index', ['estado' => 'pending'])];
+            $pending[] = [__('Comprobantes por revisar'), Order::query()->where('payment_status', 'under_review')->where('status', '!=', 'cancelled')->count(), route('admin.orders.index', ['pago' => 'under_review'])];
+            $pending[] = [__('Pedidos pagados por preparar'), Order::query()->where('status', 'paid')->count(), route('admin.orders.index', ['estado' => 'paid'])];
+            $pending[] = [__('Cotizaciones nuevas'), QuoteRequest::query()->where('status', 'new')->count(), route('admin.quotes.index')];
+            $pending[] = [__('Reservas por confirmar'), Booking::query()->where('status', 'pending')->count(), route('admin.bookings.index')];
+
+            $report = SalesReport::fromInput(null, null);
+            $daily = $report->daily();
+            $sales = [
+                'summary' => $report->summary(),
+                'daily' => $daily,
+                'maxDaily' => max(array_column($daily, 'revenue') ?: [0]),
+            ];
+        }
+        if ($user->can(Permissions::CATALOG_MANAGE)) {
+            $threshold = (int) $settings->get('inventory.low_stock_threshold', 3);
+            $pending[] = [__('Variantes con poco stock'), ProductVariant::query()->where('active', true)->where('stock', '<=', $threshold)
+                ->whereHas('product', fn ($query) => $query->where('track_inventory', true))->count(), route('admin.inventory.index', ['bajo' => 1])];
+        }
+        if ($user->can(Permissions::CONTENT_MANAGE)) {
+            $pending[] = [__('Reseñas por revisar'), ProductReview::query()->where('status', 'pending')->count(), route('admin.reviews.index', ['estado' => 'pending'])];
+        }
+
         return view('admin.dashboard', [
+            'pending' => $pending,
+            'sales' => $sales,
+            'money' => fn ($amount) => $prices->display($amount, null),
             'stats' => [
                 'customers' => User::role(Permissions::ROLE_CUSTOMER)->count(),
                 'staff' => User::query()

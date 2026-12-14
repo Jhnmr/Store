@@ -203,6 +203,9 @@ return [
         'region_id' => 'department or province',
         'proof' => 'payment proof',
         'review_note' => 'reason',
+        'min_subtotal' => 'minimum purchase',
+        'max_uses_per_customer' => 'uses per customer',
+        'body' => 'review',
     ],
 
 ];

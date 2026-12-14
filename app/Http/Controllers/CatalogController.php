@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\Catalog\ReviewPolicy;
 use App\Services\Currency\PriceFormatter;
 use App\Support\StoreContext;
 use Illuminate\Contracts\View\View;
@@ -63,7 +64,7 @@ class CatalogController extends Controller
         ]);
     }
 
-    public function show(Product $product): View
+    public function show(Request $request, Product $product, ReviewPolicy $reviewPolicy): View
     {
         abort_unless($product->active && $product->category?->active, 404);
 
@@ -78,8 +79,16 @@ class CatalogController extends Controller
             'sku' => $variant->sku,
         ])->values();
 
+        $approved = $product->reviews()->approved();
+
         return view('catalog.show', [
             'product' => $product,
+            'reviewsEnabled' => $reviewPolicy->enabled(),
+            'reviews' => (clone $approved)->with('user')->latest('id')->limit(20)->get(),
+            'reviewCount' => (clone $approved)->count(),
+            'reviewAverage' => (float) (clone $approved)->avg('rating'),
+            'canReview' => $reviewPolicy->canReview($request->user(), $product),
+            'ownReview' => $request->user() ? $product->reviews()->where('user_id', $request->user()->id)->first() : null,
             'variantData' => [
                 'variants' => $variants,
                 'labels' => [

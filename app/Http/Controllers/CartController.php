@@ -6,20 +6,21 @@ use App\Models\CartItem;
 use App\Models\ProductVariant;
 use App\Services\Shop\CartManager;
 use App\Services\Shop\CheckoutService;
+use App\Services\Shop\CouponService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    public function show(CartManager $carts, CheckoutService $checkout): View
+    public function show(Request $request, CartManager $carts, CheckoutService $checkout): View
     {
         $cart = $carts->current();
         $notices = $cart ? $carts->refresh($cart) : [];
 
         return view('cart.show', [
             'items' => $cart ? $cart->items()->with(['variant.product.images', 'variant.optionValues'])->get() : collect(),
-            'totals' => $cart ? $checkout->totals($cart) : ['subtotal' => 0, 'weight' => 0, 'count' => 0],
+            'totals' => $cart ? $checkout->totals($cart, $request->user()?->email) : ['subtotal' => 0, 'weight' => 0, 'count' => 0, 'discount' => 0, 'coupon' => null, 'coupon_problem' => null],
             'notices' => $notices,
             'max' => $carts->maxQuantity(),
         ]);
@@ -61,6 +62,34 @@ class CartController extends Controller
         $item->delete();
 
         return to_route('cart.show')->with('status', __('Producto quitado del carrito.'));
+    }
+
+    public function applyCoupon(Request $request, CartManager $carts, CouponService $coupons, CheckoutService $checkout): RedirectResponse
+    {
+        $data = $request->validate(['code' => ['required', 'string', 'max:40']]);
+        $cart = $carts->current();
+        if ($cart === null || ! $cart->items()->exists()) {
+            return to_route('cart.show');
+        }
+
+        $coupon = $coupons->find($data['code']);
+        $problem = $coupon === null
+            ? __('No encontramos ese cupón.')
+            : $coupons->problem($coupon, $checkout->totals($cart)['subtotal'], $request->user()?->email);
+        if ($problem !== null) {
+            return to_route('cart.show')->withInput()->withErrors(['coupon' => $problem]);
+        }
+
+        $cart->update(['coupon_id' => $coupon->id]);
+
+        return to_route('cart.show')->with('status', __('Cupón aplicado.'));
+    }
+
+    public function removeCoupon(CartManager $carts): RedirectResponse
+    {
+        $carts->current()?->update(['coupon_id' => null]);
+
+        return to_route('cart.show')->with('status', __('Cupón quitado.'));
     }
 
     private function authorizeItem(CartItem $item, CartManager $carts): void

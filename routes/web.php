@@ -9,6 +9,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\PreferencesController;
+use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
@@ -18,10 +19,14 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/tienda', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/tienda/{category:slug}', [CatalogController::class, 'index'])->name('catalog.category');
 Route::get('/producto/{product:slug}', [CatalogController::class, 'show'])->name('catalog.product');
+Route::post('/producto/{product:slug}/opiniones', [ProductReviewController::class, 'store'])
+    ->middleware(['auth', 'verified', 'throttle:5,1'])->name('reviews.store');
 
 // Carrito y compra (invitados o clientes con cuenta).
 Route::get('/carrito', [CartController::class, 'show'])->name('cart.show');
 Route::post('/carrito', [CartController::class, 'store'])->middleware('throttle:60,1')->name('cart.store');
+Route::post('/carrito/cupon', [CartController::class, 'applyCoupon'])->middleware('throttle:10,1')->name('cart.coupon');
+Route::delete('/carrito/cupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.destroy');
 Route::patch('/carrito/{item}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/carrito/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
@@ -63,6 +68,14 @@ Route::prefix('admin')
             Route::put('diseno', [Admin\ThemeController::class, 'update'])->name('theme.update');
             Route::get('pagos', [Admin\PaymentMethodController::class, 'edit'])->name('payments.edit');
             Route::put('pagos', [Admin\PaymentMethodController::class, 'update'])->name('payments.update');
+            Route::resource('cupones', Admin\CouponController::class)
+                ->except(['show'])->parameters(['cupones' => 'coupon'])->names('coupons');
+        });
+
+        Route::middleware('can:'.Permissions::CONTENT_MANAGE)->group(function () {
+            Route::get('resenas', [Admin\ReviewController::class, 'index'])->name('reviews.index');
+            Route::put('resenas/{review}', [Admin\ReviewController::class, 'update'])->name('reviews.update');
+            Route::delete('resenas/{review}', [Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
         });
 
         Route::middleware('can:'.Permissions::LOCALIZATION_MANAGE)->group(function () {
@@ -102,6 +115,9 @@ Route::prefix('admin')
 
         Route::middleware('can:'.Permissions::ORDERS_MANAGE)->group(function () {
             Route::get('pedidos', [Admin\OrderController::class, 'index'])->name('orders.index');
+            Route::get('reportes', [Admin\ReportController::class, 'index'])->name('reports.index');
+            Route::get('reportes/pdf', [Admin\ReportController::class, 'pdf'])->name('reports.pdf');
+            Route::get('reportes/excel', [Admin\ReportController::class, 'excel'])->name('reports.excel');
             Route::get('pedidos/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
             Route::put('pedidos/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
             Route::get('pedidos/{order}/pdf', [Admin\OrderController::class, 'receipt'])->name('orders.receipt');

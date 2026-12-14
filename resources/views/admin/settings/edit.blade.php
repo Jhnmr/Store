@@ -32,6 +32,12 @@
 
     <x-check name="show_base_equivalent" :label="__('Mostrar el equivalente en dólares junto al precio local')" :checked="$values['show_base_equivalent']" />
 
+    <h2 class="h6 mt-3">{{ __('Reseñas') }}</h2>
+    <input type="hidden" name="reviews_enabled" value="0">
+    <x-check name="reviews_enabled" :label="__('Permitir reseñas de productos (se publican después de revisarlas)')" :checked="$values['reviews_enabled']" />
+    <input type="hidden" name="reviews_require_purchase" value="0">
+    <x-check name="reviews_require_purchase" :label="__('Solo pueden opinar quienes compraron el producto')" :checked="$values['reviews_require_purchase']" />
+
     <div><button type="submit" class="btn btn-primary mt-2">{{ __('Guardar') }}</button></div>
 </form>
 @endsection

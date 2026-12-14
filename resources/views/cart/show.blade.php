@@ -62,6 +62,25 @@
     <div class="col-lg-4">
         <div class="card card-body">
             <div class="d-flex justify-content-between mb-2"><span>{{ __('Subtotal') }}</span><strong>@price($totals['subtotal'])</strong></div>
+            @if ($totals['coupon'])
+                <div class="d-flex justify-content-between align-items-center text-success small mb-2">
+                    <span>{{ __('Cupón :code', ['code' => $totals['coupon']->code]) }}@if ($totals['coupon']->freeShipping()) · {{ __('Envío gratis') }}@endif</span>
+                    <span class="d-flex align-items-center gap-1">
+                        @if ($totals['discount'] > 0)-@price($totals['discount'])@endif
+                        <form method="POST" action="{{ route('cart.coupon.destroy') }}">@csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger p-0" aria-label="{{ __('Quitar cupón') }}">✕</button></form>
+                    </span>
+                </div>
+            @else
+                <form method="POST" action="{{ route('cart.coupon') }}" class="mb-2">
+                    @csrf
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="code" maxlength="40" value="{{ old('code') }}" class="form-control @error('coupon') is-invalid @enderror" placeholder="{{ __('Código de cupón') }}" aria-label="{{ __('Código de cupón') }}" autocomplete="off">
+                        <button class="btn btn-outline-secondary">{{ __('Aplicar') }}</button>
+                    </div>
+                </form>
+            @endif
+            @error('coupon')<div class="text-danger small mb-2">{{ $message }}</div>@enderror
+            @if ($totals['coupon_problem'])<div class="text-danger small mb-2">{{ $totals['coupon_problem'] }}</div>@endif
             <p class="small text-body-secondary">{{ __('El envío se calcula en el siguiente paso.') }}</p>
             <a href="{{ route('checkout.show') }}" class="btn btn-primary w-100">{{ __('Continuar con la compra') }}</a>
         </div>

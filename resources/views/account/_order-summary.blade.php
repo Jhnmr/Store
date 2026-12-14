@@ -8,6 +8,9 @@
             </tr>
         @endforeach
             <tr><td>{{ __('Subtotal') }}</td><td class="text-end small text-nowrap">{{ $order->money($order->subtotal) }}</td></tr>
+            @if ((float) $order->discount_amount > 0)
+                <tr><td>{{ __('Descuento (:code)', ['code' => $order->coupon_code]) }}</td><td class="text-end small text-nowrap text-success">-{{ $order->money($order->discount_amount) }}</td></tr>
+            @endif
             <tr><td>{{ $order->shipping_label }}</td><td class="text-end small text-nowrap">{{ (float) $order->shipping_cost > 0 ? $order->money($order->shipping_cost) : __('Gratis') }}</td></tr>
             @if ((float) $order->tax_amount > 0)
                 <tr><td>{{ $order->tax_included ? __('Impuesto incluido (:rate %)', ['rate' => $order->tax_rate]) : __('Impuesto (:rate %)', ['rate' => $order->tax_rate]) }}</td><td class="text-end small text-nowrap">{{ $order->money($order->tax_amount) }}</td></tr>

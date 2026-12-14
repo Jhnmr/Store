@@ -2,6 +2,20 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-14 · Fase 6a: cupones, reseñas y reportes
+
+- Cupones: porcentaje, monto fijo o envío gratis, con fechas de vigencia (en la zona horaria de la tienda),
+  compra mínima, usos en total y usos por cliente (por correo). Se aplican en el carrito; al confirmar el pedido
+  se vuelven a validar con el cupón bloqueado, y si ya no valen se quitan con un aviso. El pedido guarda el código
+  y el descuento; el impuesto se calcula sobre el subtotal con descuento. Un cupón usado no se borra: se desactiva.
+- Reseñas: solo clientes con cuenta verificada que compraron el producto (pedido pagado o más avanzado), una por
+  producto, editable. Todas pasan por moderación (permiso de contenido) y se publican con nombre e inicial del
+  apellido. Se pueden apagar o abrir a todos los clientes en Ajustes.
+- Inicio del panel: pendientes según los permisos de cada persona (pagos, comprobantes, pedidos por preparar,
+  cotizaciones, reservas, stock bajo, reseñas) y ventas de los últimos 30 días.
+- Reportes de ventas por periodo (máximo un año): ventas, cobrado, ticket promedio, descuentos, ventas por día,
+  productos más vendidos, por forma de pago y por país. Descarga en PDF y en Excel (OpenSpout).
+
 ## 2026-12-14 · Fase 5: pagos y comprobantes
 
 - Formas de pago como módulos: cada una es una clase registrada en `config/store.php` y se activa, se limita a
