@@ -69,6 +69,12 @@ class Product extends Model
         return $this->hasMany(ProductOption::class)->orderBy('sort')->orderBy('id');
     }
 
+    /** @return HasMany<ProductReview, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
     /** @return HasMany<ProductVariant, $this> */
     public function variants(): HasMany
     {

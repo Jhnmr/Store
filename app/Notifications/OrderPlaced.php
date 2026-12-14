@@ -31,6 +31,9 @@ class OrderPlaced extends Notification
             $message->line('• '.$item->quantity.' × '.$item->name.($item->variant_label ? ' ('.$item->variant_label.')' : '').' — '.$order->money($item->line_total));
         }
 
+        if ((float) $order->discount_amount > 0) {
+            $message->line(__('Descuento (:code): -:amount', ['code' => $order->coupon_code, 'amount' => $order->money($order->discount_amount)]));
+        }
         $message->line(__('Envío: :method — :cost', ['method' => $order->shipping_label, 'cost' => $order->money($order->shipping_cost)]))
             ->line('**'.__('Total: :total', ['total' => $order->money($order->total)]).'**');
 

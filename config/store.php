@@ -50,6 +50,13 @@ return [
     ],
 
     // Reservas de servicios. Las horas se muestran y se eligen en esta zona horaria.
+    // Reseñas de productos: siempre pasan por moderación antes de publicarse.
+    'reviews' => [
+        'enabled' => true,
+        // Solo quien compró el producto (pedido pagado o más avanzado) puede opinar.
+        'require_purchase' => true,
+    ],
+
     'bookings' => [
         'timezone' => env('STORE_TIMEZONE', 'America/Managua'),
         'slot_minutes' => 30,          // cada cuánto empieza un turno posible

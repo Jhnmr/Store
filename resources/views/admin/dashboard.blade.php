@@ -3,6 +3,33 @@
 @section('title', __('Inicio'))
 
 @section('content')
+@if ($pending !== [])
+    <div class="row g-3 mb-4">
+        @foreach ($pending as [$label, $count, $url])
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ $url }}" class="card h-100 text-decoration-none {{ $count > 0 ? 'border-warning' : '' }}">
+                    <div class="card-body py-2">
+                        <div class="small text-body-secondary">{{ $label }}</div>
+                        <div class="fs-4 fw-semibold text-body">{{ $count }}</div>
+                    </div>
+                </a>
+            </div>
+        @endforeach
+    </div>
+@endif
+
+@if ($sales)
+    <div class="card card-body mb-4">
+        <div class="d-flex flex-wrap gap-4 mb-3">
+            <div><div class="small text-body-secondary">{{ __('Ventas (30 días)') }}</div><div class="fs-4 fw-semibold">{{ $money($sales['summary']['revenue']) }}</div></div>
+            <div><div class="small text-body-secondary">{{ __('Cobrado') }}</div><div class="fs-4 fw-semibold">{{ $money($sales['summary']['collected']) }}</div></div>
+            <div><div class="small text-body-secondary">{{ __('Pedidos') }}</div><div class="fs-4 fw-semibold">{{ $sales['summary']['orders'] }}</div></div>
+            <div class="ms-auto align-self-center"><a href="{{ route('admin.reports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('Ver reportes') }}</a></div>
+        </div>
+        @include('admin.reports._chart', ['daily' => $sales['daily'], 'maxDaily' => $sales['maxDaily']])
+    </div>
+@endif
+
 <div class="row g-3 mb-4">
     @foreach ([
         ['customers', __('Clientes')],

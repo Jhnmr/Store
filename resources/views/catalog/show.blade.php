@@ -100,6 +100,10 @@
 
 <script type="application/json" id="variant-data">@json($variantData)</script>
 
+@if ($reviewsEnabled && ! $product->isService())
+    @include('catalog._reviews')
+@endif
+
 @if ($related->isNotEmpty())
     <section class="mt-5">
         <h2 class="h5 mb-3">{{ __('También te puede interesar') }}</h2>

@@ -14,3 +14,51 @@
     --bs-nav-link-color: var(--bs-primary);
     --bs-nav-link-hover-color: var(--bs-primary);
 }
+
+/* Gráfico de ventas por día del panel: una serie, barras finas con 2px de separación y extremos redondeados. */
+.sales-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 180px;
+    padding-top: 4px;
+    border-bottom: 1px solid var(--bs-border-color);
+    background-image: linear-gradient(to top, var(--bs-border-color-translucent) 1px, transparent 1px);
+    background-size: 100% 25%;
+}
+.sales-chart-slot {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 2px;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    cursor: default;
+    outline: none;
+}
+.sales-chart-bar {
+    width: 100%;
+    background: var(--bs-primary);
+    border-radius: 4px 4px 0 0;
+}
+.sales-chart-slot:hover .sales-chart-bar,
+.sales-chart-slot:focus-visible .sales-chart-bar { opacity: .75; }
+.sales-chart-slot:focus-visible { box-shadow: 0 0 0 2px var(--bs-focus-ring-color); }
+.sales-chart-slot:hover::after,
+.sales-chart-slot:focus-visible::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    z-index: 5;
+    padding: 4px 8px;
+    font-size: .75rem;
+    border-radius: 4px;
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    box-shadow: var(--bs-box-shadow-sm);
+    pointer-events: none;
+}

@@ -4,6 +4,7 @@ namespace App\Services\Shop;
 
 use App\Models\Cart;
 use App\Models\Country;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Region;
 use App\Models\User;
@@ -28,26 +29,57 @@ class CheckoutService
         private readonly InventoryService $inventory,
         private readonly ShippingCalculator $shipping,
         private readonly Settings $settings,
+        private readonly CouponService $coupons,
     ) {}
 
-    /** Peso y subtotal del carrito (moneda base). */
-    public function totals(Cart $cart): array
+    /**
+     * Peso, subtotal y descuento del carrito (moneda base). Si el cupón guardado en el
+     * carrito ya no se puede usar, se informa en coupon_problem y no se descuenta nada.
+     *
+     * @return array{subtotal: float, weight: int, count: int, discount: float, coupon: ?Coupon, coupon_problem: ?string}
+     */
+    public function totals(Cart $cart, ?string $email = null): array
     {
         $items = $cart->items()->with('variant.product')->get();
+        $subtotal = round($items->sum(fn ($item) => (float) $item->lineTotal()), 2);
+
+        $coupon = $cart->coupon_id ? Coupon::query()->find($cart->coupon_id) : null;
+        $problem = $coupon ? $this->coupons->problem($coupon, $subtotal, $email) : null;
+        if ($problem !== null) {
+            $coupon = null;
+        }
 
         return [
-            'subtotal' => round($items->sum(fn ($item) => (float) $item->lineTotal()), 2),
+            'subtotal' => $subtotal,
             'weight' => (int) $items->sum(fn ($item) => ($item->variant->product->weight_grams ?? 0) * $item->quantity),
             'count' => (int) $items->sum('quantity'),
+            'discount' => $coupon?->discountFor($subtotal) ?? 0.0,
+            'coupon' => $coupon,
+            'coupon_problem' => $problem,
         ];
     }
 
     /** @return list<ShippingOption> */
     public function shippingOptions(Cart $cart, Country $country, ?Region $region): array
     {
-        $totals = $this->totals($cart);
+        return $this->optionsFor($this->totals($cart), $country, $region);
+    }
 
-        return $this->shipping->options(new ShippingRequest($country, $region, $totals['weight'], $totals['subtotal']));
+    /**
+     * El envío gratis "desde un monto" se calcula sobre lo que paga el cliente (subtotal menos
+     * descuento). Un cupón de envío gratis deja en cero el costo de todas las opciones.
+     *
+     * @return list<ShippingOption>
+     */
+    private function optionsFor(array $totals, Country $country, ?Region $region): array
+    {
+        $options = $this->shipping->options(new ShippingRequest($country, $region, $totals['weight'], round($totals['subtotal'] - $totals['discount'], 2)));
+
+        if ($totals['coupon']?->freeShipping()) {
+            $options = array_map(fn (ShippingOption $option) => new ShippingOption($option->key, $option->label, 0.0, $option->deliveryTime, $option->needsAddress), $options);
+        }
+
+        return $options;
     }
 
     /**
@@ -65,20 +97,35 @@ class CheckoutService
                 throw new EmptyCartException;
             }
 
-            $totals = $this->totals($cart);
-            $option = $this->shipping->find(new ShippingRequest($country, $region, $totals['weight'], $totals['subtotal']), $shippingKey);
+            // El cupón se bloquea para que dos pedidos a la vez no pasen su límite de usos.
+            if ($cart->coupon_id) {
+                Coupon::query()->whereKey($cart->coupon_id)->lockForUpdate()->first();
+            }
+            $totals = $this->totals($cart, $contact['email']);
+            if ($totals['coupon_problem'] !== null) {
+                throw new CouponException($totals['coupon_problem']);
+            }
+
+            $option = null;
+            foreach ($this->optionsFor($totals, $country, $region) as $candidate) {
+                if ($candidate->key === $shippingKey) {
+                    $option = $candidate;
+                }
+            }
             if ($option === null) {
                 throw new RuntimeException('Forma de envío no disponible.');
             }
 
             $subtotal = $totals['subtotal'];
+            $discount = $totals['discount'];
+            $taxable = round($subtotal - $discount, 2);
             $shippingCost = round($option->cost, 2);
             $rate = (float) $country->tax_rate;
             $included = (bool) $country->prices_include_tax;
             $tax = $rate > 0
-                ? round($included ? $subtotal * $rate / (100 + $rate) : $subtotal * $rate / 100, 2)
+                ? round($included ? $taxable * $rate / (100 + $rate) : $taxable * $rate / 100, 2)
                 : 0.0;
-            $total = round($subtotal + $shippingCost + ($included ? 0 : $tax), 2);
+            $total = round($taxable + $shippingCost + ($included ? 0 : $tax), 2);
 
             $currency = $country->currency;
             $baseCode = strtoupper((string) $this->settings->get('base_currency', 'USD'));
@@ -106,6 +153,8 @@ class CheckoutService
                 'address' => $option->needsAddress ? ($contact['address'] ?? null) : null,
                 'address_reference' => $option->needsAddress ? ($contact['address_reference'] ?? null) : null,
                 'subtotal' => $subtotal,
+                'coupon_code' => $totals['coupon']?->code,
+                'discount_amount' => $discount,
                 'shipping_cost' => $shippingCost,
                 'tax_rate' => $rate,
                 'tax_amount' => $tax,
@@ -137,8 +186,14 @@ class CheckoutService
                 }
             }
 
+            if ($coupon = $totals['coupon']) {
+                $coupon->redemptions()->create(['order_id' => $order->id, 'email' => mb_strtolower($order->email), 'discount' => $discount]);
+                $coupon->increment('used_count');
+            }
+
             $order->statusChanges()->create(['to_status' => 'pending', 'user_id' => $user?->id]);
             $cart->items()->delete();
+            $cart->update(['coupon_id' => null]);
 
             return $order;
         });

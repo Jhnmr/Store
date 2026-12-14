@@ -30,6 +30,9 @@ configuran sin tocar código.
   entrega; BAC Credomatic, Pagadito y PayPal listos para conectar. El cliente sube su comprobante y el personal lo
   aprueba o rechaza.
 - Comprobante del pedido en PDF (no es factura fiscal).
+- Cupones de descuento (porcentaje, monto fijo o envío gratis) con vigencia, compra mínima y límites de uso.
+- Reseñas de productos de clientes que compraron, publicadas después de moderarlas.
+- Inicio del panel con pendientes del día y ventas de 30 días; reportes de ventas por periodo en PDF y Excel.
 - Cabeceras de seguridad y pruebas automáticas.
 
 ## Requisitos

@@ -131,3 +131,16 @@ Un invitado ve su pedido en la sesión con que compró o con el enlace firmado d
 ## 2026-12-14 · Comprobante de pedido, no factura
 Por ahora el negocio no tiene RUC, así que el PDF es un comprobante de pedido y lo dice. Cuando haya RUC se
 agrega la factura (numeración autorizada por la DGI) como otro documento, sin cambiar los pedidos.
+
+## 2026-12-14 · Cupones sobre el subtotal
+El descuento se aplica al subtotal de productos, nunca lo deja en negativo, y el impuesto se calcula sobre lo que
+queda. El envío gratis "desde un monto" también mira el subtotal con descuento. Los cupones los crea quien tiene
+permiso de ajustes (no los empleados), porque cada cupón es dinero que la tienda deja de cobrar.
+
+## 2026-12-14 · Reseñas solo de compradores y siempre moderadas
+Pedir una compra pagada evita reseñas falsas o de competidores; moderar todas evita publicar datos personales o
+insultos. El nombre público es nombre e inicial del apellido.
+
+## 2026-12-14 · Reportes en la moneda base y Excel sin fórmulas
+Los reportes suman en USD, la moneda en que se guardan los precios, para no mezclar tipos de cambio. En el Excel
+todo texto se escribe como texto: un nombre de cliente que empiece con "=" no se ejecuta como fórmula.

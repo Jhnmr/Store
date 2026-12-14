@@ -69,6 +69,9 @@
 
 <table class="totals" style="margin-top: 8px; width: 55%; margin-left: 45%">
     <tr><td>{{ __('Subtotal') }}</td><td class="right">{{ $order->money($order->subtotal) }}</td></tr>
+    @if ((float) $order->discount_amount > 0)
+        <tr><td>{{ __('Descuento (:code)', ['code' => $order->coupon_code]) }}</td><td class="right">-{{ $order->money($order->discount_amount) }}</td></tr>
+    @endif
     <tr><td>{{ __('Envío') }}</td><td class="right">{{ (float) $order->shipping_cost > 0 ? $order->money($order->shipping_cost) : __('Gratis') }}</td></tr>
     @if ((float) $order->tax_amount > 0)
         <tr><td>{{ $order->tax_included ? __('Impuesto incluido (:rate %)', ['rate' => $order->tax_rate]) : __('Impuesto (:rate %)', ['rate' => $order->tax_rate]) }}</td><td class="right">{{ $order->money($order->tax_amount) }}</td></tr>

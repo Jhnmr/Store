@@ -88,6 +88,12 @@
                     @endforeach
                 </ul>
                 <div class="d-flex justify-content-between border-top pt-2"><span>{{ __('Subtotal') }}</span><strong>@price($totals['subtotal'])</strong></div>
+                @if ($totals['coupon'])
+                    <div class="d-flex justify-content-between text-success small mt-1">
+                        <span>{{ __('Cupón :code', ['code' => $totals['coupon']->code]) }}@if ($totals['coupon']->freeShipping()) · {{ __('Envío gratis') }}@endif</span>
+                        @if ($totals['discount'] > 0)<span>-@price($totals['discount'])</span>@endif
+                    </div>
+                @endif
                 <p class="small text-body-secondary mt-2">{{ __('El costo de envío se suma según la forma de entrega.') }}</p>
                 <p class="small text-body-secondary">{{ __('Al confirmar verás las instrucciones de pago. Tu pedido se prepara cuando el pago esté confirmado, salvo el pago contra entrega.') }}</p>
                 <button type="submit" class="btn btn-primary w-100">{{ __('Confirmar pedido') }}</button>

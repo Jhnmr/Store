@@ -23,6 +23,8 @@ class SettingsController extends Controller
                 'business_type' => $settings->get('business_type'),
                 'contact' => $settings->group('contact'),
                 'show_base_equivalent' => (bool) $settings->get('show_base_equivalent'),
+                'reviews_enabled' => (bool) $settings->get('reviews.enabled'),
+                'reviews_require_purchase' => (bool) $settings->get('reviews.require_purchase'),
             ],
             'businessTypes' => self::BUSINESS_TYPES,
         ]);
@@ -50,6 +52,12 @@ class SettingsController extends Controller
             'contact.address' => $data['contact']['address'] ?? null,
             'show_base_equivalent' => $request->boolean('show_base_equivalent'),
         ];
+        // El formulario siempre envía estas casillas (con un campo oculto); otros formularios no las tocan.
+        foreach (['reviews_enabled' => 'reviews.enabled', 'reviews_require_purchase' => 'reviews.require_purchase'] as $field => $key) {
+            if ($request->has($field)) {
+                $values[$key] = $request->boolean($field);
+            }
+        }
 
         $changes = self::changes($settings, $values);
         $settings->setMany($values);

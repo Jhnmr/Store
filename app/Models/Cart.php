@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['token', 'user_id'])]
+#[Fillable(['token', 'user_id', 'coupon_id'])]
 class Cart extends Model
 {
     /** @return HasMany<CartItem, $this> */

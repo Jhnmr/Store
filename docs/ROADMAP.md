@@ -47,7 +47,7 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Comprobante de pedido en PDF
 
 ## Fase 6 · Extras y lanzamiento
-- [ ] Cupones, reseñas, dashboard y reportes (PDF/Excel)
+- [x] Cupones, reseñas, dashboard y reportes (PDF/Excel)
 - [ ] Editor de diseño en el panel; exportar/importar el perfil de la tienda
 - [ ] Términos y condiciones, privacidad y devoluciones
 - [ ] SEO (URLs amigables, sitemap)
