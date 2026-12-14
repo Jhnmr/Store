@@ -19,6 +19,9 @@
                 $P = \App\Support\Permissions::class;
                 $links = [
                     ['admin.dashboard', __('Inicio'), null],
+                    ['admin.products.index', __('Productos'), $P::CATALOG_MANAGE],
+                    ['admin.categories.index', __('Categorías'), $P::CATALOG_MANAGE],
+                    ['admin.inventory.index', __('Inventario'), $P::CATALOG_MANAGE],
                     ['admin.settings.edit', __('Ajustes de la tienda'), $P::SETTINGS_MANAGE],
                     ['admin.theme.edit', __('Diseño'), $P::SETTINGS_MANAGE],
                     ['admin.countries.index', __('Países'), $P::LOCALIZATION_MANAGE],

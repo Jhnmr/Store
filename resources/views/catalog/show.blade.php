@@ -1,0 +1,95 @@
+@extends('layouts.app')
+
+@section('title', $product->translate('name'))
+
+@section('content')
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ route('home') }}">{{ __('Inicio') }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('catalog.index') }}">{{ __('Tienda') }}</a></li>
+        @foreach ($product->category->breadcrumb() as $crumb)
+            <li class="breadcrumb-item"><a href="{{ route('catalog.category', $crumb) }}">{{ $crumb->translate('name') }}</a></li>
+        @endforeach
+        <li class="breadcrumb-item active" aria-current="page">{{ $product->translate('name') }}</li>
+    </ol>
+</nav>
+
+<div class="row g-5">
+    <div class="col-md-6">
+        @if ($product->images->isNotEmpty())
+            <div class="ratio ratio-1x1 bg-body-tertiary rounded overflow-hidden mb-2">
+                <img src="{{ $product->images->first()->url() }}" alt="{{ $product->translate('name') }}" class="object-fit-cover" id="main-image">
+            </div>
+            @if ($product->images->count() > 1)
+                <div class="d-flex gap-2 flex-wrap">
+                    @foreach ($product->images as $image)
+                        <button type="button" class="btn p-0 border rounded overflow-hidden" data-gallery-src="{{ $image->url() }}" aria-label="{{ __('Ver imagen :n', ['n' => $loop->iteration]) }}">
+                            <img src="{{ $image->url() }}" alt="" width="72" height="72" class="object-fit-cover" loading="lazy">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
+        @else
+            <div class="ratio ratio-1x1 bg-body-tertiary rounded"></div>
+        @endif
+    </div>
+
+    <div class="col-md-6">
+        @if ($product->brand)
+            <div class="text-body-secondary">{{ $product->brand }}</div>
+        @endif
+        <h1 class="h3">{{ $product->translate('name') }}</h1>
+
+        <div class="fs-4 fw-semibold text-primary" id="variant-price">@price($product->variants->first()?->effectivePrice() ?? $product->price)</div>
+        @if ($product->hasDiscount())
+            <div class="text-body-secondary text-decoration-line-through">@price($product->compare_at_price)</div>
+        @endif
+
+        @if ($product->translate('short_description'))
+            <p class="lead fs-6 mt-3">{{ $product->translate('short_description') }}</p>
+        @endif
+
+        <form id="product-form" class="mt-4">
+            @foreach ($product->options as $option)
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6 fw-semibold">{{ $option->translate('name') }}</legend>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach ($option->values as $value)
+                            <input type="radio" class="btn-check" name="option-{{ $option->id }}" id="value-{{ $value->id }}" value="{{ $value->id }}" data-option-value @checked($loop->first) autocomplete="off">
+                            <label class="btn btn-sm btn-outline-secondary" for="value-{{ $value->id }}">{{ $value->translate('value') }}</label>
+                        @endforeach
+                    </div>
+                </fieldset>
+            @endforeach
+
+            <div class="mb-3 small">
+                <span id="variant-availability"></span>
+                <span id="variant-sku" class="text-body-secondary ms-2"></span>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-lg" disabled>
+                {{ $product->type === 'service' ? __('Solicitar cotización (muy pronto)') : __('Agregar al carrito (muy pronto)') }}
+            </button>
+        </form>
+
+        @if ($product->translate('description'))
+            <hr class="my-4">
+            <h2 class="h6">{{ __('Descripción') }}</h2>
+            <div class="text-body-secondary" style="white-space: pre-line">{{ $product->translate('description') }}</div>
+        @endif
+    </div>
+</div>
+
+<script type="application/json" id="variant-data">@json($variantData)</script>
+
+@if ($related->isNotEmpty())
+    <section class="mt-5">
+        <h2 class="h5 mb-3">{{ __('También te puede interesar') }}</h2>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach ($related as $item)
+                <div class="col">@include('catalog._card', ['product' => $item])</div>
+            @endforeach
+        </div>
+    </section>
+@endif
+@endsection

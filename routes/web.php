@@ -2,12 +2,17 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PreferencesController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+Route::get('/tienda', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/tienda/{category:slug}', [CatalogController::class, 'index'])->name('catalog.category');
+Route::get('/producto/{product:slug}', [CatalogController::class, 'show'])->name('catalog.product');
 
 Route::post('/preferencias', [PreferencesController::class, 'update'])
     ->middleware('throttle:30,1')
@@ -52,6 +57,17 @@ Route::prefix('admin')
 
         Route::middleware('can:'.Permissions::ROLES_MANAGE)->group(function () {
             Route::resource('roles', Admin\RoleController::class)->except(['show']);
+        });
+
+        Route::middleware('can:'.Permissions::CATALOG_MANAGE)->group(function () {
+            Route::resource('categorias', Admin\CategoryController::class)
+                ->parameters(['categorias' => 'category'])->names('categories')->except(['show']);
+            Route::resource('productos', Admin\ProductController::class)
+                ->parameters(['productos' => 'product'])->names('products')->except(['show']);
+            Route::put('productos/{product}/variantes', [Admin\ProductController::class, 'updateVariants'])->name('products.variants');
+            Route::get('inventario', [Admin\InventoryController::class, 'index'])->name('inventory.index');
+            Route::get('inventario/{variant}', [Admin\InventoryController::class, 'show'])->name('inventory.show');
+            Route::post('inventario/{variant}', [Admin\InventoryController::class, 'store'])->name('inventory.store');
         });
 
         Route::get('actividad', Admin\ActivityController::class)

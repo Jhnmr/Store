@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Language;
+use App\Models\Product;
 use Database\Seeders\LocalizationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,6 +17,7 @@ class PreferencesTest extends TestCase
         parent::setUp();
         $this->seed(LocalizationSeeder::class);
         $this->withoutVite();
+        Product::factory()->create(['price' => 19.99]);
     }
 
     public function test_visitor_can_switch_country_and_see_its_currency(): void
@@ -31,7 +33,7 @@ class PreferencesTest extends TestCase
         $this->post('/preferencias', ['locale' => 'en']);
 
         $this->get('/')
-            ->assertSee('Store under construction')
+            ->assertSee('Featured')
             ->assertSee('<html lang="en">', false);
     }
 

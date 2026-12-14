@@ -40,3 +40,30 @@ No se aceptan SVG porque pueden llevar código que se ejecuta en el navegador.
 
 ## 2026-12-14 · Verificación en dos pasos, más adelante
 Fortify la trae lista, pero necesita pantallas propias. Se activará para el personal antes del lanzamiento.
+
+## 2026-12-14 · Todo producto tiene al menos una variante
+El stock, el SKU y el precio propio viven siempre en la variante; un producto sin opciones tiene una variante
+"única". Así el carrito, los pedidos y el inventario tratan igual a todos los productos.
+
+## 2026-12-14 · El stock solo cambia por movimientos
+`InventoryService` es la única forma de cambiar el stock: bloquea la fila, rechaza quedar en negativo y guarda un
+movimiento con motivo, usuario y stock resultante. El motivo "Venta" queda reservado para los pedidos.
+
+## 2026-12-14 · Textos por idioma en columnas JSON
+Nombres y descripciones se guardan como `{"es": "...", "en": "..."}`. Si falta un idioma se muestra el de
+respaldo. Agregar un idioma nuevo no requiere cambiar la base de datos. Los acentos se guardan sin escapar para que
+la búsqueda funcione.
+
+## 2026-12-14 · Opciones con "Español | English"
+Para no complicar el formulario, cada opción y valor se escribe una sola vez con sus idiomas separados por `|`, en el
+orden de los idiomas configurados. El texto en el idioma de respaldo identifica la opción, así que corregir la
+traducción al inglés no borra variantes ni stock.
+
+## 2026-12-14 · Imágenes re-codificadas a WebP
+Toda imagen subida se decodifica y se vuelve a codificar (Intervention Image con GD). Esto reduce el peso, quita
+metadatos como la ubicación GPS y descarta cualquier contenido escondido en el archivo.
+
+## 2026-12-14 · Productos eliminados se archivan
+Se usa borrado lógico: el producto desaparece de la tienda y del panel, pero sigue existiendo para los pedidos y el
+historial de inventario.
+
