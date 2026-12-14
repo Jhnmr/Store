@@ -49,7 +49,9 @@
             <p class="lead fs-6 mt-3">{{ $product->translate('short_description') }}</p>
         @endif
 
-        <form id="product-form" class="mt-4">
+        <form id="product-form" class="mt-4" method="POST" action="{{ route('cart.store') }}">
+            @csrf
+            <input type="hidden" name="variant_id" id="variant-id" value="{{ $product->variants->first()?->id }}">
             @foreach ($product->options as $option)
                 <fieldset class="mb-3">
                     <legend class="form-label fs-6 fw-semibold">{{ $option->translate('name') }}</legend>
@@ -80,7 +82,11 @@
                     <p class="small text-body-secondary mt-2">{{ __('Duración: :minutes minutos', ['minutes' => $product->duration_minutes]) }}</p>
                 @endif
             @else
-                <button type="button" class="btn btn-primary btn-lg" disabled>{{ __('Agregar al carrito (muy pronto)') }}</button>
+                <div class="d-flex gap-2 align-items-center">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ app(\App\Services\Shop\CartManager::class)->maxQuantity() }}" class="form-control" style="width: 5.5rem" aria-label="{{ __('Cantidad') }}">
+                    <button type="submit" class="btn btn-primary btn-lg" id="add-to-cart">{{ __('Agregar al carrito') }}</button>
+                </div>
+                @error('variant_id')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
             @endif
         </form>
 

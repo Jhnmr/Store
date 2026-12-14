@@ -22,6 +22,8 @@
                     ['admin.products.index', __('Productos'), $P::CATALOG_MANAGE],
                     ['admin.categories.index', __('Categorías'), $P::CATALOG_MANAGE],
                     ['admin.inventory.index', __('Inventario'), $P::CATALOG_MANAGE],
+                    ['admin.orders.index', __('Pedidos'), $P::ORDERS_MANAGE],
+                    ['admin.shipping.index', __('Envíos'), $P::ORDERS_MANAGE],
                     ['admin.quotes.index', __('Cotizaciones'), $P::ORDERS_MANAGE],
                     ['admin.bookings.index', __('Reservas'), $P::ORDERS_MANAGE],
                     ['admin.schedule.edit', __('Horario de atención'), $P::ORDERS_MANAGE],

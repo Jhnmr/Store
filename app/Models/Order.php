@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\Settings;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'reference', 'user_id', 'status', 'name', 'email', 'phone', 'locale', 'country_code', 'currency_code',
+    'exchange_rate', 'shipping_method', 'shipping_label', 'region_id', 'region_name', 'city', 'address',
+    'address_reference', 'tracking_number', 'subtotal', 'shipping_cost', 'tax_rate', 'tax_amount',
+    'tax_included', 'total', 'weight_grams', 'customer_note', 'admin_note',
+])]
+class Order extends Model
+{
+    public const STATUSES = [
+        'pending' => 'Pendiente de pago',
+        'paid' => 'Pagado',
+        'preparing' => 'En preparación',
+        'shipped' => 'Enviado',
+        'delivered' => 'Entregado',
+        'cancelled' => 'Cancelado',
+    ];
+
+    /** A qué estados se puede pasar desde cada estado. Cancelado y entregado son finales. */
+    public const TRANSITIONS = [
+        'pending' => ['paid', 'preparing', 'cancelled'],
+        'paid' => ['preparing', 'shipped', 'delivered', 'cancelled'],
+        'preparing' => ['shipped', 'delivered', 'cancelled'],
+        'shipped' => ['delivered', 'cancelled'],
+        'delivered' => [],
+        'cancelled' => [],
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'exchange_rate' => 'decimal:6',
+            'subtotal' => 'decimal:2',
+            'shipping_cost' => 'decimal:2',
+            'tax_rate' => 'decimal:2',
+            'tax_amount' => 'decimal:2',
+            'tax_included' => 'boolean',
+            'total' => 'decimal:2',
+            'weight_grams' => 'integer',
+        ];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'reference';
+    }
+
+    /** @return HasMany<OrderItem, $this> */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class)->orderBy('id');
+    }
+
+    /** @return HasMany<OrderStatusChange, $this> */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(OrderStatusChange::class)->orderBy('id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function statusLabel(): string
+    {
+        return __(self::STATUSES[$this->status] ?? $this->status);
+    }
+
+    /** @return list<string> */
+    public function allowedTransitions(): array
+    {
+        return self::TRANSITIONS[$this->status] ?? [];
+    }
+
+    /** @var array<string, Currency|null> */
+    private static array $currencies = [];
+
+    private static function currency(string $code): ?Currency
+    {
+        return self::$currencies[$code] ??= Currency::query()->where('code', $code)->first();
+    }
+
+    /**
+     * Monto en la moneda del cliente con el tipo de cambio del día de la compra,
+     * más el equivalente en la moneda base, p. ej. "C$ 1,830.85 · US$ 49.99".
+     */
+    public function money(float|string|null $amountInBase): string
+    {
+        $base = self::currency(strtoupper((string) app(Settings::class)->get('base_currency', 'USD')));
+        $currency = self::currency($this->currency_code);
+        $amount = (float) $amountInBase;
+
+        if ($currency === null || $base === null) {
+            return number_format($amount, 2);
+        }
+
+        $baseText = $base->symbol.' '.number_format($amount, $base->decimals, '.', ',');
+        if ($currency->is($base)) {
+            return $baseText;
+        }
+
+        $local = round($amount * (float) $this->exchange_rate, $currency->decimals);
+
+        return $currency->symbol.' '.number_format($local, $currency->decimals, '.', ',').' · '.$baseText;
+    }
+}

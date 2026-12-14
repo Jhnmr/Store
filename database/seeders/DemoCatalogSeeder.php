@@ -21,6 +21,8 @@ class DemoCatalogSeeder extends Seeder
 {
     public function run(VariantSynchronizer $variants, InventoryService $inventory): void
     {
+        $this->call(DemoShippingSeeder::class);
+
         $ropa = $this->category(['es' => 'Ropa', 'en' => 'Clothing'], null, 1, '#3d5a80');
         $camisetas = $this->category(['es' => 'Camisetas', 'en' => 'T-shirts'], $ropa, 1);
         $pantalones = $this->category(['es' => 'Pantalones', 'en' => 'Pants'], $ropa, 2);

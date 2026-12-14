@@ -1,0 +1,15 @@
+@extends('layouts.app')
+
+@section('title', __('Pedido recibido'))
+
+@section('content')
+<div style="max-width: 640px; margin: 0 auto">
+    <div class="text-center mb-4">
+        <h1 class="h3">{{ __('¡Gracias! Recibimos tu pedido') }}</h1>
+        <p class="lead fs-6">{{ __('Número de pedido') }}: <strong>{{ $order->reference }}</strong></p>
+        <p class="text-body-secondary">{{ __('Te enviamos el resumen por correo. Te contactaremos para coordinar el pago.') }}</p>
+    </div>
+    @include('account._order-summary', ['order' => $order])
+    <div class="text-center mt-4"><a href="{{ route('catalog.index') }}" class="btn btn-outline-primary">{{ __('Volver a la tienda') }}</a></div>
+</div>
+@endsection

@@ -47,6 +47,26 @@
     </div>
 </div>
 
+@if ($orders->isNotEmpty())
+    <h2 class="h5 mt-5">{{ __('Mis pedidos') }}</h2>
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>{{ __('Pedido') }}</th><th>{{ __('Fecha') }}</th><th>{{ __('Estado') }}</th><th class="text-end">{{ __('Total') }}</th><th></th></tr></thead>
+            <tbody>
+            @foreach ($orders as $order)
+                <tr>
+                    <td>{{ $order->reference }}</td>
+                    <td>{{ $order->created_at->format('d/m/Y') }}</td>
+                    <td>{{ $order->statusLabel() }}</td>
+                    <td class="text-end small">{{ $order->money($order->total) }}</td>
+                    <td class="text-end"><a href="{{ route('account.orders.show', $order) }}" class="btn btn-sm btn-outline-secondary">{{ __('Ver') }}</a></td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div></div>
+@endif
+
 @if ($bookings->isNotEmpty())
     <h2 class="h5 mt-5">{{ __('Mis reservas') }}</h2>
     <div class="card"><div class="table-responsive">
@@ -94,5 +114,5 @@
     </div></div>
 @endif
 
-<p class="text-body-secondary small mt-4">{{ __('Aquí verás tus pedidos cuando la tienda abra.') }}</p>
+
 @endsection

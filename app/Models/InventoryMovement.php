@@ -19,6 +19,7 @@ class InventoryMovement extends Model
         'sale' => 'Venta',
         'return' => 'Devolución de cliente',
         'damage' => 'Dañado o perdido',
+        'order_cancelled' => 'Pedido cancelado',
     ];
 
     protected function casts(): array

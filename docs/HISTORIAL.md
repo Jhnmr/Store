@@ -2,6 +2,25 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-14 · Fase 4: carrito, checkout, envíos y pedidos
+
+- Carrito guardado en la base de datos. Los invitados se identifican por su sesión; al iniciar sesión, su carrito
+  se une al de la cuenta. Las cantidades nunca pasan del stock ni del máximo por artículo (20, configurable), y lo
+  que deja de venderse se quita con un aviso.
+- Departamentos de Nicaragua (17) y provincias de Costa Rica (7) cargados con `db:seed`.
+- Envíos: zonas por país con sus departamentos/provincias, tarifas por peso, tiempo de entrega y envío gratis desde
+  un subtotal; retiro en tienda opcional. Los cálculos los hacen "proveedores" intercambiables, así una
+  transportadora se conecta agregando una clase sin tocar el checkout.
+- Checkout con o sin cuenta: datos de contacto, dirección (solo si es a domicilio) y forma de entrega, que se
+  recalcula al elegir el departamento/provincia.
+- Pedido en una sola transacción: copia precios y nombres, descuenta el stock con bloqueo de fila y, si alguien
+  compró las últimas unidades, no se crea nada. Guarda la moneda y el tipo de cambio del cliente.
+- Impuesto del país (hoy 0 %), incluido o sumado según el país.
+- Estados: pendiente de pago, pagado, en preparación, enviado, entregado o cancelado, con transiciones
+  permitidas e historial. Cancelar devuelve el stock.
+- Panel: pedidos con filtros y conteo por estado, detalle, número de guía, notas internas; zonas de envío.
+- Correos: pedido recibido (cliente y tienda) y cada cambio de estado. Mi cuenta muestra los pedidos.
+
 ## 2026-12-14 · Fase 3b: servicios con cotización y reserva
 
 - Cada servicio se contrata por cotización, por reserva o de ambas formas; los de reserva tienen una duración.
