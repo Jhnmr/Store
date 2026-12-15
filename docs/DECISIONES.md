@@ -189,3 +189,15 @@ Los botones usan enlaces `wa.me` con el mensaje ya escrito: no cuestan nada, no 
 abren la app en el celular o WhatsApp Web en la computadora. Si más adelante se quiere responder automáticamente, se
 puede conectar la API de WhatsApp Business sin cambiar los botones.
 
+## 2026-12-15 · Qué guarda la app para verse sin internet
+Las páginas siempre se piden primero a la tienda, para que precios y stock estén al día; la copia guardada solo se usa
+sin conexión. Se guardan únicamente páginas públicas (inicio, catálogo, productos y páginas legales), las últimas 40,
+y nunca la cuenta, el carrito, el pago ni el panel, porque tienen datos personales. Al cerrar sesión se borran.
+El service worker se arma en `/sw.js` desde Laravel para conocer los nombres de los estilos compilados y cambiar de
+versión con cada compilación, así los clientes reciben los cambios sin tener que reinstalar.
+
+## 2026-12-15 · Íconos de la app generados desde el diseño
+El ícono se crea con el logo de la tienda sobre su color de fondo (o la inicial del nombre sobre el color principal)
+y se guarda en `storage/app/private/pwa`. Así cada tienda clonada tiene su propio ícono sin subir nada más, y cambiar
+el logo o los colores genera uno nuevo.
+

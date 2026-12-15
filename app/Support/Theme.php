@@ -30,21 +30,82 @@ class Theme
             '--bs-link-hover-color' => $primary,
             '--bs-secondary' => $secondary,
             '--bs-secondary-rgb' => self::rgb($secondary),
-            '--bs-body-bg' => $color('background_color'),
-            '--bs-body-color' => $color('text_color'),
             '--bs-border-radius' => self::length($theme['border_radius'] ?? null) ?? $defaults['border_radius'],
             '--bs-body-font-family' => self::font($theme['font_family'] ?? null) ?? $defaults['font_family'],
         ];
     }
 
+    /**
+     * Variables que solo aplican en modo claro (en modo oscuro se usan los fondos de Bootstrap).
+     *
+     * @return array<string, string>
+     */
+    public function lightVariables(): array
+    {
+        $theme = $this->settings->group('theme');
+        $defaults = (array) config('store.theme');
+
+        return [
+            '--bs-body-bg' => self::color($theme['background_color'] ?? null) ?? $defaults['background_color'],
+            '--bs-body-color' => self::color($theme['text_color'] ?? null) ?? $defaults['text_color'],
+        ];
+    }
+
+    /**
+     * En modo oscuro los enlaces usan el color principal aclarado, para que se lean sobre fondo oscuro.
+     *
+     * @return array<string, string>
+     */
+    public function darkVariables(): array
+    {
+        $link = self::mix($this->variables()['--bs-primary'], '#ffffff', 0.35);
+
+        return [
+            '--bs-link-color' => $link,
+            '--bs-link-color-rgb' => self::rgb($link),
+            '--bs-link-hover-color' => $link,
+            '--bs-link-hover-color-rgb' => self::rgb($link),
+        ];
+    }
+
     public function css(): string
     {
-        $lines = [];
-        foreach ($this->variables() as $name => $value) {
-            $lines[] = "{$name}: {$value};";
-        }
+        $block = fn (array $variables) => implode('', array_map(fn ($name, $value) => "{$name}: {$value};", array_keys($variables), $variables));
 
-        return ':root{'.implode('', $lines).'}';
+        return ':root{'.$block($this->variables()).'}'
+            .':root:not([data-bs-theme=dark]){'.$block($this->lightVariables()).'}'
+            .'[data-bs-theme=dark]{'.$block($this->darkVariables()).'}';
+    }
+
+    /** auto (según el navegador, con botón para cambiarlo), light (siempre claro) o dark (siempre oscuro). */
+    public function scheme(): string
+    {
+        return self::colorScheme($this->settings->get('theme.color_scheme')) ?? (string) config('store.theme.color_scheme', 'auto');
+    }
+
+    /** Color de la barra del navegador en el celular y de la app instalada. */
+    public function primary(): string
+    {
+        return $this->variables()['--bs-primary'];
+    }
+
+    public function background(): string
+    {
+        return $this->lightVariables()['--bs-body-bg'];
+    }
+
+    public static function colorScheme(mixed $value): ?string
+    {
+        return in_array($value, ['auto', 'light', 'dark'], true) ? $value : null;
+    }
+
+    /** Mezcla dos colores: $amount = 0 devuelve el primero; 1, el segundo. */
+    public static function mix(string $hex, string $with, float $amount): string
+    {
+        $a = array_map('intval', explode(', ', self::rgb($hex)));
+        $b = array_map('intval', explode(', ', self::rgb($with)));
+
+        return '#'.implode('', array_map(fn ($x, $y) => str_pad(dechex((int) round($x + ($y - $x) * $amount)), 2, '0', STR_PAD_LEFT), $a, $b));
     }
 
     public static function color(mixed $value): ?string

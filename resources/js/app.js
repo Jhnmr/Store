@@ -211,12 +211,55 @@ window.addEventListener('online', () => {
 });
 if (!navigator.onLine) showOffline();
 
-document.addEventListener('submit', (event) => {
-    if (!navigator.onLine) {
-        event.preventDefault();
-        notify(label('offlineSubmit'), 'danger');
+// "Agregar al carrito" sin conexión: se guarda en el dispositivo y se envía solo cuando vuelve internet.
+const OFFLINE_QUEUE = 'offline-cart-queue';
+const readQueue = () => {
+    try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE) || '[]'); } catch { return []; }
+};
+const writeQueue = (queue) => {
+    try { localStorage.setItem(OFFLINE_QUEUE, JSON.stringify(queue)); return true; } catch { return false; }
+};
+const flushQueue = async () => {
+    const queue = readQueue();
+    if (queue.length === 0 || !navigator.onLine) return;
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    const pending = [];
+    let sent = 0;
+    for (const entry of queue) {
+        try {
+            const body = new URLSearchParams({ ...entry.fields, _token: token });
+            const response = await fetch(entry.action, { method: 'POST', body, headers: { Accept: 'text/html' } });
+            if (response.ok) sent++;
+            // Página guardada con una sesión vieja: se reintenta al cargar una página nueva.
+            else if (response.status === 419) pending.push(entry);
+        } catch {
+            pending.push(entry);
+        }
     }
+    writeQueue(pending);
+    if (sent > 0) {
+        notify(label('offlineQueued', { count: sent }), 'success');
+        if (location.pathname === '/carrito') location.reload();
+    }
+};
+
+document.addEventListener('submit', (event) => {
+    if (navigator.onLine) return;
+    event.preventDefault();
+    const form = event.target;
+    if (form.hasAttribute?.('data-offline-queue')) {
+        const fields = Object.fromEntries([...new FormData(form)].filter(([name, value]) => name !== '_token' && typeof value === 'string'));
+        const queue = readQueue();
+        queue.push({ action: form.action, fields });
+        if (writeQueue(queue)) {
+            notify(label('offlineSaved'), 'info');
+            return;
+        }
+    }
+    notify(label('offlineSubmit'), 'danger');
 }, true);
+window.addEventListener('online', flushQueue);
+flushQueue();
 
 // ---------------------------------------------------------------------------
 // Mostrar u ocultar contraseñas.
@@ -379,4 +422,73 @@ if (accountTabs) {
     };
     open(window.location.hash);
     accountTabs.addEventListener('shown.bs.tab', (event) => history.replaceState(null, '', event.target.dataset.bsTarget));
+}
+
+// ---------------------------------------------------------------------------
+// Modo claro u oscuro: "automático" sigue al sistema; claro u oscuro se guardan en este navegador.
+// ---------------------------------------------------------------------------
+const schemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+const savedScheme = () => {
+    try { return localStorage.getItem('color-scheme') || 'auto'; } catch { return 'auto'; }
+};
+const applyScheme = () => {
+    if (document.documentElement.dataset.colorSchemeMode !== 'auto') return;
+    const chosen = savedScheme();
+    document.documentElement.dataset.bsTheme = chosen === 'auto' ? (schemeMedia.matches ? 'dark' : 'light') : chosen;
+    document.querySelectorAll('[data-color-scheme]').forEach((item) => {
+        const active = item.dataset.colorScheme === chosen;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+};
+document.querySelectorAll('[data-color-scheme]').forEach((item) => {
+    item.addEventListener('click', () => {
+        try {
+            if (item.dataset.colorScheme === 'auto') localStorage.removeItem('color-scheme');
+            else localStorage.setItem('color-scheme', item.dataset.colorScheme);
+        } catch {
+            // Navegación privada sin almacenamiento: se aplica solo en esta página.
+        }
+        applyScheme();
+    });
+});
+schemeMedia.addEventListener('change', applyScheme);
+applyScheme();
+
+// ---------------------------------------------------------------------------
+// App instalable (PWA): service worker, botón "Instalar" y limpieza al cerrar sesión.
+// ---------------------------------------------------------------------------
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
+    document.addEventListener('submit', (event) => {
+        if (event.target.action?.endsWith('/logout')) navigator.serviceWorker.controller?.postMessage('clear-pages');
+    });
+}
+
+const installButton = document.getElementById('install-app');
+if (installButton) {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    let installPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+    });
+    window.addEventListener('appinstalled', () => { installButton.hidden = true; });
+    // iPhone no avisa que se puede instalar: se muestran los pasos.
+    if (ios && !standalone) installButton.hidden = false;
+
+    installButton.addEventListener('click', async () => {
+        if (installPrompt) {
+            installPrompt.prompt();
+            await installPrompt.userChoice;
+            installPrompt = null;
+            installButton.hidden = true;
+        } else {
+            notify(installButton.dataset.iosHelp, 'info', { persistent: true });
+        }
+    });
 }

@@ -57,7 +57,7 @@
             <p class="lead fs-6 mt-3">{{ $product->translate('short_description') }}</p>
         @endif
 
-        <form id="product-form" class="mt-4" method="POST" action="{{ route('cart.store') }}">
+        <form id="product-form" class="mt-4" method="POST" action="{{ route('cart.store') }}" data-offline-queue>
             @csrf
             <input type="hidden" name="variant_id" id="variant-id" value="{{ $product->variants->first()?->id }}">
             @foreach ($product->options as $option)
