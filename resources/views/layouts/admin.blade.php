@@ -38,6 +38,7 @@
         ]],
         [__('Marketing'), [
             ['admin.coupons.index', __('Cupones'), $P::SETTINGS_MANAGE],
+            ['admin.carts.index', __('Carritos abandonados'), $P::ORDERS_MANAGE],
         ]],
         [__('Finanzas'), [
             ['admin.reports.index', __('Reportes'), $P::VIEW_ORDERS],
@@ -55,6 +56,7 @@
             ['admin.languages.index', __('Idiomas'), $P::LOCALIZATION_MANAGE],
             ['admin.currencies.index', __('Monedas y tipo de cambio'), $P::RATES_MANAGE],
             ['admin.profile.edit', __('Clonar la tienda'), $P::SETTINGS_MANAGE],
+            ['admin.backups.index', __('Copias de seguridad'), $P::BACKUPS_MANAGE],
         ]],
         [__('Equipo'), [
             ['admin.roles.index', __('Roles y permisos'), $P::ROLES_MANAGE],

@@ -42,6 +42,8 @@ final class Permissions
 
     public const OVERTIME_APPROVE = 'overtime.approve';
 
+    public const BACKUPS_MANAGE = 'backups.manage';
+
     /** Habilidades compuestas (Gate): las tiene quien tenga cualquiera de sus permisos. */
     public const VIEW_ORDERS = 'view-orders';
 
@@ -85,6 +87,7 @@ final class Permissions
             self::DELIVERIES_MANAGE => 'Hacer entregas: ver los pedidos asignados y marcarlos en camino o entregados',
             self::OVERTIME_LOG => 'Registrar sus propias horas extra',
             self::OVERTIME_APPROVE => 'Aprobar horas extra del equipo y ver su reporte',
+            self::BACKUPS_MANAGE => 'Crear, descargar y borrar copias de seguridad (traen todos los datos de la tienda)',
         ];
     }
 

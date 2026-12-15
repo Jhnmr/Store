@@ -2,6 +2,22 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 10: carritos abandonados y copias de seguridad en el panel
+
+- **Marketing → Carritos abandonados**: carritos con productos sin tocar desde hace una hora (últimos 30 días),
+  con cliente, productos, total y recordatorios enviados, más el número de compras hechas después de un
+  recordatorio. Se ve con el permiso de pedidos; los ajustes, con el de ajustes.
+- **Recordatorios por correo** (apagados al principio): un primer correo a las N horas y un segundo a las M horas,
+  con un cupón opcional que solo se manda si sigue vigente. Solo a clientes con cuenta y correo verificado, como
+  máximo dos por carrito, y la cuenta vuelve a cero si el cliente cambia algo. Cada correo trae un enlace firmado
+  para dejar de recibirlos. Tarea `carts:remind` cada 15 minutos; también se puede mandar uno a mano.
+- **Mi tienda → Copias de seguridad**: lista, crear ahora, descargar, borrar (la última no se puede) y cuántas
+  guardar. Permiso nuevo **Copias de seguridad** (solo el administrador lo tiene al principio). Cada descarga y
+  cada borrado queda en Actividad.
+- **Copia fuera del servidor**: `STORE_BACKUPS_COPY_PATH` copia cada respaldo a otra carpeta (otro disco, Google
+  Drive para escritorio, un NAS) y borra ahí las viejas. El panel dice si funciona.
+- Guías nuevas "Carritos abandonados" y "Copias de seguridad".
+
 ## 2026-12-15 · Etapa 9: plantillas de tienda
 
 - **Mi tienda → Plantillas** con seis estilos listos: Clásica, Moda y ropa, Comida y restaurante, Servicios y citas,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CartItem;
 use App\Models\ProductVariant;
+use App\Models\User;
 use App\Services\Shop\CartManager;
 use App\Services\Shop\CheckoutService;
 use App\Services\Shop\CouponService;
@@ -98,6 +99,14 @@ class CartController extends Controller
         $carts->current()?->update(['coupon_id' => null]);
 
         return to_route('cart.show')->with('status', __('Cupón quitado.'));
+    }
+
+    /** Enlace del correo de recordatorio: el cliente deja de recibirlos (no pide iniciar sesión). */
+    public function stopReminders(User $user): RedirectResponse
+    {
+        $user->forceFill(['cart_reminders' => false])->save();
+
+        return to_route('home')->with('status', __('Listo, ya no te enviaremos recordatorios del carrito.'));
     }
 
     private function authorizeItem(CartItem $item, CartManager $carts): void

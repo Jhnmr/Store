@@ -103,7 +103,8 @@ certbot --nginx -d tudominio.com -d www.tudominio.com
 ## 5. Tareas automáticas
 
 Una sola línea de cron (`crontab -e -u www-data`) activa todas las tareas programadas: tipo de cambio diario
-(06:00) y copia de seguridad diaria (03:00).
+(06:00), copia de seguridad diaria (03:00) y recordatorios de carritos abandonados (cada 15 minutos, si están
+activados en el panel).
 
 ```cron
 * * * * * cd /var/www/tienda && php artisan schedule:run >> /dev/null 2>&1
@@ -112,10 +113,31 @@ Una sola línea de cron (`crontab -e -u www-data`) activa todas las tareas progr
 ## 6. Copias de seguridad
 
 `php artisan store:backup` guarda en `storage/app/backups` un ZIP con la base de datos y los archivos subidos
-(fotos, logo, comprobantes de pago y fotos de cotizaciones). Se conservan las últimas 14 (`STORE_BACKUPS_KEEP`).
+(fotos, logo, comprobantes de pago y fotos de cotizaciones). Se conservan las últimas 14 (`STORE_BACKUPS_KEEP`);
+el número se cambia también en el panel, en **Mi tienda → Copias de seguridad**, donde además se pueden crear,
+descargar y borrar.
 
-**Una copia que solo está en el mismo servidor no sirve si el servidor se pierde.** Cópialas fuera, por ejemplo
-con [rclone](https://rclone.org/) a Google Drive o a un bucket, en otra línea de cron:
+**Una copia que solo está en el mismo servidor no sirve si el servidor se pierde.** Hay dos formas de guardarla fuera:
+
+**A) Una carpeta en otro disco o en Google Drive.** Pon la ruta en `.env`:
+
+```dotenv
+STORE_BACKUPS_COPY_PATH=/respaldos-externos
+```
+
+Cada copia se guarda también ahí, y se borran las viejas igual que en el servidor. Con Docker, monta la carpeta
+de tu computadora en el servicio `app` de `compose.yaml` (por ejemplo, la carpeta de «Google Drive para
+escritorio» o un segundo disco):
+
+```yaml
+    volumes:
+      - .:/var/www/html
+      - /ruta/en/tu/pc/Respaldos-tienda:/respaldos-externos
+```
+
+El panel muestra **Activa** cuando la carpeta existe y se puede escribir.
+
+**B) rclone** a Google Drive o a un bucket, en otra línea de cron (para un servidor sin escritorio):
 
 ```cron
 30 3 * * * rclone copy /var/www/tienda/storage/app/backups remoto:respaldos-tienda --max-age 48h

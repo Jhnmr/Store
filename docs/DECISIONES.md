@@ -271,3 +271,18 @@ petición y solo para quien puede cambiar ajustes (middleware `PreviewTemplate`)
 `Cache-Control: no-store`. Los textos de las plantillas vienen en español e inglés; en otros idiomas se usa el
 idioma de respaldo (`app.fallback_locale`), como en el resto del Editor visual.
 
+## 2026-12-15 · Recordatorios de carrito solo a clientes con cuenta
+Un invitado no deja su correo hasta que compra, así que solo se le escribe a quien tiene cuenta y correo
+verificado. Cada carrito guarda cuántos recordatorios recibió (`carts.reminders_sent`); cualquier cambio en sus
+productos lo vuelve a cero, y mandar un recordatorio no cuenta como actividad (no mueve `updated_at`). Vienen
+apagados: el dueño decide activarlos. Cada correo lleva un enlace firmado para darse de baja sin iniciar sesión
+(`users.cart_reminders`). Un pedido hecho con un carrito que tenía recordatorios se marca `recovered_cart` para
+saber si sirven.
+
+## 2026-12-15 · Copia externa por carpeta y no por servicio en la nube
+Para la copia fuera del servidor se usa una carpeta (`STORE_BACKUPS_COPY_PATH`) en lugar de conectar Google Drive
+o S3 desde la tienda: no hace falta instalar paquetes ni guardar claves de la nube en la tienda, y sirve igual
+con un segundo disco, con «Google Drive para escritorio» o con un NAS. En un servidor sin escritorio sigue
+documentado rclone. Las copias traen todos los datos, así que tienen su propio permiso (`backups.manage`) y cada
+descarga queda en Actividad.
+

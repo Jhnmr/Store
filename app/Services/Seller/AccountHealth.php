@@ -108,7 +108,7 @@ class AccountHealth
                 'status' => $old ? 'danger' : 'ok',
                 'detail' => $last === null ? __('Todavía no hay ninguna copia. Revisa que las tareas automáticas estén activas.')
                     : __('Última copia: :date', ['date' => date('d/m/Y H:i', $last)]),
-                'url' => null,
+                'url' => $user->can(Permissions::BACKUPS_MANAGE) ? route('admin.backups.index') : null,
             ];
         }
 

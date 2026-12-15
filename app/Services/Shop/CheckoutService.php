@@ -132,6 +132,7 @@ class CheckoutService
 
             $order = Order::query()->create([
                 'reference' => Reference::unique('PED', Order::class),
+                'recovered_cart' => Cart::query()->whereKey($cart->id)->value('reminders_sent') > 0,
                 'user_id' => $user?->id,
                 'status' => 'pending',
                 'payment_method' => $payment?->key(),
@@ -193,7 +194,8 @@ class CheckoutService
 
             $order->statusChanges()->create(['to_status' => 'pending', 'user_id' => $user?->id]);
             $cart->items()->delete();
-            $cart->update(['coupon_id' => null]);
+            // Carrito vacío y sin recordatorios pendientes (la próxima compra empieza de cero).
+            $cart->forceFill(['coupon_id' => null, 'reminders_sent' => 0, 'reminded_at' => null])->save();
 
             return $order;
         });
