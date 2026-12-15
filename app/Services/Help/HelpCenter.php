@@ -23,6 +23,7 @@ class HelpCenter
         'admin.schedule.' => 'horario-y-vacaciones',
         'admin.locations.' => 'sucursales',
         'admin.history.' => 'historial',
+        'admin.editor.' => 'editor-visual',
         'admin.shipping.' => 'envios',
         'admin.products.' => 'productos',
         'admin.categories.' => 'productos',

@@ -6,10 +6,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · {{ __('Panel') }} · {{ $settings->get('name') }}</title>
     @include('partials.head-theme', ['themeSupport' => $theme])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>{!! $theme->css() !!}</style>
+    @stack('head')
 </head>
 <body class="bg-body-tertiary">
 @php
@@ -43,6 +45,7 @@
         [__('Mi tienda'), [
             ['admin.settings.edit', __('Ajustes de la tienda'), $P::SETTINGS_MANAGE],
             ['admin.theme.edit', __('Diseño'), $P::SETTINGS_MANAGE],
+            ['admin.editor.index', __('Editor visual'), $P::SETTINGS_MANAGE],
             ['admin.pages.index', __('Páginas'), $P::CONTENT_MANAGE],
             ['admin.payments.edit', __('Métodos de pago'), $P::SETTINGS_MANAGE],
             ['admin.locations.index', __('Sucursales'), $P::SETTINGS_MANAGE],

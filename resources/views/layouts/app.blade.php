@@ -1,5 +1,6 @@
 @inject('settings', 'App\Support\Settings')
 @inject('theme', 'App\Support\Theme')
+@inject('storeLayout', 'App\Support\StoreLayout')
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -35,6 +36,18 @@
     <meta name="apple-mobile-web-app-title" content="{{ \Illuminate\Support\Str::limit($settings->get('name'), 12, '') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>{!! $theme->css() !!}</style>
+    @if ($storeLayout->isPreview())
+        {{-- Vista previa: los enlaces de la tienda siguen mostrando el borrador. --}}
+        <script>
+            document.addEventListener('click', (event) => {
+                const link = event.target.closest('a[href]');
+                if (!link || link.origin !== location.origin || link.pathname.startsWith('/admin')) return;
+                const url = new URL(link.href);
+                url.searchParams.set('vista-previa', '1');
+                link.href = url.toString();
+            }, true);
+        </script>
+    @endif
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header class="border-bottom">
@@ -61,11 +74,10 @@
 
             <div class="collapse navbar-collapse" id="main-menu">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('catalog.*')]) href="{{ route('catalog.index') }}">{{ __('Tienda') }}</a></li>
-                    @if ($hasLocations = \App\Models\Location::query()->where('active', true)->exists())
-                        <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('locations.*')]) href="{{ route('locations.index') }}">{{ __('Sucursales') }}</a></li>
-                    @endif
-                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('help.*', 'support.*')]) href="{{ route('help.index') }}">{{ __('Ayuda') }}</a></li>
+                    {{-- Enlaces que arma el dueño en Mi tienda → Editor visual. --}}
+                    @foreach ($storeLayout->links('menu') as [$linkLabel, $linkUrl, $linkActive])
+                        <li class="nav-item"><a @class(['nav-link', 'active' => $linkActive]) href="{{ $linkUrl }}" @if ($linkActive) aria-current="page" @endif>{{ $linkLabel }}</a></li>
+                    @endforeach
                 </ul>
 
                 <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 py-3 py-lg-0">
@@ -92,6 +104,9 @@
 
     <main class="flex-grow-1 py-5">
         <div class="container">
+            @if ($storeLayout->isPreview())
+                <div class="alert alert-warning small py-2 mb-4" role="status">{{ __('Vista previa del borrador: así se verá la tienda cuando publiques.') }}</div>
+            @endif
             @if ($closedMessage = app(\App\Services\Schedule\WorkCalendar::class)->closedMessage())
                 <div class="alert alert-info small py-2 mb-4" role="status">{{ $closedMessage }}</div>
             @endif
@@ -103,17 +118,14 @@
 
     <footer class="border-top py-4 text-body-secondary small">
         <div class="container">
-            @php($footerPages = \App\Models\Page::query()->published()->where('in_footer', true)->orderBy('sort')->get(['slug', 'title']))
             <ul class="list-inline mb-2">
-                @if ($hasLocations ?? false)
-                    <li class="list-inline-item"><a href="{{ route('locations.index') }}" class="link-secondary">{{ __('Sucursales') }}</a></li>
-                @endif
-                <li class="list-inline-item"><a href="{{ route('help.index') }}" class="link-secondary">{{ __('Ayuda') }}</a></li>
-                <li class="list-inline-item"><a href="{{ route('support.create') }}" class="link-secondary">{{ __('Soporte') }}</a></li>
-                    @foreach ($footerPages as $footerPage)
-                        <li class="list-inline-item"><a href="{{ route('pages.show', $footerPage) }}" class="link-secondary">{{ $footerPage->translate('title') }}</a></li>
-                    @endforeach
+                @foreach ($storeLayout->links('footer') as [$linkLabel, $linkUrl])
+                    <li class="list-inline-item"><a href="{{ $linkUrl }}" class="link-secondary">{{ $linkLabel }}</a></li>
+                @endforeach
             </ul>
+            @foreach ($storeLayout->notes('footer') as $note)
+                <p class="mb-2" style="white-space: pre-line">{{ $note }}</p>
+            @endforeach
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <span>© {{ now()->year }} {{ $settings->get('name') }}. {{ __('Todos los derechos reservados.') }}</span>
                 {{-- Aparece solo si el navegador permite instalar la tienda como app (resources/js/app.js). --}}

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Payments\PaymentRegistry;
 use App\Support\Permissions;
 use App\Support\Settings;
+use App\Support\StoreLayout;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -43,6 +44,7 @@ class RevisionRecorder
         'settings' => [null, Permissions::SETTINGS_MANAGE, 'Ajustes de la tienda'],
         'theme' => [null, Permissions::SETTINGS_MANAGE, 'Diseño'],
         'payments' => [null, Permissions::SETTINGS_MANAGE, 'Métodos de pago'],
+        'layout' => [null, Permissions::SETTINGS_MANAGE, 'Editor visual'],
     ];
 
     /** Revisión creada en esta petición (para ofrecer "Deshacer"). */
@@ -217,7 +219,8 @@ class RevisionRecorder
         'reviews.enabled' => 'Reseñas activas', 'reviews.require_purchase' => 'Reseñas solo de compradores',
         'theme.primary_color' => 'Color principal', 'theme.secondary_color' => 'Color secundario', 'theme.background_color' => 'Color de fondo',
         'theme.text_color' => 'Color del texto', 'theme.border_radius' => 'Bordes redondeados', 'theme.font_family' => 'Tipo de letra',
-        'theme.color_scheme' => 'Modo claro u oscuro', 'theme.logo' => 'Logo', 'theme.favicon' => 'Ícono de la pestaña',
+        'theme.color_scheme' => 'Modo claro u oscuro', 'layout.home' => 'Bloques del inicio', 'layout.menu' => 'Menú',
+        'layout.footer' => 'Pie de página', 'theme.logo' => 'Logo', 'theme.favicon' => 'Ícono de la pestaña',
     ];
 
     /** Texto corto para mostrar un valor guardado. */
@@ -228,6 +231,20 @@ class RevisionRecorder
         }
         if (is_bool($value)) {
             return $value ? __('Sí') : __('No');
+        }
+        if (is_array($value) && array_is_list($value) && isset($value[0]['type'])) {
+            // Bloques del editor visual: se nombran en orden, los ocultos entre paréntesis.
+            $names = [];
+            foreach ($value as $block) {
+                $label = null;
+                foreach (StoreLayout::TYPES as $types) {
+                    $label ??= $types[$block['type']]['label'] ?? null;
+                }
+                $name = __($label ?? $block['type']);
+                $names[] = ($block['visible'] ?? true) ? $name : '('.$name.')';
+            }
+
+            return Str::limit(implode(' · ', $names), 200);
         }
         if (is_array($value)) {
             $text = array_is_list($value)
