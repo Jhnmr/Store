@@ -1,5 +1,6 @@
 {{-- Tarjeta de producto para listados. Espera $product con images y variants cargados. --}}
 <div class="card h-100 product-card">
+    @include('partials.wishlist-button', ['product' => $product, 'class' => 'wishlist-on-card'])
     <a href="{{ route('catalog.product', $product) }}" class="ratio ratio-1x1 bg-body-tertiary d-block rounded-top overflow-hidden">
         @if ($cover = $product->coverImage())
             <img src="{{ $cover->url() }}" alt="{{ $product->translate('name') }}" class="object-fit-cover" loading="lazy">

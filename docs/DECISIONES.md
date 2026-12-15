@@ -179,3 +179,13 @@ En lugar de pedir al vendedor que reduzca sus fotos, el navegador las lleva a 20
 (WebP si eran PNG, para no perder la transparencia; JPEG en los demás casos). El servidor sigue validando el tamaño
 igual que antes. El ícono de la pestaña no se toca porque debe ser PNG.
 
+## 2026-12-15 · Avisos de stock desde el servicio de inventario
+El aviso se dispara en `InventoryService`, que es la única puerta para cambiar el stock, así que funciona igual al
+reabastecer, al corregir un conteo o al cancelar un pedido. Se envía después de confirmar la transacción y un correo
+que falla no bloquea el ajuste. Cada persona recibe un solo aviso por variante: si quiere otro, lo vuelve a pedir.
+
+## 2026-12-15 · WhatsApp con enlaces wa.me
+Los botones usan enlaces `wa.me` con el mensaje ya escrito: no cuestan nada, no necesitan cuenta de empresa ni API y
+abren la app en el celular o WhatsApp Web en la computadora. Si más adelante se quiere responder automáticamente, se
+puede conectar la API de WhatsApp Business sin cambiar los botones.
+

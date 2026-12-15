@@ -33,6 +33,7 @@ if (variantData) {
     const sku = document.getElementById('variant-sku');
     const variantInput = document.getElementById('variant-id');
     const addButton = document.getElementById('add-to-cart');
+    const stockAlert = document.getElementById('stock-alert');
 
     const update = () => {
         const selected = [...form.querySelectorAll('[data-option-value]:checked')].map((input) => Number(input.value)).sort((a, b) => a - b);
@@ -40,6 +41,7 @@ if (variantData) {
 
         if (addButton) addButton.disabled = !variant || !variant.available;
         if (!variant) {
+            if (stockAlert) stockAlert.hidden = true;
             availability.textContent = labels.missing;
             availability.className = 'text-danger';
             sku.textContent = '';
@@ -47,6 +49,10 @@ if (variantData) {
         }
 
         if (variantInput) variantInput.value = variant.id;
+        if (stockAlert) {
+            stockAlert.hidden = variant.available;
+            document.getElementById('stock-alert-variant').value = variant.id;
+        }
 
         price.textContent = variant.price;
         availability.textContent = variant.available ? labels.available : labels.unavailable;
@@ -330,3 +336,47 @@ document.querySelectorAll('[data-qty-form]').forEach((form) => {
     });
     input.addEventListener('change', save);
 });
+
+// ---------------------------------------------------------------------------
+// Lista de deseos: el corazón se marca sin recargar la página.
+// ---------------------------------------------------------------------------
+document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-wishlist') || event.defaultPrevented) return;
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: new FormData(form),
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        const { saved, message } = await response.json();
+        // Puede haber dos corazones del mismo producto en la página (ficha y relacionados).
+        document.querySelectorAll(`form[data-wishlist][action="${form.getAttribute('action')}"] button`).forEach((other) => {
+            other.classList.toggle('is-saved', saved);
+            other.setAttribute('aria-pressed', String(saved));
+            const text = saved ? other.dataset.labelRemove : other.dataset.labelAdd;
+            other.setAttribute('aria-label', text);
+            other.title = text;
+        });
+        notify(message, 'success');
+    } catch {
+        form.submit();
+    } finally {
+        button.disabled = false;
+    }
+});
+
+// "Mi cuenta": abre la pestaña del enlace (p. ej. /cuenta#deseos) y recuerda la elegida al recargar.
+const accountTabs = document.getElementById('account-tabs');
+if (accountTabs) {
+    const open = (hash) => {
+        const button = /^#[a-z]+$/.test(hash) && accountTabs.querySelector(`[data-bs-target="${hash}"]`);
+        if (button) bootstrap.Tab.getOrCreateInstance(button).show();
+    };
+    open(window.location.hash);
+    accountTabs.addEventListener('shown.bs.tab', (event) => history.replaceState(null, '', event.target.dataset.bsTarget));
+}

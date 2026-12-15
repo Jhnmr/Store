@@ -5,6 +5,7 @@ namespace App\Services\Catalog;
 use App\Models\InventoryMovement;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Services\Marketing\StockAlertService;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -29,9 +30,11 @@ class InventoryService
             throw new InvalidArgumentException("Motivo de inventario desconocido: {$reason}");
         }
 
-        return DB::transaction(function () use ($variant, $quantity, $reason, $note, $user) {
+        $stockBefore = null;
+        $movement = DB::transaction(function () use ($variant, $quantity, $reason, $note, $user, &$stockBefore) {
             // Bloquea la fila para que dos ventas simultáneas no descuenten el mismo stock.
             $locked = ProductVariant::query()->lockForUpdate()->findOrFail($variant->id);
+            $stockBefore = (int) $locked->stock;
             $newStock = $locked->stock + $quantity;
 
             if ($newStock < 0) {
@@ -50,6 +53,12 @@ class InventoryService
                 'user_id' => $user?->id,
             ]);
         });
+
+        // Fuera de la transacción: si una variante agotada vuelve a tener stock, se avisa a quien lo pidió.
+        // Si el ajuste ocurre dentro de otra transacción (p. ej. al cancelar un pedido), espera a que se confirme.
+        DB::afterCommit(fn () => app(StockAlertService::class)->notifyIfBackInStock($variant, $stockBefore, $movement->stock_after));
+
+        return $movement;
     }
 
     /** Fija el stock a un número exacto (por ejemplo tras un conteo físico). */

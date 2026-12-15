@@ -58,7 +58,12 @@
                     @can(\App\Support\Permissions::ADMIN_ACCESS)
                         <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.dashboard') }}">{{ __('Panel') }}</a>
                     @endcan
-                    <a class="btn btn-sm btn-outline-primary" href="{{ route('account') }}">{{ __('Mi cuenta') }}</a>
+                    <a class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2" href="{{ route('account') }}">
+                        @if ($avatar = auth()->user()->avatarUrl())
+                            <img src="{{ $avatar }}" alt="" width="20" height="20" class="avatar">
+                        @endif
+                        {{ __('Mi cuenta') }}
+                    </a>
                 @else
                     <a class="btn btn-sm btn-link" href="{{ route('login') }}">{{ __('Iniciar sesión') }}</a>
                     <a class="btn btn-sm btn-primary" href="{{ route('register') }}">{{ __('Crear cuenta') }}</a>
