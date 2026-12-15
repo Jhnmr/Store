@@ -15,6 +15,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title') · {{ $storeName }}</title>
+    @php
+        try {
+            echo view('partials.head-theme')->render();
+        } catch (\Throwable) {
+            // Sin base de datos: se queda en modo claro.
+        }
+    @endphp
     @if (is_file(public_path('build/manifest.json')) || is_file(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif

@@ -65,7 +65,7 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 
 - [x] Etapa 1 · Ver contraseña, fotos grandes, páginas de error, avisos sin internet, carrito y stock en vivo
 - [x] Etapa 2 · "Mi cuenta", lista de deseos, aviso de stock y WhatsApp
-- [ ] Etapa 3 · Modo oscuro y app instalable (PWA) con modo sin conexión
+- [x] Etapa 3 · Modo oscuro y app instalable (PWA) con modo sin conexión
 - [ ] Etapa 4 · Panel de vendedor ordenado, salud de la cuenta, ayuda y soporte
 - [ ] Etapa 5 · Roles de contador, agente de inventario y transportista; horas extra
 - [ ] Etapa 6 · Ubicaciones con fotos, mapa y WhatsApp; días no laborables y vacaciones

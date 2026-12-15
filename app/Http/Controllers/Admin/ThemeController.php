@@ -34,12 +34,13 @@ class ThemeController extends Controller
             'text_color' => $hex,
             'border_radius' => ['required', 'regex:/^\d{1,3}(?:\.\d{1,3})?(?:px|rem|em)$/'],
             'font_family' => ['required', 'string', 'max:200', 'regex:/^[\w\s,"\'-]+$/u'],
+            'color_scheme' => ['sometimes', 'in:auto,light,dark'],
             // Solo imágenes de mapa de bits: un SVG puede contener código.
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=2000,max_height=2000'],
             'favicon' => ['nullable', 'image', 'mimes:png', 'max:256', 'dimensions:max_width=512,max_height=512'],
         ]);
 
-        $values = collect($data)->only([...self::COLORS, 'border_radius', 'font_family'])
+        $values = collect($data)->only([...self::COLORS, 'border_radius', 'font_family', 'color_scheme'])
             ->mapWithKeys(fn ($value, $key) => ["theme.{$key}" => str_ends_with($key, '_color') ? strtolower($value) : $value])
             ->all();
 

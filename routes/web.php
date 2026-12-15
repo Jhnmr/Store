@@ -11,6 +11,7 @@ use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ProductReviewController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\StockAlertController;
@@ -19,6 +20,12 @@ use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+// App instalable (PWA): manifiesto, íconos, service worker y página sin conexión.
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/app-icono/{size}.png', [PwaController::class, 'icon'])->whereNumber('size')->name('pwa.icon');
+Route::get('/sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.sw');
+Route::get('/sin-conexion', [PwaController::class, 'offline'])->name('pwa.offline');
 
 Route::get('/tienda', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/tienda/{category:slug}', [CatalogController::class, 'index'])->name('catalog.category');

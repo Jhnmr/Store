@@ -173,6 +173,8 @@ class StoreProfile
                 $value = Theme::length($value);
             } elseif ($key === 'theme.font_family') {
                 $value = Theme::font($value);
+            } elseif ($key === 'theme.color_scheme') {
+                $value = Theme::colorScheme($value);
             } elseif ($key === 'bookings.timezone' && ! in_array($value, timezone_identifiers_list(), true)) {
                 $value = null;
             } elseif (is_string($value)) {

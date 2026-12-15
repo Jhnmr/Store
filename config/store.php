@@ -113,6 +113,8 @@ return [
         'text_color' => '#212529',
         'border_radius' => '0.5rem',
         'font_family' => 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        // Modo oscuro: auto (según el navegador, con botón para cambiarlo), light (siempre claro) o dark (siempre oscuro).
+        'color_scheme' => 'auto',
     ],
 
 ];

@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title') · {{ __('Panel') }} · {{ $settings->get('name') }}</title>
+    @include('partials.head-theme', ['themeSupport' => $theme])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>{!! $theme->css() !!}</style>
 </head>
@@ -56,10 +57,13 @@
             <div class="small">
                 <div class="text-body-secondary mb-2">{{ auth()->user()->name }}</div>
                 <a href="{{ route('home') }}">{{ __('Ver tienda') }}</a>
-                <form method="POST" action="{{ route('logout') }}" class="mt-2">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('Cerrar sesión') }}</button>
-                </form>
+                <div class="d-flex gap-2 mt-2">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('Cerrar sesión') }}</button>
+                    </form>
+                    @include('partials.theme-toggle')
+                </div>
             </div>
         </nav>
 

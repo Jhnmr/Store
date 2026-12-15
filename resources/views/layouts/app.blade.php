@@ -27,6 +27,12 @@
     @if ($favicon = $settings->get('theme.favicon'))
         <link rel="icon" href="{{ asset($favicon) }}">
     @endif
+    @include('partials.head-theme', ['themeSupport' => $theme])
+    {{-- App instalable en el celular (PWA). --}}
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <link rel="apple-touch-icon" href="{{ route('pwa.icon', ['size' => 192, 'v' => app(\App\Services\Pwa\AppIcon::class)->version()]) }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="{{ \Illuminate\Support\Str::limit($settings->get('name'), 12, '') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>{!! $theme->css() !!}</style>
 </head>
@@ -47,6 +53,7 @@
             @include('partials.preferences')
 
             <div class="ms-3 d-flex align-items-center gap-2">
+                @include('partials.theme-toggle')
                 @php
                     $cartCount = app(\App\Services\Shop\CartManager::class)->count();
                 @endphp
@@ -90,7 +97,12 @@
                     @endforeach
                 </ul>
             @endif
-            © {{ now()->year }} {{ $settings->get('name') }}. {{ __('Todos los derechos reservados.') }}
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span>© {{ now()->year }} {{ $settings->get('name') }}. {{ __('Todos los derechos reservados.') }}</span>
+                {{-- Aparece solo si el navegador permite instalar la tienda como app (resources/js/app.js). --}}
+                <button type="button" class="btn btn-sm btn-outline-primary" id="install-app" hidden
+                    data-ios-help="{{ __('En iPhone: toca el botón Compartir y luego «Agregar a inicio».') }}">{{ __('Instalar la app en tu celular') }}</button>
+            </div>
         </div>
     </footer>
 </body>

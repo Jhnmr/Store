@@ -32,6 +32,16 @@
         </div>
     </div>
 
+    <div class="mb-3">
+        <label for="color_scheme" class="form-label">{{ __('Modo oscuro') }}</label>
+        <select id="color_scheme" name="color_scheme" class="form-select w-auto @error('color_scheme') is-invalid @enderror">
+            @foreach (['auto' => __('Automático, con botón para que cada cliente elija'), 'light' => __('Siempre claro'), 'dark' => __('Siempre oscuro')] as $value => $schemeLabel)
+                <option value="{{ $value }}" @selected(old('color_scheme', $theme['color_scheme'] ?? 'auto') === $value)>{{ $schemeLabel }}</option>
+            @endforeach
+        </select>
+        <div class="form-text">{{ __('En modo oscuro se usan fondos oscuros y tu color principal aclarado para que se lea bien.') }}</div>
+    </div>
+
     @foreach (['logo' => [__('Logo'), __('PNG, JPG o WebP, máximo 1 MB.')], 'favicon' => [__('Ícono de la pestaña'), __('PNG cuadrado, máximo 512 × 512 px.')]] as $image => [$label, $help])
         <div class="mb-3">
             @if ($theme[$image])

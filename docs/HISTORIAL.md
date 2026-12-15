@@ -2,6 +2,20 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 3: modo oscuro y app instalable (PWA)
+
+- Modo oscuro automático según el sistema del cliente, con un botón (claro, oscuro o automático) en la tienda y en
+  el panel; se recuerda en el navegador y se aplica antes de dibujar la página, sin parpadeo. En Diseño el dueño
+  elige si los clientes pueden escoger o si la tienda va siempre en claro u oscuro. En oscuro se usan los fondos de
+  Bootstrap y el color principal aclarado para los enlaces.
+- App instalable: manifiesto con el nombre y los colores de la tienda, e íconos de 192 y 512 px hechos con el logo
+  (o con la inicial del nombre si no hay logo). Botón "Instalar la app en tu celular" en el pie de página; en
+  iPhone muestra los pasos.
+- Sin conexión: la app guarda las páginas de la tienda que ya se visitaron (inicio, categorías, productos y páginas
+  legales; nunca la cuenta, el carrito, el pago ni el panel) y las fotos vistas. Si se pide otra página, sale
+  "Estás sin conexión" con la lista de páginas disponibles. Las páginas guardadas se borran al cerrar sesión.
+- "Agregar al carrito" sin conexión se guarda en el dispositivo y se envía solo cuando vuelve internet.
+
 ## 2026-12-15 · Etapa 2: "Mi cuenta", lista de deseos, avisos de stock y WhatsApp
 
 - "Mi cuenta" ahora es un tablero: saludo con foto de perfil (o iniciales) y pestañas de pedidos, lista de deseos,

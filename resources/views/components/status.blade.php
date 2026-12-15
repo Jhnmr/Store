@@ -24,6 +24,8 @@
         'close' => __('Cerrar'),
         'offline' => __('Sin conexión a internet. Puedes seguir mirando esta página; lo que envíes tendrá que esperar a que vuelva la conexión.'),
         'online' => __('La conexión volvió.'),
+        'offlineSaved' => __('Sin conexión: lo guardamos y se agregará a tu carrito cuando vuelva internet.'),
+        'offlineQueued' => __('Volvió la conexión: agregamos al carrito :count producto(s) que elegiste sin internet.'),
         'offlineSubmit' => __('No hay conexión a internet. Revisa tu wifi o datos e inténtalo de nuevo cuando vuelva.'),
         'imageTooBig' => __('La imagen «:name» pesa demasiado aun después de achicarla. Usa una foto de menos de :size MB.'),
         'imageResized' => __('Achicamos :count imagen(es) para que suban más rápido.'),
