@@ -70,6 +70,12 @@ return [
         'max_days_ahead' => 60,        // hasta cuántos días adelante se puede reservar
     ],
 
+    'schedule' => [
+        // Los días sin horario o bloqueados (feriados, vacaciones) se avisa en la tienda que el pedido
+        // se revisa el siguiente día de trabajo. Se puede apagar en Horario de atención.
+        'closed_notice' => true,
+    ],
+
     'shipping' => [
         // Retiro en tienda sin costo. Si no hay dirección propia se usa contact.address.
         'pickup_enabled' => true,

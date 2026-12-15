@@ -14,5 +14,5 @@ Las reservas llegan como **por confirmar**. Confírmalas o recházalas desde **V
 
 ## Horario de atención
 
-En **Mi tienda → Horario de atención** marcas los días y horas en que atiendes, y bloqueas fechas puntuales
-(feriados, vacaciones). Los clientes solo pueden reservar en los espacios libres.
+En **Mi tienda → Horario y vacaciones** marcas los días y horas en que atiendes, y bloqueas feriados o
+vacaciones. Los clientes solo pueden reservar en los espacios libres. Lee la guía "Horario, feriados y vacaciones".
