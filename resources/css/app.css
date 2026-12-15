@@ -110,3 +110,7 @@
     font-weight: 600;
     flex-shrink: 0;
 }
+
+/* Guías de ayuda (Markdown). */
+.guide-content h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+.guide-content > :last-child { margin-bottom: 0; }

@@ -13,6 +13,7 @@
         'avisos' => $stockAlerts->isNotEmpty() ? [__('Avisos de stock'), $stockAlerts->count()] : null,
         'reservas' => $bookings->isNotEmpty() ? [__('Mis reservas'), $bookings->count()] : null,
         'cotizaciones' => $quotes->isNotEmpty() ? [__('Mis cotizaciones'), $quotes->count()] : null,
+        'soporte' => [__('Soporte'), $tickets->where('status', 'answered')->count() ?: $tickets->count()],
     ]);
 @endphp
 
@@ -150,6 +151,28 @@
         @endforeach
     </div>
 @endif
+</div>
+
+<div class="tab-pane fade" id="soporte" role="tabpanel" aria-labelledby="tab-soporte">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-body-secondary mb-0">{{ __('Tus conversaciones con la tienda.') }}</p>
+        <a href="{{ route('support.create') }}" class="btn btn-sm btn-primary">{{ __('Nueva solicitud') }}</a>
+    </div>
+    @if ($tickets->isEmpty())
+        <p class="text-center text-body-secondary py-4">{{ __('No tienes solicitudes de soporte.') }} <a href="{{ route('help.index') }}">{{ __('Ver la ayuda') }}</a></p>
+    @else
+        <div class="list-group">
+            @foreach ($tickets as $ticket)
+                <a href="{{ route('support.show', $ticket) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <div>{{ $ticket->subject }}</div>
+                        <div class="small text-body-secondary">{{ $ticket->reference }} · {{ $ticket->last_message_at?->diffForHumans() }}</div>
+                    </div>
+                    <span class="badge text-bg-{{ $ticket->statusColor() }}">{{ $ticket->statusLabel() }}</span>
+                </a>
+            @endforeach
+        </div>
+    @endif
 </div>
 
 @if ($stockAlerts->isNotEmpty())

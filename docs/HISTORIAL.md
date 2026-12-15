@@ -2,6 +2,21 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 4: panel de vendedor, salud de la cuenta, ayuda y soporte
+
+- Menú de la tienda adaptado al celular: marca, carrito y botón de menú; lo demás se despliega. Nuevo enlace "Ayuda".
+- Menú del panel agrupado como un "seller central": Ventas, Catálogo, Clientes, Marketing, Finanzas, Mi tienda,
+  Equipo y Ayuda. En el celular se abre como menú lateral. Cada persona ve solo las secciones de su rol.
+- Inicio del panel con **salud de la cuenta** (puntaje de 0 a 100 y semáforo): pedidos pagados sin preparar,
+  comprobantes y cotizaciones sin revisar, soporte sin responder, productos agotados o sin foto, reseñas pendientes,
+  tipos de cambio viejos y última copia de seguridad. Y **primeros pasos** para dejar lista una tienda nueva.
+- **Guías de ayuda** en Markdown (`resources/help/{es,en}/{panel,clientes}`): 13 para el panel y 5 para compradores.
+  Botón ⓘ junto al título de cada sección del panel con un resumen y enlace a la guía. Página pública `/ayuda`.
+- **Soporte** con solicitudes y conversación: clientes con cuenta (también en "Mi cuenta → Soporte"), invitados con
+  un enlace privado por correo, y el personal desde "Pedir ayuda" (se marcan como internas). Bandeja en
+  Clientes → Soporte con filtros y búsqueda; al responder, el cliente recibe un correo. Permiso nuevo
+  "Atender las solicitudes de soporte" para administrador y empleado.
+
 ## 2026-12-15 · Etapa 3: modo oscuro y app instalable (PWA)
 
 - Modo oscuro automático según el sistema del cliente, con un botón (claro, oscuro o automático) en la tienda y en

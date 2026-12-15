@@ -201,3 +201,18 @@ El ícono se crea con el logo de la tienda sobre su color de fondo (o la inicial
 y se guarda en `storage/app/private/pwa`. Así cada tienda clonada tiene su propio ícono sin subir nada más, y cambiar
 el logo o los colores genera uno nuevo.
 
+## 2026-12-15 · Guías de ayuda como archivos Markdown
+Las guías son textos largos, así que no van en `lang/*.json` sino en `resources/help/{idioma}/...`, un archivo por
+guía e idioma (si falta una traducción se muestra la de español). Se revisan en GitHub como cualquier cambio y se
+convierten a HTML sin permitir HTML propio ni enlaces inseguros. El botón ⓘ del panel elige la guía según la ruta.
+
+## 2026-12-15 · Soporte para invitados con clave privada
+Un cliente sin cuenta ve su solicitud con un enlace que lleva una clave aleatoria de 40 caracteres (se compara en
+tiempo constante). Sin la clave la página responde "no encontrada", igual que si no existiera. Con cuenta basta
+iniciar sesión. Lo que pide el personal desde el panel usa el mismo formulario y se marca como interno.
+
+## 2026-12-15 · Salud de la cuenta con tiempos fijos
+Los límites (48 horas para preparar un pedido pagado, 24 horas para responder soporte o revisar un comprobante,
+3 días para reseñas) están en `App\Services\Seller\AccountHealth`. Son razonables para una tienda pequeña; si
+algún negocio necesita otros, se pueden pasar a `config/store.php`.
+

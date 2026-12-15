@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\PageController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\PwaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\StockAlertController;
+use App\Http\Controllers\SupportController;
 use App\Http\Controllers\WishlistController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
@@ -82,12 +84,31 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::post('/deseos/{product:slug}', [WishlistController::class, 'toggle'])->middleware(['auth', 'throttle:60,1'])->name('wishlist.toggle');
 Route::post('/avisos-de-stock', [StockAlertController::class, 'store'])->middleware('throttle:5,1')->name('stock-alerts.store');
 
+// Ayuda y soporte para compradores (y para el personal, que entra desde "Pedir ayuda" en el panel).
+Route::get('/ayuda', [HelpController::class, 'index'])->name('help.index');
+Route::get('/ayuda/{slug}', [HelpController::class, 'show'])->name('help.show');
+Route::get('/soporte', [SupportController::class, 'create'])->name('support.create');
+Route::post('/soporte', [SupportController::class, 'store'])->middleware('throttle:5,1')->name('support.store');
+Route::get('/soporte/{ticket}', [SupportController::class, 'show'])->middleware('throttle:30,1')->name('support.show');
+Route::post('/soporte/{ticket}/responder', [SupportController::class, 'reply'])->middleware('throttle:10,1')->name('support.reply');
+
 // Panel de administración: cada sección pide su propio permiso.
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'verified', 'can:'.Permissions::ADMIN_ACCESS])
     ->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
+
+        Route::get('ayuda', [Admin\HelpController::class, 'index'])->name('help.index');
+        Route::get('ayuda/pedir', [Admin\HelpController::class, 'ask'])->name('help.ask');
+        Route::get('ayuda/{slug}', [Admin\HelpController::class, 'show'])->name('help.show');
+
+        Route::middleware('can:'.Permissions::SUPPORT_MANAGE)->group(function () {
+            Route::get('soporte', [Admin\SupportController::class, 'index'])->name('support.index');
+            Route::get('soporte/{ticket}', [Admin\SupportController::class, 'show'])->name('support.show');
+            Route::post('soporte/{ticket}/responder', [Admin\SupportController::class, 'reply'])->name('support.reply');
+            Route::patch('soporte/{ticket}', [Admin\SupportController::class, 'update'])->name('support.update');
+        });
 
         Route::middleware('can:'.Permissions::SETTINGS_MANAGE)->group(function () {
             Route::get('ajustes', [Admin\SettingsController::class, 'edit'])->name('settings.edit');

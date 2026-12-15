@@ -38,45 +38,53 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header class="border-bottom">
-        <nav class="navbar navbar-expand container">
-            <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{{ route('home') }}">
+        {{-- En la computadora todo va en una fila; en el celular quedan la marca, el carrito y un botón de menú. --}}
+        <nav class="navbar navbar-expand-lg"><div class="container">
+            <a class="navbar-brand fw-semibold d-flex align-items-center gap-2 text-truncate" href="{{ route('home') }}">
                 @if ($logo = $settings->get('theme.logo'))
                     <img src="{{ asset($logo) }}" alt="" height="32">
                 @endif
-                {{ $settings->get('name') }}
+                <span class="text-truncate">{{ $settings->get('name') }}</span>
             </a>
 
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('catalog.*')]) href="{{ route('catalog.index') }}">{{ __('Tienda') }}</a></li>
-            </ul>
-
-            @include('partials.preferences')
-
-            <div class="ms-3 d-flex align-items-center gap-2">
-                @include('partials.theme-toggle')
-                @php
-                    $cartCount = app(\App\Services\Shop\CartManager::class)->count();
-                @endphp
-                <a class="btn btn-sm btn-outline-primary position-relative" href="{{ route('cart.show') }}">
+            <div class="d-flex align-items-center gap-2 order-lg-last ms-auto ms-lg-3">
+                @php($cartCount = app(\App\Services\Shop\CartManager::class)->count())
+                <a class="btn btn-sm btn-outline-primary position-relative text-nowrap" href="{{ route('cart.show') }}">
                     {{ __('Carrito') }}
                     @if ($cartCount > 0)<span class="badge text-bg-primary ms-1">{{ $cartCount }}</span>@endif
                 </a>
-                @auth
-                    @can(\App\Support\Permissions::ADMIN_ACCESS)
-                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.dashboard') }}">{{ __('Panel') }}</a>
-                    @endcan
-                    <a class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2" href="{{ route('account') }}">
-                        @if ($avatar = auth()->user()->avatarUrl())
-                            <img src="{{ $avatar }}" alt="" width="20" height="20" class="avatar">
-                        @endif
-                        {{ __('Mi cuenta') }}
-                    </a>
-                @else
-                    <a class="btn btn-sm btn-link" href="{{ route('login') }}">{{ __('Iniciar sesión') }}</a>
-                    <a class="btn btn-sm btn-primary" href="{{ route('register') }}">{{ __('Crear cuenta') }}</a>
-                @endauth
+                <button class="navbar-toggler btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu"
+                    aria-controls="main-menu" aria-expanded="false" aria-label="{{ __('Abrir el menú') }}">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
             </div>
-        </nav>
+
+            <div class="collapse navbar-collapse" id="main-menu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('catalog.*')]) href="{{ route('catalog.index') }}">{{ __('Tienda') }}</a></li>
+                    <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('help.*', 'support.*')]) href="{{ route('help.index') }}">{{ __('Ayuda') }}</a></li>
+                </ul>
+
+                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 py-3 py-lg-0">
+                    @include('partials.preferences')
+                    @include('partials.theme-toggle')
+                    @auth
+                        @can(\App\Support\Permissions::ADMIN_ACCESS)
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.dashboard') }}">{{ __('Panel') }}</a>
+                        @endcan
+                        <a class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2" href="{{ route('account') }}">
+                            @if ($avatar = auth()->user()->avatarUrl())
+                                <img src="{{ $avatar }}" alt="" width="20" height="20" class="avatar">
+                            @endif
+                            {{ __('Mi cuenta') }}
+                        </a>
+                    @else
+                        <a class="btn btn-sm btn-link px-0 px-lg-2" href="{{ route('login') }}">{{ __('Iniciar sesión') }}</a>
+                        <a class="btn btn-sm btn-primary" href="{{ route('register') }}">{{ __('Crear cuenta') }}</a>
+                    @endauth
+                </div>
+            </div>
+        </div></nav>
     </header>
 
     <main class="flex-grow-1 py-5">
@@ -90,13 +98,13 @@
     <footer class="border-top py-4 text-body-secondary small">
         <div class="container">
             @php($footerPages = \App\Models\Page::query()->published()->where('in_footer', true)->orderBy('sort')->get(['slug', 'title']))
-            @if ($footerPages->isNotEmpty())
-                <ul class="list-inline mb-2">
+            <ul class="list-inline mb-2">
+                <li class="list-inline-item"><a href="{{ route('help.index') }}" class="link-secondary">{{ __('Ayuda') }}</a></li>
+                <li class="list-inline-item"><a href="{{ route('support.create') }}" class="link-secondary">{{ __('Soporte') }}</a></li>
                     @foreach ($footerPages as $footerPage)
                         <li class="list-inline-item"><a href="{{ route('pages.show', $footerPage) }}" class="link-secondary">{{ $footerPage->translate('title') }}</a></li>
                     @endforeach
-                </ul>
-            @endif
+            </ul>
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <span>© {{ now()->year }} {{ $settings->get('name') }}. {{ __('Todos los derechos reservados.') }}</span>
                 {{-- Aparece solo si el navegador permite instalar la tienda como app (resources/js/app.js). --}}

@@ -28,6 +28,8 @@ final class Permissions
 
     public const ROLES_MANAGE = 'roles.manage';
 
+    public const SUPPORT_MANAGE = 'support.manage';
+
     public const ACTIVITY_VIEW = 'activity.view';
 
     public const ROLE_ADMIN = 'administrador';
@@ -56,6 +58,7 @@ final class Permissions
             self::USERS_MANAGE => 'Gestionar usuarios',
             self::ROLES_MANAGE => 'Gestionar roles y permisos',
             self::ACTIVITY_VIEW => 'Ver el registro de actividad',
+            self::SUPPORT_MANAGE => 'Atender las solicitudes de soporte',
         ];
     }
 
@@ -69,7 +72,7 @@ final class Permissions
     {
         return [
             self::ROLE_ADMIN => array_keys(self::all()),
-            self::ROLE_EMPLOYEE => [self::ADMIN_ACCESS, self::CATALOG_MANAGE, self::ORDERS_MANAGE],
+            self::ROLE_EMPLOYEE => [self::ADMIN_ACCESS, self::CATALOG_MANAGE, self::ORDERS_MANAGE, self::SUPPORT_MANAGE],
             self::ROLE_EDITOR => [self::ADMIN_ACCESS, self::CONTENT_MANAGE, self::LOCALIZATION_MANAGE],
             self::ROLE_CUSTOMER => [],
         ];

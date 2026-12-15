@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Order;
 use App\Models\QuoteRequest;
+use App\Models\SupportTicket;
 use App\Services\Catalog\ImageUploader;
 use App\Services\Services\BookingAvailability;
 use Illuminate\Contracts\View\View;
@@ -28,6 +29,7 @@ class AccountController extends Controller
             'wishlist' => $user->wishlistItems()->latest('id')
                 ->whereHas('product', fn ($query) => $query->visible())
                 ->with(['product.images', 'product.variants'])->get()->pluck('product'),
+            'tickets' => SupportTicket::query()->where('user_id', $user->id)->orderByDesc('last_message_at')->limit(20)->get(),
             'stockAlerts' => $user->stockAlerts()->latest('id')->with('variant.product', 'variant.optionValues')->get()
                 ->filter(fn ($alert) => $alert->variant?->product !== null),
         ]);
