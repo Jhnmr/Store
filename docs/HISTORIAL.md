@@ -2,6 +2,26 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 5: roles de contador, agente de inventario y transportista; horas extra
+
+- Roles nuevos listos para usar (y permisos que se pueden combinar en cualquier rol):
+  - **Contador**: ve pedidos, comprobantes, el PDF de cada pedido y los reportes (Excel y PDF), sin poder cambiar
+    nada. En el pedido ve un aviso de solo lectura en lugar de los formularios.
+  - **Agente de inventario**: entra a Catálogo → Inventario y hace entradas, salidas y conteos, sin editar productos.
+  - **Transportista**: pantalla **Mis entregas** pensada para el celular, con solo sus pedidos, botón para abrir la
+    dirección en Google Maps, llamar o escribir por WhatsApp al cliente, el monto a cobrar si es pago contra
+    entrega, y botones **Voy en camino** y **Entregado** (el cliente recibe el aviso por correo). Si cobró,
+    lo marca y el pedido queda pagado.
+- En el pedido, quien gestiona pedidos elige el **transportista**; a esa persona le llega un correo.
+- **Horas extra**: cada persona registra las suyas (día, horas y qué hizo; hasta 60 días atrás) en
+  Equipo → Mis horas extra. Quien tiene el permiso "Aprobar horas extra" las aprueba o rechaza con nota en
+  Equipo → Horas extra del equipo, ve el total del mes por persona y descarga el Excel del mes. Nadie aprueba sus
+  propias horas, salvo el administrador.
+- Salud de la cuenta: entregas asignadas hace más de 2 días (para el transportista) y horas extra sin revisar
+  por más de 7 días (para quien las aprueba).
+- Guías nuevas "Entregas con transportista" y "Horas extra"; la guía de equipo explica cada rol.
+- Las tiendas que ya existen reciben los permisos y roles nuevos con `php artisan migrate`.
+
 ## 2026-12-15 · Etapa 4: panel de vendedor, salud de la cuenta, ayuda y soporte
 
 - Menú de la tienda adaptado al celular: marca, carrito y botón de menú; lo demás se despliega. Nuevo enlace "Ayuda".

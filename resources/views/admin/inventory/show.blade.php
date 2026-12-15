@@ -3,7 +3,9 @@
 @section('title', __('Inventario').': '.$variant->product->translate('name'))
 
 @section('actions')
-    <a href="{{ route('admin.products.edit', $variant->product) }}" class="btn btn-outline-secondary">{{ __('Ver producto') }}</a>
+    @can(\App\Support\Permissions::CATALOG_MANAGE)
+        <a href="{{ route('admin.products.edit', $variant->product) }}" class="btn btn-outline-secondary">{{ __('Ver producto') }}</a>
+    @endcan
 @endsection
 
 @section('content')

@@ -32,6 +32,21 @@ final class Permissions
 
     public const ACTIVITY_VIEW = 'activity.view';
 
+    public const FINANCE_VIEW = 'finance.view';
+
+    public const INVENTORY_MANAGE = 'inventory.manage';
+
+    public const DELIVERIES_MANAGE = 'deliveries.manage';
+
+    public const OVERTIME_LOG = 'overtime.log';
+
+    public const OVERTIME_APPROVE = 'overtime.approve';
+
+    /** Habilidades compuestas (Gate): las tiene quien tenga cualquiera de sus permisos. */
+    public const VIEW_ORDERS = 'view-orders';
+
+    public const MANAGE_INVENTORY = 'manage-inventory';
+
     public const ROLE_ADMIN = 'administrador';
 
     public const ROLE_EMPLOYEE = 'empleado';
@@ -39,6 +54,12 @@ final class Permissions
     public const ROLE_EDITOR = 'editor';
 
     public const ROLE_CUSTOMER = 'cliente';
+
+    public const ROLE_ACCOUNTANT = 'contador';
+
+    public const ROLE_STOCK_AGENT = 'agente de inventario';
+
+    public const ROLE_COURIER = 'transportista';
 
     /**
      * Descripción de cada permiso para mostrar en el panel.
@@ -59,6 +80,11 @@ final class Permissions
             self::ROLES_MANAGE => 'Gestionar roles y permisos',
             self::ACTIVITY_VIEW => 'Ver el registro de actividad',
             self::SUPPORT_MANAGE => 'Atender las solicitudes de soporte',
+            self::FINANCE_VIEW => 'Ver pedidos, pagos y reportes (solo lectura)',
+            self::INVENTORY_MANAGE => 'Ajustar el inventario (sin editar productos)',
+            self::DELIVERIES_MANAGE => 'Hacer entregas: ver los pedidos asignados y marcarlos en camino o entregados',
+            self::OVERTIME_LOG => 'Registrar sus propias horas extra',
+            self::OVERTIME_APPROVE => 'Aprobar horas extra del equipo y ver su reporte',
         ];
     }
 
@@ -72,8 +98,11 @@ final class Permissions
     {
         return [
             self::ROLE_ADMIN => array_keys(self::all()),
-            self::ROLE_EMPLOYEE => [self::ADMIN_ACCESS, self::CATALOG_MANAGE, self::ORDERS_MANAGE, self::SUPPORT_MANAGE],
-            self::ROLE_EDITOR => [self::ADMIN_ACCESS, self::CONTENT_MANAGE, self::LOCALIZATION_MANAGE],
+            self::ROLE_EMPLOYEE => [self::ADMIN_ACCESS, self::CATALOG_MANAGE, self::ORDERS_MANAGE, self::SUPPORT_MANAGE, self::OVERTIME_LOG],
+            self::ROLE_EDITOR => [self::ADMIN_ACCESS, self::CONTENT_MANAGE, self::LOCALIZATION_MANAGE, self::OVERTIME_LOG],
+            self::ROLE_ACCOUNTANT => [self::ADMIN_ACCESS, self::FINANCE_VIEW, self::OVERTIME_LOG],
+            self::ROLE_STOCK_AGENT => [self::ADMIN_ACCESS, self::INVENTORY_MANAGE, self::OVERTIME_LOG],
+            self::ROLE_COURIER => [self::ADMIN_ACCESS, self::DELIVERIES_MANAGE, self::OVERTIME_LOG],
             self::ROLE_CUSTOMER => [],
         ];
     }

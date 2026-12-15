@@ -5,6 +5,7 @@
 @section('content')
 @php
     $tz = \App\Models\Booking::timezone();
+    $canManage = auth()->user()->can(\App\Support\Permissions::ORDERS_MANAGE);
 @endphp
 <div class="row g-4">
     <div class="col-lg-7">
@@ -62,7 +63,7 @@
                     @if ($proof->reviewer)
                         <div class="text-body-secondary">{{ $proof->reviewer->name }} @if ($proof->review_note) — {{ $proof->review_note }} @endif</div>
                     @endif
-                    @if ($proof->status === 'pending')
+                    @if ($proof->status === 'pending' && $canManage)
                         <form method="POST" action="{{ route('admin.orders.review', [$order, $proof]) }}" class="mt-2">
                             @csrf
                             <input type="text" name="review_note" maxlength="500" class="form-control form-control-sm mb-2" placeholder="{{ __('Motivo, si lo rechazas (lo verá el cliente)') }}" aria-label="{{ __('Motivo del rechazo') }}">
@@ -81,6 +82,13 @@
             <div><a href="{{ route('admin.orders.receipt', $order) }}" class="btn btn-sm btn-outline-secondary">{{ __('Descargar PDF del pedido') }}</a></div>
         </div>
 
+        @if (! $canManage)
+            <div class="card card-body small">
+                <p class="mb-1"><strong>{{ __('Número de guía') }}:</strong> {{ $order->tracking_number ?: '—' }}</p>
+                <p class="mb-1"><strong>{{ __('Transportista') }}:</strong> {{ $order->courier?->name ?? '—' }}</p>
+                <p class="text-body-secondary mb-0">{{ __('Tu rol puede ver este pedido, pero no cambiarlo.') }}</p>
+            </div>
+        @else
         <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="card card-body" novalidate>
             @csrf
             @method('PUT')
@@ -102,12 +110,26 @@
                 <p class="small text-body-secondary">{{ __('Este pedido está cerrado; su estado ya no cambia.') }}</p>
             @endif
             <x-field name="tracking_number" :label="__('Número de guía')" :value="$order->tracking_number" maxlength="80" />
+            @if ($couriers->isNotEmpty() || $order->courier)
+                <div class="mb-3">
+                    <label for="courier_id" class="form-label">{{ __('Transportista') }}</label>
+                    <select id="courier_id" name="courier_id" class="form-select @error('courier_id') is-invalid @enderror">
+                        <option value="">{{ __('Sin asignar') }}</option>
+                        @foreach ($couriers as $courier)
+                            <option value="{{ $courier->id }}" @selected((int) old('courier_id', $order->courier_id) === $courier->id)>{{ $courier->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('courier_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">{{ $order->courier_assigned_at ? __('Asignado el :date', ['date' => $order->courier_assigned_at->setTimezone($tz)->format('d/m/Y H:i')]) : __('Le llega un correo y lo ve en «Mis entregas».') }}</div>
+                </div>
+            @endif
             <div class="mb-3">
                 <label for="admin_note" class="form-label">{{ __('Notas internas') }}</label>
                 <textarea id="admin_note" name="admin_note" rows="3" maxlength="2000" class="form-control">{{ old('admin_note', $order->admin_note) }}</textarea>
             </div>
             <div><button type="submit" class="btn btn-primary">{{ __('Guardar') }}</button></div>
         </form>
+        @endif
     </div>
 </div>
 @endsection
