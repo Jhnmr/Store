@@ -2,6 +2,22 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 1: arreglos rápidos y avisos amigables
+
+- Botón de ojo para ver u ocultar la contraseña en inicio de sesión, registro, recuperar contraseña y "Mi cuenta".
+  Se vuelve a ocultar antes de enviar el formulario.
+- Fotos grandes: PHP en Docker aceptaba solo 2 MB aunque la tienda permite 5 MB, y daba un error en blanco.
+  Ahora `docker/php/uploads.ini` sube el límite (Nginx igual), y el navegador achica las fotos de más de 2000 px
+  o 1,5 MB antes de subirlas. Si aun así pesan demasiado, se avisa antes de enviar.
+- Páginas de error propias y en el idioma de la tienda: 403, 404, 413 (archivo muy grande), 419 (sesión vencida),
+  429, 500 y 503. Funcionan aunque falle la base de datos.
+- Avisos tipo "toast" para los mensajes de éxito, y aviso permanente cuando se va el internet. Mientras no hay
+  conexión, los formularios no se envían y se explica por qué.
+- Carrito: el botón "Cambiar" sí guardaba pero no avisaba nada. Ahora hay botones − y + que guardan solos, y
+  siempre sale un mensaje ("Cantidad actualizada", "Solo hay 5 unidades disponibles; ajustamos tu carrito").
+- Clientes con sesión iniciada ven las unidades disponibles en la ficha del producto (se actualizan cada 20
+  segundos) y en el carrito. Los invitados siguen viendo solo "Disponible" o "Agotado".
+
 ## 2026-12-14 · Probar la tienda en local
 
 - `probar-local.sh`: un solo comando que revisa Docker, crea el `.env` con una contraseña de base de datos al azar,

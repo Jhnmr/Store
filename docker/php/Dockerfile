@@ -8,6 +8,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql intl zip gd bcmath opcache \
     && rm -rf /var/lib/apt/lists/*
 
+# Límites de subida (fotos de productos, comprobantes...).
+COPY uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # PHP corre con el mismo usuario que tu sesión de Linux, así los archivos que crea

@@ -51,9 +51,17 @@ class CartController extends Controller
         $this->authorizeItem($item, $carts);
         $data = $request->validate(['quantity' => ['required', 'integer', 'min:0', 'max:'.$carts->maxQuantity()]]);
 
-        $carts->update($item, (int) $data['quantity']);
+        $requested = (int) $data['quantity'];
+        $saved = $carts->update($item, $requested);
 
-        return to_route('cart.show');
+        // Siempre se avisa qué pasó, para que el cliente sepa que el cambio se guardó.
+        $message = match (true) {
+            $saved === 0 => __('Producto quitado del carrito.'),
+            $saved < $requested => trans_choice('Solo hay :count unidad disponible; ajustamos tu carrito.|Solo hay :count unidades disponibles; ajustamos tu carrito.', $saved, ['count' => $saved]),
+            default => __('Cantidad actualizada.'),
+        };
+
+        return to_route('cart.show')->with('status', $message);
     }
 
     public function destroy(CartItem $item, CartManager $carts): RedirectResponse

@@ -8,9 +8,28 @@
         default => session('status'),
     };
 @endphp
-@if ($status)
-    <div class="alert alert-success" role="status">{{ $status }}</div>
-@endif
+{{-- Avisos tipo "toast": los de éxito desaparecen solos; los errores se quedan también arriba del contenido. --}}
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite" aria-atomic="false">
+    @if ($status)
+        <div class="toast align-items-center text-bg-success border-0" role="status" data-autoshow>
+            <div class="d-flex">
+                <div class="toast-body">{{ $status }}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="{{ __('Cerrar') }}"></button>
+            </div>
+        </div>
+    @endif
+</div>
+@php
+    $uiLabels = [
+        'close' => __('Cerrar'),
+        'offline' => __('Sin conexión a internet. Puedes seguir mirando esta página; lo que envíes tendrá que esperar a que vuelva la conexión.'),
+        'online' => __('La conexión volvió.'),
+        'offlineSubmit' => __('No hay conexión a internet. Revisa tu wifi o datos e inténtalo de nuevo cuando vuelva.'),
+        'imageTooBig' => __('La imagen «:name» pesa demasiado aun después de achicarla. Usa una foto de menos de :size MB.'),
+        'imageResized' => __('Achicamos :count imagen(es) para que suban más rápido.'),
+    ];
+@endphp
+<script type="application/json" id="ui-labels">@json($uiLabels)</script>
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
 @endif

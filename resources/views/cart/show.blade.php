@@ -17,7 +17,7 @@
     <div class="col-lg-8">
         <div class="card"><div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead><tr><th>{{ __('Producto') }}</th><th>{{ __('Precio') }}</th><th style="width: 9rem">{{ __('Cantidad') }}</th><th class="text-end">{{ __('Subtotal') }}</th><th></th></tr></thead>
+                <thead><tr><th>{{ __('Producto') }}</th><th>{{ __('Precio') }}</th><th style="width: 10rem">{{ __('Cantidad') }}</th><th class="text-end">{{ __('Subtotal') }}</th><th></th></tr></thead>
                 <tbody>
                 @foreach ($items as $item)
                     @php
@@ -37,11 +37,20 @@
                         </td>
                         <td class="text-nowrap small">@price($item->unitPrice())</td>
                         <td>
-                            <form method="POST" action="{{ route('cart.update', $item) }}" class="d-flex gap-1">
+                            <form method="POST" action="{{ route('cart.update', $item) }}" data-qty-form>
                                 @csrf
                                 @method('PATCH')
-                                <input type="number" name="quantity" value="{{ $item->quantity }}" min="0" max="{{ $limit }}" class="form-control form-control-sm" aria-label="{{ __('Cantidad') }}">
-                                <button class="btn btn-sm btn-outline-secondary">{{ __('Cambiar') }}</button>
+                                <div class="input-group input-group-sm flex-nowrap">
+                                    <button type="button" class="btn btn-outline-secondary" data-qty-step="-1" aria-label="{{ __('Quitar una unidad') }}">−</button>
+                                    <input type="number" name="quantity" value="{{ $item->quantity }}" min="0" max="{{ $limit }}" class="form-control text-center" aria-label="{{ __('Cantidad') }}">
+                                    <button type="button" class="btn btn-outline-secondary" data-qty-step="1" aria-label="{{ __('Agregar una unidad') }}" @disabled($item->quantity >= $limit)>+</button>
+                                </div>
+                                <noscript><button class="btn btn-sm btn-link px-0">{{ __('Actualizar') }}</button></noscript>
+                                @if (auth()->check() && $product->track_inventory)
+                                    <div class="small text-body-secondary mt-1">{{ trans_choice('Queda :count disponible|Quedan :count disponibles', $item->variant->stock, ['count' => max(0, $item->variant->stock)]) }}</div>
+                                @elseif ($item->quantity >= $limit)
+                                    <div class="small text-body-secondary mt-1">{{ __('Llegaste al máximo disponible') }}</div>
+                                @endif
                             </form>
                         </td>
                         <td class="text-end text-nowrap small">@price($item->lineTotal())</td>

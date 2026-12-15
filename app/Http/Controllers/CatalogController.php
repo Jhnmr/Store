@@ -11,6 +11,7 @@ use App\Support\Settings;
 use App\Support\StoreContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -72,12 +73,16 @@ class CatalogController extends Controller
 
         $product->load(['category', 'images', 'options.values', 'variants' => fn ($query) => $query->where('active', true)->with('optionValues')]);
 
+        // Las unidades exactas solo se muestran a clientes con sesión iniciada; los invitados ven "Disponible".
+        $showStock = $request->user() !== null && $product->track_inventory;
+
         // Datos de cada variante para que el selector de opciones muestre precio y disponibilidad.
         $variants = $product->variants->map(fn (ProductVariant $variant) => [
             'id' => $variant->id,
             'values' => $variant->optionValues->pluck('id')->sort()->values()->all(),
             'price' => app(PriceFormatter::class)->display($variant->effectivePrice(), app(StoreContext::class)->country()),
             'available' => ! $product->track_inventory || $variant->stock > 0,
+            'stock' => $showStock ? max(0, (int) $variant->stock) : null,
             'sku' => $variant->sku,
         ])->values();
 
@@ -101,12 +106,26 @@ class CatalogController extends Controller
                     'unavailable' => __('Agotado'),
                     'missing' => __('Combinación no disponible'),
                     'sku' => __('SKU'),
+                    'stockLeft' => __('Quedan :count disponibles'),
+                    'stockOne' => __('Queda 1 disponible'),
                 ],
             ],
+            'stockUrl' => $showStock ? route('catalog.stock', $product) : null,
             'related' => Product::query()->visible()->with(['images', 'variants'])
                 ->where('category_id', $product->category_id)->whereKeyNot($product->id)
                 ->inRandomOrder()->limit(4)->get(),
         ]);
+    }
+
+    /** Unidades disponibles de cada variante, para clientes con sesión iniciada (se consulta cada pocos segundos). */
+    public function stock(Product $product): JsonResponse
+    {
+        abort_unless($product->active && $product->category?->active && $product->track_inventory, 404);
+
+        $stock = $product->variants()->where('active', true)->pluck('stock', 'id')
+            ->map(fn ($units) => max(0, (int) $units));
+
+        return response()->json(['stock' => $stock])->header('Cache-Control', 'no-store, private');
     }
 
     /** Datos estructurados (schema.org) para que los buscadores muestren precio, disponibilidad y estrellas. */
