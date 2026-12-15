@@ -4,6 +4,7 @@ namespace App\Services\Seller;
 
 use App\Models\Currency;
 use App\Models\Order;
+use App\Models\OvertimeEntry;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductReview;
@@ -76,6 +77,19 @@ class AccountHealth
             $reviews = ProductReview::query()->where('status', 'pending')->where('created_at', '<', now()->subDays(3))->count();
             $add('reviews_late', __('Reseñas sin revisar (más de 3 días)'), $reviews, 'warning',
                 trans_choice(':count reseña espera|:count reseñas esperan', $reviews, ['count' => $reviews]), route('admin.reviews.index', ['estado' => 'pending']));
+        }
+
+        if ($user->can(Permissions::DELIVERIES_MANAGE)) {
+            $deliveries = Order::query()->where('courier_id', $user->id)->whereIn('status', ['paid', 'preparing', 'shipped'])
+                ->where('courier_assigned_at', '<', now()->subHours(48))->count();
+            $add('deliveries_late', __('Tus entregas asignadas hace más de 2 días'), $deliveries, 'warning',
+                trans_choice(':count entrega pendiente|:count entregas pendientes', $deliveries, ['count' => $deliveries]), route('admin.deliveries.index'));
+        }
+
+        if ($user->can(Permissions::OVERTIME_APPROVE)) {
+            $overtime = OvertimeEntry::query()->where('status', 'pending')->where('created_at', '<', now()->subDays(7))->count();
+            $add('overtime_late', __('Horas extra sin revisar (más de 7 días)'), $overtime, 'warning',
+                trans_choice(':count registro espera|:count registros esperan', $overtime, ['count' => $overtime]), route('admin.overtime-review.index', ['estado' => 'pending']));
         }
 
         if ($user->can(Permissions::RATES_MANAGE)) {

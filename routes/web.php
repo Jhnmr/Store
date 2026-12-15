@@ -162,20 +162,45 @@ Route::prefix('admin')
             Route::resource('productos', Admin\ProductController::class)
                 ->parameters(['productos' => 'product'])->names('products')->except(['show']);
             Route::put('productos/{product}/variantes', [Admin\ProductController::class, 'updateVariants'])->name('products.variants');
+        });
+
+        Route::middleware('can:'.Permissions::MANAGE_INVENTORY)->group(function () {
             Route::get('inventario', [Admin\InventoryController::class, 'index'])->name('inventory.index');
             Route::get('inventario/{variant}', [Admin\InventoryController::class, 'show'])->name('inventory.show');
             Route::post('inventario/{variant}', [Admin\InventoryController::class, 'store'])->name('inventory.store');
         });
 
-        Route::middleware('can:'.Permissions::ORDERS_MANAGE)->group(function () {
+        // Ver pedidos y reportes: también el contador (solo lectura).
+        Route::middleware('can:'.Permissions::VIEW_ORDERS)->group(function () {
             Route::get('pedidos', [Admin\OrderController::class, 'index'])->name('orders.index');
             Route::get('reportes', [Admin\ReportController::class, 'index'])->name('reports.index');
             Route::get('reportes/pdf', [Admin\ReportController::class, 'pdf'])->name('reports.pdf');
             Route::get('reportes/excel', [Admin\ReportController::class, 'excel'])->name('reports.excel');
             Route::get('pedidos/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
-            Route::put('pedidos/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
             Route::get('pedidos/{order}/pdf', [Admin\OrderController::class, 'receipt'])->name('orders.receipt');
             Route::get('pedidos/{order}/comprobantes/{proof}', [Admin\OrderController::class, 'proof'])->name('orders.proof');
+        });
+
+        Route::middleware('can:'.Permissions::DELIVERIES_MANAGE)->group(function () {
+            Route::get('entregas', [Admin\DeliveryController::class, 'index'])->name('deliveries.index');
+            Route::get('entregas/{order}', [Admin\DeliveryController::class, 'show'])->name('deliveries.show');
+            Route::put('entregas/{order}', [Admin\DeliveryController::class, 'update'])->name('deliveries.update');
+        });
+
+        Route::middleware('can:'.Permissions::OVERTIME_LOG)->group(function () {
+            Route::get('horas-extra', [Admin\OvertimeController::class, 'index'])->name('overtime.index');
+            Route::post('horas-extra', [Admin\OvertimeController::class, 'store'])->name('overtime.store');
+            Route::delete('horas-extra/{entry}', [Admin\OvertimeController::class, 'destroy'])->name('overtime.destroy');
+        });
+
+        Route::middleware('can:'.Permissions::OVERTIME_APPROVE)->group(function () {
+            Route::get('horas-extra-equipo', [Admin\OvertimeReviewController::class, 'index'])->name('overtime-review.index');
+            Route::get('horas-extra-equipo/excel', [Admin\OvertimeReviewController::class, 'excel'])->name('overtime-review.excel');
+            Route::put('horas-extra-equipo/{entry}', [Admin\OvertimeReviewController::class, 'update'])->name('overtime-review.update');
+        });
+
+        Route::middleware('can:'.Permissions::ORDERS_MANAGE)->group(function () {
+            Route::put('pedidos/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
             Route::post('pedidos/{order}/comprobantes/{proof}/revisar', [Admin\OrderController::class, 'review'])->name('orders.review');
             Route::get('envios', [Admin\ShippingZoneController::class, 'index'])->name('shipping.index');
             Route::put('envios/retiro', [Admin\ShippingZoneController::class, 'pickup'])->name('shipping.pickup');

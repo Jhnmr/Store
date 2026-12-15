@@ -18,7 +18,8 @@
     $groups = [
         [null, [['admin.dashboard', __('Inicio'), null]]],
         [__('Ventas'), [
-            ['admin.orders.index', __('Pedidos'), $P::ORDERS_MANAGE],
+            ['admin.orders.index', __('Pedidos'), $P::VIEW_ORDERS],
+            ['admin.deliveries.index', __('Mis entregas'), $P::DELIVERIES_MANAGE],
             ['admin.quotes.index', __('Cotizaciones'), $P::ORDERS_MANAGE],
             ['admin.bookings.index', __('Reservas'), $P::ORDERS_MANAGE],
             ['admin.shipping.index', __('Envíos'), $P::ORDERS_MANAGE],
@@ -26,7 +27,7 @@
         [__('Catálogo'), [
             ['admin.products.index', __('Productos'), $P::CATALOG_MANAGE],
             ['admin.categories.index', __('Categorías'), $P::CATALOG_MANAGE],
-            ['admin.inventory.index', __('Inventario'), $P::CATALOG_MANAGE],
+            ['admin.inventory.index', __('Inventario'), $P::MANAGE_INVENTORY],
             ['admin.reviews.index', __('Reseñas'), $P::CONTENT_MANAGE],
         ]],
         [__('Clientes'), [
@@ -37,7 +38,7 @@
             ['admin.coupons.index', __('Cupones'), $P::SETTINGS_MANAGE],
         ]],
         [__('Finanzas'), [
-            ['admin.reports.index', __('Reportes'), $P::ORDERS_MANAGE],
+            ['admin.reports.index', __('Reportes'), $P::VIEW_ORDERS],
         ]],
         [__('Mi tienda'), [
             ['admin.settings.edit', __('Ajustes de la tienda'), $P::SETTINGS_MANAGE],
@@ -53,6 +54,8 @@
         [__('Equipo'), [
             ['admin.roles.index', __('Roles y permisos'), $P::ROLES_MANAGE],
             ['admin.activity.index', __('Actividad'), $P::ACTIVITY_VIEW],
+            ['admin.overtime.index', __('Mis horas extra'), $P::OVERTIME_LOG],
+            ['admin.overtime-review.index', __('Horas extra del equipo'), $P::OVERTIME_APPROVE],
         ]],
         [__('Ayuda'), [
             ['admin.help.index', __('Guías del panel'), null],

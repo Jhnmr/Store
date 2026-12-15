@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\PaymentProof;
+use App\Models\User;
+use App\Notifications\DeliveryAssigned;
 use App\Notifications\OrderStatusChanged;
 use App\Notifications\PaymentProofRejected;
 use App\Services\Shop\OrderStatusService;
 use App\Services\Shop\ReceiptPdf;
 use App\Support\ActivityLogger;
 use App\Support\Notifier;
+use App\Support\Permissions;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -54,9 +58,19 @@ class OrderController extends Controller
     public function show(Order $order): View
     {
         return view('admin.orders.show', [
-            'order' => $order->load(['items', 'statusChanges.user', 'user', 'paymentProofs.reviewer']),
+            'order' => $order->load(['items', 'statusChanges.user', 'user', 'courier', 'paymentProofs.reviewer']),
             'statuses' => Order::STATUSES,
+            'couriers' => $order->shipping_method === 'pickup' ? collect() : $this->couriers(),
         ]);
+    }
+
+    /** Personas que pueden hacer entregas (rol transportista u otro con ese permiso). */
+    private function couriers(): Collection
+    {
+        return User::query()
+            ->whereHas('roles.permissions', fn ($query) => $query->where('name', Permissions::DELIVERIES_MANAGE))
+            ->orderBy('name')
+            ->get(['id', 'name']);
     }
 
     public function update(Request $request, Order $order, OrderStatusService $statuses, Notifier $notifier, ActivityLogger $logger): RedirectResponse
@@ -66,12 +80,26 @@ class OrderController extends Controller
             'note' => ['nullable', 'string', 'max:500'],
             'tracking_number' => ['nullable', 'string', 'max:80'],
             'admin_note' => ['nullable', 'string', 'max:2000'],
+            'courier_id' => ['nullable', 'integer', Rule::in($this->couriers()->modelKeys())],
         ]);
+
+        $courierId = $request->has('courier_id') ? ($data['courier_id'] ?? null) : $order->courier_id;
+        $courierChanged = (int) $courierId !== (int) $order->courier_id;
 
         $order->update([
             'tracking_number' => $data['tracking_number'] ?? null,
             'admin_note' => $data['admin_note'] ?? null,
+            'courier_id' => $courierId,
+            'courier_assigned_at' => $courierChanged ? ($courierId ? now() : null) : $order->courier_assigned_at,
         ]);
+
+        if ($courierChanged) {
+            $courier = $courierId ? User::query()->find($courierId) : null;
+            $logger->log('order.courier_assigned', "Pedido {$order->reference}: ".($courier ? "entrega asignada a {$courier->name}" : 'entrega sin asignar'), $order);
+            if ($courier && $courier->id !== $request->user()->id) {
+                $notifier->customer($courier->email, $courier->locale ?: (string) config('app.locale'), new DeliveryAssigned($order));
+            }
+        }
 
         if (! empty($data['status'])) {
             $from = $order->status;

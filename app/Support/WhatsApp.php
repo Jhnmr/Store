@@ -29,4 +29,18 @@ class WhatsApp
 
         return $number === null ? null : 'https://wa.me/'.$number.'?text='.rawurlencode($message);
     }
+
+    /**
+     * Enlace para escribirle a otra persona (p. ej. el transportista al cliente).
+     * Usa el número tal como lo escribió el cliente: si no trae código de país, WhatsApp puede no encontrarlo.
+     */
+    public static function chat(?string $phone, string $message = ''): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+        if (strlen($digits) < 6) {
+            return null;
+        }
+
+        return 'https://wa.me/'.ltrim($digits, '0').($message !== '' ? '?text='.rawurlencode($message) : '');
+    }
 }

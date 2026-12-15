@@ -42,6 +42,10 @@ class AppServiceProvider extends ServiceProvider
         // El rol administrador tiene siempre todos los permisos, también los que se agreguen después.
         Gate::before(fn (User $user) => $user->hasRole(Permissions::ROLE_ADMIN) ? true : null);
 
+        // El contador ve pedidos y reportes sin poder cambiarlos; el agente de inventario ajusta stock sin editar productos.
+        Gate::define(Permissions::VIEW_ORDERS, fn (User $user) => $user->hasAnyPermission([Permissions::ORDERS_MANAGE, Permissions::FINANCE_VIEW]));
+        Gate::define(Permissions::MANAGE_INVENTORY, fn (User $user) => $user->hasAnyPermission([Permissions::CATALOG_MANAGE, Permissions::INVENTORY_MANAGE]));
+
         // Búsqueda en columnas JSON de textos traducidos (p. ej. name). En MySQL una columna JSON
         // compara en binario (distingue mayúsculas y tildes); se convierte a texto con una
         // intercalación que no las distingue. SQLite ya compara sin mayúsculas en LIKE.

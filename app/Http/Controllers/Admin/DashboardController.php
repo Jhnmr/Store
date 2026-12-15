@@ -9,6 +9,7 @@ use App\Models\Country;
 use App\Models\Currency;
 use App\Models\Language;
 use App\Models\Order;
+use App\Models\OvertimeEntry;
 use App\Models\ProductReview;
 use App\Models\ProductVariant;
 use App\Models\QuoteRequest;
@@ -36,7 +37,8 @@ class DashboardController extends Controller
             $pending[] = [__('Pedidos pagados por preparar'), Order::query()->where('status', 'paid')->count(), route('admin.orders.index', ['estado' => 'paid'])];
             $pending[] = [__('Cotizaciones nuevas'), QuoteRequest::query()->where('status', 'new')->count(), route('admin.quotes.index')];
             $pending[] = [__('Reservas por confirmar'), Booking::query()->where('status', 'pending')->count(), route('admin.bookings.index')];
-
+        }
+        if ($user->can(Permissions::VIEW_ORDERS)) {
             $report = SalesReport::fromInput(null, null);
             $daily = $report->daily();
             $sales = [
@@ -45,10 +47,16 @@ class DashboardController extends Controller
                 'maxDaily' => max(array_column($daily, 'revenue') ?: [0]),
             ];
         }
-        if ($user->can(Permissions::CATALOG_MANAGE)) {
+        if ($user->can(Permissions::MANAGE_INVENTORY)) {
             $threshold = (int) $settings->get('inventory.low_stock_threshold', 3);
             $pending[] = [__('Variantes con poco stock'), ProductVariant::query()->where('active', true)->where('stock', '<=', $threshold)
                 ->whereHas('product', fn ($query) => $query->where('track_inventory', true))->count(), route('admin.inventory.index', ['bajo' => 1])];
+        }
+        if ($user->can(Permissions::DELIVERIES_MANAGE)) {
+            $pending[] = [__('Entregas asignadas a ti'), Order::query()->where('courier_id', $user->id)->whereIn('status', ['paid', 'preparing', 'shipped'])->count(), route('admin.deliveries.index')];
+        }
+        if ($user->can(Permissions::OVERTIME_APPROVE)) {
+            $pending[] = [__('Horas extra por revisar'), OvertimeEntry::query()->where('status', 'pending')->count(), route('admin.overtime-review.index', ['estado' => 'pending'])];
         }
         if ($user->can(Permissions::CONTENT_MANAGE)) {
             $pending[] = [__('Reseñas por revisar'), ProductReview::query()->where('status', 'pending')->count(), route('admin.reviews.index', ['estado' => 'pending'])];

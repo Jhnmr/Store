@@ -216,3 +216,20 @@ Los límites (48 horas para preparar un pedido pagado, 24 horas para responder s
 3 días para reseñas) están en `App\Services\Seller\AccountHealth`. Son razonables para una tienda pequeña; si
 algún negocio necesita otros, se pueden pasar a `config/store.php`.
 
+## 2026-12-15 · Ver sin cambiar: habilidades compuestas
+Para que el contador vea pedidos y reportes sin poder cambiarlos no se duplicaron pantallas: las rutas de solo
+lectura piden la habilidad `view-orders` (gestionar pedidos **o** ver finanzas) y las que cambian algo siguen pidiendo
+"gestionar pedidos". Igual con el inventario (`manage-inventory`: catálogo **o** inventario). Ambas se definen con
+`Gate::define` en `AppServiceProvider`, así se pueden combinar con roles creados a mano.
+
+## 2026-12-15 · Transportista sin mapas pagados
+La dirección se abre con un enlace de búsqueda de Google Maps y el contacto con `tel:` y `wa.me`, sin API ni costo.
+No se guarda ubicación en vivo del transportista: no hace falta para una tienda pequeña y evita datos sensibles.
+El transportista solo puede marcar "en camino" y "entregado" en pedidos asignados a él (si no, la página responde
+"no encontrada"); cancelar o cambiar precios sigue siendo del personal de pedidos.
+
+## 2026-12-15 · Horas extra en horas decimales
+Se registran horas en cuartos (0.25 = 15 minutos), un registro por tarea, hasta 60 días atrás. No se calcula el
+pago: cada país y empresa paga distinto, así que el reporte da las horas aprobadas por persona y mes para la
+planilla. Nadie aprueba sus propias horas salvo el administrador.
+
