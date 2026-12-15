@@ -2,6 +2,18 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 8: editor visual con vista previa
+
+- **Mi tienda → Editor visual** con tres pestañas: Inicio, Menú y Pie de página. Cada una es una lista de bloques
+  que se ordena arrastrando (SortableJS, funciona con el dedo en el celular) o con flechas ↑ ↓, se oculta sin
+  borrar y se edita en el lugar (textos por idioma, enlaces, imágenes).
+- Bloques del inicio: portada (con imagen de fondo opcional), banner con imagen, categorías, productos (destacados
+  o más nuevos), texto, sucursales y botón de WhatsApp. Menú y pie: Tienda, una categoría, una página, Sucursales,
+  Ayuda, Soporte, otro enlace; en el pie también las páginas legales y un texto propio.
+- Los cambios se guardan solos como **borrador** y se ven en la **vista previa** (celular 390 px o computadora
+  1280 px, reducida a la pantalla). La tienda cambia al pulsar **Publicar**; publicar queda en el Historial.
+- Una tienda nueva se ve igual que antes: los bloques por defecto están en `config/store.php` (`layout`).
+
 ## 2026-12-15 · Etapa 7: historial y deshacer cambios
 
 - Cada vez que se guarda un producto, categoría, página, sucursal, cupón, los ajustes, el diseño o los métodos de

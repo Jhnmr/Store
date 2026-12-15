@@ -70,6 +70,27 @@ return [
         'max_days_ahead' => 60,        // hasta cuántos días adelante se puede reservar
     ],
 
+    // Editor visual (Mi tienda → Editor visual). Estos son los bloques de una tienda nueva y dejan la tienda
+    // igual que antes de existir el editor. Lo que el dueño publica se guarda en la tabla settings.
+    'layout' => [
+        'home' => [
+            ['type' => 'hero', 'visible' => true, 'data' => []],
+            ['type' => 'categories', 'visible' => true, 'data' => ['limit' => 6]],
+            ['type' => 'products', 'visible' => true, 'data' => ['source' => 'featured', 'limit' => 8]],
+        ],
+        'menu' => [
+            ['type' => 'catalog', 'visible' => true, 'data' => []],
+            ['type' => 'locations', 'visible' => true, 'data' => []],
+            ['type' => 'help', 'visible' => true, 'data' => []],
+        ],
+        'footer' => [
+            ['type' => 'locations', 'visible' => true, 'data' => []],
+            ['type' => 'help', 'visible' => true, 'data' => []],
+            ['type' => 'support', 'visible' => true, 'data' => []],
+            ['type' => 'pages', 'visible' => true, 'data' => []],
+        ],
+    ],
+
     'schedule' => [
         // Los días sin horario o bloqueados (feriados, vacaciones) se avisa en la tienda que el pedido
         // se revisa el siguiente día de trabajo. Se puede apagar en Horario de atención.

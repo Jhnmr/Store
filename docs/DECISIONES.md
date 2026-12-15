@@ -253,3 +253,12 @@ en su valor por defecto para poder volver a él. Volver a una versión es otro c
 deshacer. Fotos, stock y variantes quedan fuera: el stock ya tiene su propio registro y las fotos son archivos.
 Los archivos de logo e ícono se conservan al reemplazarlos para que el historial pueda recuperarlos.
 
+## 2026-12-15 · Editor visual con bloques en los ajustes
+El inicio, el menú y el pie se describen como listas de bloques `{type, visible, data}` guardadas en los ajustes
+(`layout.home`, `layout.menu`, `layout.footer`), no en plantillas editables: el dueño no puede romper la página ni
+meter código. Todo lo que manda el editor pasa por `StoreLayout::sanitize()` (tipos y campos conocidos, textos
+sin HTML, enlaces solo `/ruta` o `https://`, imágenes solo las subidas por el editor). El borrador vive en
+`layout.draft` y solo lo ven, con `?vista-previa=1`, quienes pueden cambiar ajustes; el service worker no guarda
+esas páginas. Para arrastrar se usa SortableJS (pequeña, sin dependencias y con soporte táctil); las flechas
+↑ ↓ quedan para quien no puede arrastrar.
+

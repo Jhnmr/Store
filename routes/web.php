@@ -126,6 +126,11 @@ Route::prefix('admin')
             Route::get('perfil', [Admin\StoreProfileController::class, 'edit'])->name('profile.edit');
             Route::get('perfil/exportar', [Admin\StoreProfileController::class, 'export'])->name('profile.export');
             Route::post('perfil/importar', [Admin\StoreProfileController::class, 'import'])->name('profile.import');
+            Route::get('editor', [Admin\LayoutEditorController::class, 'index'])->name('editor.index');
+            Route::put('editor/borrador', [Admin\LayoutEditorController::class, 'draft'])->name('editor.draft');
+            Route::delete('editor/borrador', [Admin\LayoutEditorController::class, 'discard'])->name('editor.discard');
+            Route::post('editor/publicar', [Admin\LayoutEditorController::class, 'publish'])->name('editor.publish');
+            Route::post('editor/imagen', [Admin\LayoutEditorController::class, 'image'])->middleware('throttle:30,1')->name('editor.image');
             Route::resource('sucursales', Admin\LocationController::class)
                 ->except(['show'])->parameters(['sucursales' => 'location'])->names('locations');
             Route::resource('cupones', Admin\CouponController::class)

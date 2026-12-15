@@ -14,6 +14,7 @@ use App\Support\OrderAccess;
 use App\Support\Permissions;
 use App\Support\Settings;
 use App\Support\StoreContext;
+use App\Support\StoreLayout;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Blade;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(PriceFormatter::class);
         $this->app->scoped(WorkCalendar::class);
         $this->app->scoped(RevisionRecorder::class);
+        $this->app->scoped(StoreLayout::class);
         $this->app->scoped(PaymentRegistry::class);
         $this->app->scoped(OrderAccess::class, fn ($app) => new OrderAccess($app['session.store']));
         $this->app->scoped(CartManager::class, fn ($app) => new CartManager($app['session.store'], $app->make(Settings::class)));
