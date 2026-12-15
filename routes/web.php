@@ -101,6 +101,10 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
 
+        // Historial de cambios: cada área pide su propio permiso (ver RevisionRecorder::AREAS).
+        Route::get('historial/{area}/{id?}', [Admin\HistoryController::class, 'index'])->whereAlpha('area')->whereNumber('id')->name('history.index');
+        Route::post('historial/versiones/{revision}', [Admin\HistoryController::class, 'restore'])->name('history.restore');
+
         Route::get('ayuda', [Admin\HelpController::class, 'index'])->name('help.index');
         Route::get('ayuda/pedir', [Admin\HelpController::class, 'ask'])->name('help.ask');
         Route::get('ayuda/{slug}', [Admin\HelpController::class, 'show'])->name('help.show');

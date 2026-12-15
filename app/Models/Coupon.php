@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRevisions;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['code', 'type', 'value', 'min_subtotal', 'starts_at', 'ends_at', 'max_uses', 'max_uses_per_customer', 'active', 'note'])]
 class Coupon extends Model
 {
+    use HasRevisions;
+
     public const TYPES = [
         'percent' => 'Porcentaje del subtotal',
         'fixed' => 'Monto fijo',
@@ -57,5 +60,11 @@ class Coupon extends Model
     public function freeShipping(): bool
     {
         return $this->type === 'free_shipping';
+    }
+
+    /** @return list<string> */
+    public function revisionFields(): array
+    {
+        return ['code', 'type', 'value', 'min_subtotal', 'starts_at', 'ends_at', 'max_uses', 'max_uses_per_customer', 'active', 'note'];
     }
 }

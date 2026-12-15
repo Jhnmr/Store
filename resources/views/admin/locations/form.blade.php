@@ -2,6 +2,12 @@
 
 @section('title', $location->exists ? __('Editar sucursal') : __('Agregar sucursal'))
 
+@section('actions')
+    @if ($location->exists)
+        @include('admin.history._button', ['area' => 'location', 'id' => $location->id])
+    @endif
+@endsection
+
 @section('content')
 <form method="POST" action="{{ $location->exists ? route('admin.locations.update', $location) : route('admin.locations.store') }}" enctype="multipart/form-data" class="card card-body" style="max-width: 820px" novalidate>
     @csrf

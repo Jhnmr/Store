@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRevisions;
 use App\Models\Concerns\HasTranslations;
 use App\Support\WhatsApp;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['name', 'address', 'city', 'phone', 'whatsapp', 'email', 'map_url', 'hours', 'notes', 'photos', 'active', 'sort'])]
 class Location extends Model
 {
-    use HasTranslations;
+    use HasRevisions, HasTranslations;
 
     public const MAX_PHOTOS = 6;
 
@@ -64,5 +65,11 @@ class Location extends Model
             || ($host === 'goo.gl' && str_starts_with($path, '/maps'))
             || $host === 'maps.google.com'
             || (preg_match('/^(www\.)?google\.[a-z.]{2,6}$/', $host) === 1 && str_starts_with($path, '/maps'));
+    }
+
+    /** @return list<string> Sin las fotos: los archivos no se versionan. */
+    public function revisionFields(): array
+    {
+        return ['name', 'address', 'city', 'phone', 'whatsapp', 'email', 'map_url', 'hours', 'notes', 'active', 'sort'];
     }
 }

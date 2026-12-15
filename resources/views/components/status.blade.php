@@ -10,10 +10,23 @@
 @endphp
 {{-- Avisos tipo "toast": los de éxito desaparecen solos; los errores se quedan también arriba del contenido. --}}
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite" aria-atomic="false">
+    @php
+        // "Deshacer" justo después de guardar algo con historial (ver RevisionRecorder).
+        $undo = session('undo') && request()->routeIs('admin.*') ? \App\Models\Revision::query()->find(session('undo')) : null;
+        if ($undo && ! app(\App\Services\History\RevisionRecorder::class)->canManage(auth()->user(), $undo->area)) {
+            $undo = null;
+        }
+    @endphp
     @if ($status)
-        <div class="toast align-items-center text-bg-success border-0" role="status" data-autoshow>
+        <div class="toast align-items-center text-bg-success border-0" role="status" data-autoshow @if ($undo) data-bs-autohide="false" @endif>
             <div class="d-flex">
                 <div class="toast-body">{{ $status }}</div>
+                @if ($undo)
+                    <form method="POST" action="{{ route('admin.history.restore', $undo) }}" class="m-auto">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-light">{{ __('Deshacer') }}</button>
+                    </form>
+                @endif
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="{{ __('Cerrar') }}"></button>
             </div>
         </div>

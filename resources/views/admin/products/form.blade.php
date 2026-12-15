@@ -3,9 +3,14 @@
 @section('title', $product->exists ? __('Editar producto') : __('Agregar producto'))
 
 @section('actions')
-    @if ($product->exists && $product->active)
-        <a href="{{ route('catalog.product', $product) }}" class="btn btn-outline-secondary" target="_blank" rel="noopener">{{ __('Ver en la tienda') }}</a>
-    @endif
+    <div class="d-flex gap-2">
+        @if ($product->exists)
+            @include('admin.history._button', ['area' => 'product', 'id' => $product->id])
+        @endif
+        @if ($product->exists && $product->active)
+            <a href="{{ route('catalog.product', $product) }}" class="btn btn-outline-secondary" target="_blank" rel="noopener">{{ __('Ver en la tienda') }}</a>
+        @endif
+    </div>
 @endsection
 
 @section('content')

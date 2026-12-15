@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRevisions;
 use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Product extends Model
 {
-    use HasFactory, HasTranslations, SoftDeletes;
+    use HasFactory, HasRevisions, HasTranslations, SoftDeletes;
 
     public const TYPE_PHYSICAL = 'physical';
 
@@ -123,5 +124,12 @@ class Product extends Model
     public function hasDiscount(): bool
     {
         return $this->compare_at_price !== null && (float) $this->compare_at_price > (float) $this->price;
+    }
+
+    /** @return list<string> */
+    public function revisionFields(): array
+    {
+        return ['type', 'service_mode', 'duration_minutes', 'category_id', 'name', 'slug', 'short_description', 'description', 'price',
+            'compare_at_price', 'brand', 'weight_grams', 'track_inventory', 'active', 'featured'];
     }
 }

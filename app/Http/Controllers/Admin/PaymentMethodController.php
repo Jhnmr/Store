@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Language;
+use App\Services\History\RevisionRecorder;
 use App\Services\Payments\PaymentRegistry;
 use App\Support\ActivityLogger;
 use App\Support\Settings;
@@ -63,6 +64,7 @@ class PaymentMethodController extends Controller
         }
 
         $changes = SettingsController::changes($settings, $values);
+        app(RevisionRecorder::class)->recordSettings('payments', $values);
         $settings->setMany($values);
         // Los datos de cuentas no se guardan en el registro de actividad, solo qué cambió.
         $logger->log('payments.updated', 'Métodos de pago actualizados', properties: ['keys' => array_keys($changes)]);

@@ -245,3 +245,11 @@ búsqueda con la dirección. Solo se aceptan enlaces https de Google Maps para q
 clientes a otra página. Nombre y dirección van en un solo idioma (son nombres propios); horario e indicaciones
 van por idioma.
 
+## 2026-12-15 · Historial guardando el estado anterior
+Cada versión guarda solo los campos como estaban **antes** del cambio (no un diff), en la tabla `revisions`. Para los
+modelos lo hace el trait `HasRevisions` al actualizar (así no se olvida en ningún controlador); para los ajustes,
+los controladores llaman a `RevisionRecorder::recordSettings()` antes de guardar, y se recuerda qué claves estaban
+en su valor por defecto para poder volver a él. Volver a una versión es otro cambio más, así que también se puede
+deshacer. Fotos, stock y variantes quedan fuera: el stock ya tiene su propio registro y las fotos son archivos.
+Los archivos de logo e ícono se conservan al reemplazarlos para que el historial pueda recuperarlos.
+

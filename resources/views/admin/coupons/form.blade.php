@@ -2,6 +2,12 @@
 
 @section('title', $coupon->exists ? __('Cupón :code', ['code' => $coupon->code]) : __('Crear cupón'))
 
+@section('actions')
+    @if ($coupon->exists)
+        @include('admin.history._button', ['area' => 'coupon', 'id' => $coupon->id])
+    @endif
+@endsection
+
 @section('content')
 @php($tz = \App\Models\Booking::timezone())
 <form method="POST" action="{{ $coupon->exists ? route('admin.coupons.update', $coupon) : route('admin.coupons.store') }}" class="card card-body mb-4" style="max-width: 720px" novalidate>

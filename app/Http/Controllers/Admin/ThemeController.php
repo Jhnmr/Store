@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\RevisionRecorder;
 use App\Support\ActivityLogger;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class ThemeController extends Controller
 {
@@ -45,19 +45,19 @@ class ThemeController extends Controller
             ->all();
 
         foreach (['logo', 'favicon'] as $image) {
+            // El archivo anterior no se borra: así "Deshacer" o el historial pueden volver a usarlo.
             if ($request->boolean("remove_{$image}")) {
-                $this->deleteStored($settings->get("theme.{$image}"));
                 $values["theme.{$image}"] = null;
             }
 
             if ($request->file($image) instanceof UploadedFile) {
-                $this->deleteStored($settings->get("theme.{$image}"));
                 $path = $request->file($image)->store('branding', 'public');
                 $values["theme.{$image}"] = 'storage/'.$path;
             }
         }
 
         $changes = SettingsController::changes($settings, $values);
+        app(RevisionRecorder::class)->recordSettings('theme', $values);
         $settings->setMany($values);
 
         if ($changes !== []) {
@@ -65,12 +65,5 @@ class ThemeController extends Controller
         }
 
         return to_route('admin.theme.edit')->with('status', __('Diseño guardado.'));
-    }
-
-    private function deleteStored(?string $path): void
-    {
-        if ($path !== null && str_starts_with($path, 'storage/branding/')) {
-            Storage::disk('public')->delete(substr($path, strlen('storage/')));
-        }
     }
 }

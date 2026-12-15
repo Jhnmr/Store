@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRevisions;
 use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +15,7 @@ use Illuminate\Support\Collection;
 #[Fillable(['parent_id', 'name', 'slug', 'description', 'image', 'active', 'sort'])]
 class Category extends Model
 {
-    use HasFactory, HasTranslations;
+    use HasFactory, HasRevisions, HasTranslations;
 
     protected function casts(): array
     {
@@ -113,5 +114,11 @@ class Category extends Model
         }
 
         return $trail;
+    }
+
+    /** @return list<string> Sin la imagen: los archivos no se versionan. */
+    public function revisionFields(): array
+    {
+        return ['parent_id', 'name', 'slug', 'description', 'active', 'sort'];
     }
 }

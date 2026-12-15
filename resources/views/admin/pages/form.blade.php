@@ -2,6 +2,12 @@
 
 @section('title', $page->exists ? $page->translate('title') : __('Crear página'))
 
+@section('actions')
+    @if ($page->exists)
+        @include('admin.history._button', ['area' => 'page', 'id' => $page->id])
+    @endif
+@endsection
+
 @section('content')
 <form method="POST" action="{{ $page->exists ? route('admin.pages.update', $page) : route('admin.pages.store') }}" class="card card-body mb-4" style="max-width: 960px" novalidate>
     @csrf
