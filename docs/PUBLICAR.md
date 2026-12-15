@@ -89,6 +89,12 @@ Nunca subas el archivo `.env` a GitHub.
 Usa como base `docker/nginx/default.conf`, cambiando `fastcgi_pass app:9000;` por
 `fastcgi_pass unix:/run/php/php8.4-fpm.sock;`, `root` por `/var/www/tienda/public` y `server_name` por tu dominio.
 
+Copia también los límites de subida de fotos, para que PHP acepte imágenes de hasta 5 MB:
+
+```bash
+cp docker/php/uploads.ini /etc/php/8.4/fpm/conf.d/99-tienda.ini && systemctl reload php8.4-fpm
+```
+
 ```bash
 apt install -y certbot python3-certbot-nginx
 certbot --nginx -d tudominio.com -d www.tudominio.com

@@ -41,7 +41,7 @@
                 <x-check name="remove_image" :label="__('Quitar imagen')" />
             </div>
         @endif
-        <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp" class="form-control @error('image') is-invalid @enderror">
+        <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp" data-max-bytes="4194304" class="form-control @error('image') is-invalid @enderror">
         <div class="form-text">{{ __('PNG, JPG o WebP de hasta 4 MB. Se convierte a WebP.') }}</div>
     </div>
 

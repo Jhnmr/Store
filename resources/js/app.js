@@ -50,12 +50,48 @@ if (variantData) {
 
         price.textContent = variant.price;
         availability.textContent = variant.available ? labels.available : labels.unavailable;
+        // Clientes con sesión iniciada: unidades disponibles exactas.
+        if (variant.available && typeof variant.stock === 'number') {
+            availability.textContent = variant.stock === 1 ? labels.stockOne : labels.stockLeft.replace(':count', variant.stock);
+        }
         availability.className = variant.available ? 'text-success' : 'text-danger';
         sku.textContent = variant.sku ? `${labels.sku}: ${variant.sku}` : '';
+
+        if (quantity) {
+            const limit = typeof variant.stock === 'number' ? Math.min(maxQuantity, variant.stock) : maxQuantity;
+            quantity.max = Math.max(1, limit);
+            if (Number(quantity.value) > limit && limit > 0) quantity.value = limit;
+        }
     };
+
+    const quantity = form.querySelector('input[name="quantity"]');
+    const maxQuantity = Number(quantity?.max || 99);
 
     form.addEventListener('change', update);
     update();
+
+    // Stock en tiempo real: se vuelve a consultar cada 20 segundos mientras la pestaña está visible.
+    const stockUrl = variantData.dataset.stockUrl;
+    if (stockUrl) {
+        const refreshStock = async () => {
+            if (document.hidden || !navigator.onLine) return;
+            try {
+                const response = await fetch(stockUrl, { headers: { Accept: 'application/json' } });
+                if (!response.ok) return;
+                const { stock } = await response.json();
+                variants.forEach((variant) => {
+                    if (!(String(variant.id) in stock)) return;
+                    variant.stock = stock[variant.id];
+                    variant.available = variant.stock > 0;
+                });
+                update();
+            } catch {
+                // Sin conexión: el aviso general ya lo muestra.
+            }
+        };
+        setInterval(refreshStock, 20000);
+        document.addEventListener('visibilitychange', refreshStock);
+    }
 }
 
 // Checkout: al cambiar el departamento/provincia se recalculan las formas de entrega,
@@ -117,3 +153,180 @@ if (checkout) {
     });
     toggleAddress();
 }
+
+// ---------------------------------------------------------------------------
+// Avisos tipo "toast" y textos de la interfaz (traducidos en components/status.blade.php).
+// ---------------------------------------------------------------------------
+const uiLabels = JSON.parse(document.getElementById('ui-labels')?.textContent || '{}');
+const label = (key, replacements = {}) =>
+    Object.entries(replacements).reduce((text, [name, value]) => text.replaceAll(`:${name}`, value), uiLabels[key] || key);
+
+/** Muestra un aviso. type: success | danger | warning | info. persistent: no se cierra solo. */
+const notify = (message, type = 'info', { persistent = false, id = null } = {}) => {
+    const container = document.getElementById('toasts');
+    if (!container) return null;
+    if (id) document.getElementById(id)?.remove();
+
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center border-0 text-bg-${type}`;
+    toast.setAttribute('role', type === 'danger' || type === 'warning' ? 'alert' : 'status');
+    if (id) toast.id = id;
+    const row = document.createElement('div');
+    row.className = 'd-flex';
+    const body = document.createElement('div');
+    body.className = 'toast-body';
+    body.textContent = message;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = `btn-close me-2 m-auto${type === 'warning' || type === 'light' ? '' : ' btn-close-white'}`;
+    close.dataset.bsDismiss = 'toast';
+    close.setAttribute('aria-label', label('close'));
+    row.append(body, close);
+    toast.append(row);
+    container.append(toast);
+    toast.addEventListener('hidden.bs.toast', () => toast.remove());
+    bootstrap.Toast.getOrCreateInstance(toast, { autohide: !persistent, delay: 5000 }).show();
+
+    return toast;
+};
+window.notify = notify;
+
+document.querySelectorAll('.toast[data-autoshow]').forEach((toast) => bootstrap.Toast.getOrCreateInstance(toast, { delay: 5000 }).show());
+
+// ---------------------------------------------------------------------------
+// Sin internet: aviso permanente mientras dure, y los formularios no se envían en vano.
+// ---------------------------------------------------------------------------
+const showOffline = () => notify(label('offline'), 'warning', { persistent: true, id: 'toast-offline' });
+window.addEventListener('offline', showOffline);
+window.addEventListener('online', () => {
+    const offline = document.getElementById('toast-offline');
+    if (offline) bootstrap.Toast.getOrCreateInstance(offline).hide();
+    notify(label('online'), 'success');
+});
+if (!navigator.onLine) showOffline();
+
+document.addEventListener('submit', (event) => {
+    if (!navigator.onLine) {
+        event.preventDefault();
+        notify(label('offlineSubmit'), 'danger');
+    }
+}, true);
+
+// ---------------------------------------------------------------------------
+// Mostrar u ocultar contraseñas.
+// ---------------------------------------------------------------------------
+document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    if (!input) return;
+    button.addEventListener('click', () => {
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        const text = visible ? button.dataset.labelHide : button.dataset.labelShow;
+        button.setAttribute('aria-pressed', String(visible));
+        button.setAttribute('aria-label', text);
+        button.title = text;
+        button.querySelector('[data-icon="show"]').hidden = visible;
+        button.querySelector('[data-icon="hide"]').hidden = !visible;
+        input.focus();
+    });
+});
+// Por seguridad, la contraseña vuelve a ocultarse antes de enviar el formulario.
+document.addEventListener('submit', (event) => {
+    event.target.querySelectorAll?.('[data-password-toggle]').forEach((button) => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        if (input) input.type = 'password';
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Fotos: se achican en el navegador antes de subirlas (más rápido y sin errores por peso).
+// Solo se tocan las imágenes grandes; PDF y otros archivos pasan tal cual.
+// ---------------------------------------------------------------------------
+const IMAGE_MAX_SIDE = 2000;
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const IMAGE_RESIZE_FROM = 1.5 * 1024 * 1024;
+
+const loadImage = (file) => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    image.src = url;
+});
+
+const shrinkImage = async (file, maxBytes) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    const image = await loadImage(file);
+    const largest = Math.max(image.naturalWidth, image.naturalHeight);
+    if (file.size <= IMAGE_RESIZE_FROM && largest <= IMAGE_MAX_SIDE && file.size <= maxBytes) return file;
+
+    const scale = Math.min(1, IMAGE_MAX_SIDE / largest);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    // WebP conserva la transparencia de los PNG; si el navegador no lo sabe crear, se usa JPEG (o PNG).
+    const type = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.85));
+    if (!blob || blob.size >= file.size) return file;
+
+    const extension = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[blob.type] || 'jpg';
+    const name = file.name.replace(/\.[^.]+$/, '') + '.' + extension;
+
+    return new File([blob], name, { type: blob.type, lastModified: Date.now() });
+};
+
+document.querySelectorAll('input[type="file"][accept*="image/"]').forEach((input) => {
+    // Los íconos (favicon) y archivos con dimensiones exactas no se modifican.
+    if (input.hasAttribute('data-no-resize') || typeof DataTransfer === 'undefined') return;
+    const maxBytes = Number(input.dataset.maxBytes || IMAGE_MAX_BYTES);
+
+    input.addEventListener('change', async () => {
+        const files = [...input.files];
+        if (files.length === 0) return;
+        const form = input.form;
+        const submit = form?.querySelectorAll('[type="submit"], button:not([type])');
+        submit?.forEach((button) => { button.disabled = true; });
+
+        try {
+            const result = new DataTransfer();
+            let resized = 0;
+            for (const file of files) {
+                let output = file;
+                try { output = await shrinkImage(file, maxBytes); } catch { output = file; }
+                if (output !== file) resized++;
+                if (output.size > maxBytes) {
+                    notify(label('imageTooBig', { name: file.name, size: Math.floor(maxBytes / 1024 / 1024) }), 'danger', { persistent: true });
+                }
+                result.items.add(output);
+            }
+            input.files = result.files;
+            if (resized > 0) notify(label('imageResized', { count: resized }), 'info');
+        } finally {
+            submit?.forEach((button) => { button.disabled = false; });
+        }
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Carrito: botones − y + que guardan la cantidad solos.
+// ---------------------------------------------------------------------------
+document.querySelectorAll('[data-qty-form]').forEach((form) => {
+    const input = form.querySelector('input[name="quantity"]');
+    let timer = null;
+    const save = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => form.requestSubmit(), 600);
+    };
+    form.querySelectorAll('[data-qty-step]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const max = Number(input.max || Infinity);
+            const next = Math.min(max, Math.max(0, Number(input.value || 0) + Number(button.dataset.qtyStep)));
+            if (next === Number(input.value)) return;
+            input.value = next;
+            save();
+        });
+    });
+    input.addEventListener('change', save);
+});

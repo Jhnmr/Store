@@ -167,3 +167,15 @@ contraseña publicada en el repositorio, aunque el `.env` de pruebas llegara por
 Los nombres traducibles se guardan como JSON. MySQL compara JSON en binario (distingue mayúsculas y acentos), así que
 la búsqueda usa `whereJsonLike`, que en MySQL convierte la columna a texto con la intercalación `utf8mb4_unicode_ci`.
 La integración continua sigue en SQLite por rapidez; antes de cada fase grande conviene correr las pruebas en MySQL.
+
+## 2026-12-15 · Unidades disponibles solo para clientes con sesión
+Mostrar el stock exacto a cualquiera deja que la competencia vea cuánto vende la tienda. Por eso los invitados ven
+"Disponible" o "Agotado", y solo los clientes con cuenta ven cuántas unidades quedan. La ficha consulta
+`/producto/{slug}/stock` cada 20 segundos mientras la pestaña está visible (sin WebSockets, para que funcione en
+cualquier hosting), con un límite de 30 consultas por minuto.
+
+## 2026-12-15 · Las fotos se achican en el navegador
+En lugar de pedir al vendedor que reduzca sus fotos, el navegador las lleva a 2000 px como máximo antes de subirlas
+(WebP si eran PNG, para no perder la transparencia; JPEG en los demás casos). El servidor sigue validando el tamaño
+igual que antes. El ícono de la pestaña no se toca porque debe ser PNG.
+

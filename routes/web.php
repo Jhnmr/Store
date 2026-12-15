@@ -21,6 +21,8 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/tienda', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/tienda/{category:slug}', [CatalogController::class, 'index'])->name('catalog.category');
 Route::get('/producto/{product:slug}', [CatalogController::class, 'show'])->name('catalog.product');
+Route::get('/producto/{product:slug}/stock', [CatalogController::class, 'stock'])
+    ->middleware(['auth', 'throttle:30,1'])->name('catalog.stock');
 Route::post('/producto/{product:slug}/opiniones', [ProductReviewController::class, 'store'])
     ->middleware(['auth', 'verified', 'throttle:5,1'])->name('reviews.store');
 

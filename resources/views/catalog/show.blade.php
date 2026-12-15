@@ -106,7 +106,7 @@
     </div>
 </div>
 
-<script type="application/json" id="variant-data">@json($variantData)</script>
+<script type="application/json" id="variant-data" @if ($stockUrl) data-stock-url="{{ $stockUrl }}" @endif>@json($variantData)</script>
 
 @if ($reviewsEnabled && ! $product->isService())
     @include('catalog._reviews')

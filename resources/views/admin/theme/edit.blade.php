@@ -38,7 +38,11 @@
                 <img src="{{ asset($theme[$image]) }}" alt="" height="40" class="d-block mb-2 border rounded p-1">
                 <x-check :name="'remove_'.$image" :label="__('Quitar')" />
             @endif
-            <x-field :name="$image" type="file" :label="$label" :help="$help" accept="image/png,image/jpeg,image/webp" />
+            @if ($image === 'favicon')
+                <x-field :name="$image" type="file" :label="$label" :help="$help" accept="image/png" data-no-resize />
+            @else
+                <x-field :name="$image" type="file" :label="$label" :help="$help" accept="image/png,image/jpeg,image/webp" data-max-bytes="1048576" />
+            @endif
         </div>
     @endforeach
 
