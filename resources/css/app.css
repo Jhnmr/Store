@@ -66,3 +66,47 @@
 /* Páginas de contenido (Markdown): subtítulos proporcionados al título de la página. */
 .page-content h2 { font-size: 1.2rem; margin-top: 1.75rem; }
 .page-content h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+
+/* Corazón de la lista de deseos. */
+.btn-wishlist {
+    --bs-btn-color: var(--bs-secondary-color);
+    --bs-btn-hover-color: #dc3545;
+    --bs-btn-active-color: #dc3545;
+    --bs-btn-bg: var(--bs-body-bg);
+    --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-bg: var(--bs-body-bg);
+    --bs-btn-hover-border-color: #dc3545;
+    line-height: 1;
+}
+.btn-wishlist svg path { fill: transparent; transition: fill .15s; }
+.btn-wishlist.is-saved { color: #dc3545; border-color: #dc3545; }
+.btn-wishlist.is-saved svg path { fill: currentColor; }
+.product-card .wishlist-on-card { position: absolute; top: .5rem; right: .5rem; z-index: 2; }
+.product-card .wishlist-on-card .btn-wishlist { border-radius: 50%; padding: .45rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+
+/* Botón de WhatsApp con su color de marca, legible en claro y oscuro. */
+.btn-whatsapp {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #1f8f4e;
+    --bs-btn-border-color: #1f8f4e;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #187a41;
+    --bs-btn-hover-border-color: #187a41;
+    --bs-btn-active-bg: #146b39;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+/* Foto de perfil o iniciales. */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+    font-weight: 600;
+    flex-shrink: 0;
+}

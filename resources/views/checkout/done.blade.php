@@ -11,6 +11,12 @@
     </div>
     @include('account._order-summary', ['order' => $order])
     @include('account._payment', ['order' => $order])
+    <div class="text-center mt-3">
+        @include('partials.whatsapp-button', [
+            'message' => __('Hola, tengo una consulta sobre mi pedido :reference.', ['reference' => $order->reference]),
+            'label' => __('Consultar mi pedido por WhatsApp'),
+        ])
+    </div>
     <div class="text-center mt-4"><a href="{{ route('catalog.index') }}" class="btn btn-outline-primary">{{ __('Volver a la tienda') }}</a></div>
 </div>
 @endsection

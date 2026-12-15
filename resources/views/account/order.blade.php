@@ -13,6 +13,12 @@
         @if ($order->tracking_number) · {{ __('Número de guía: :number', ['number' => $order->tracking_number]) }} @endif</p>
     @include('account._order-summary', ['order' => $order])
     @include('account._payment', ['order' => $order])
+    <div class="text-center mt-3">
+        @include('partials.whatsapp-button', [
+            'message' => __('Hola, tengo una consulta sobre mi pedido :reference.', ['reference' => $order->reference]),
+            'label' => __('Consultar mi pedido por WhatsApp'),
+        ])
+    </div>
 
     <h2 class="h6 mt-4">{{ __('Historial') }}</h2>
     <ul class="list-unstyled small">

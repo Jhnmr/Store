@@ -2,6 +2,19 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 2: "Mi cuenta", lista de deseos, avisos de stock y WhatsApp
+
+- "Mi cuenta" ahora es un tablero: saludo con foto de perfil (o iniciales) y pestañas de pedidos, lista de deseos,
+  avisos de stock, reservas y cotizaciones. Los datos personales, la foto y la contraseña quedan detrás del botón
+  "Editar mis datos", que se abre solo si hubo un error al guardarlos. Se puede enlazar a una pestaña (`/cuenta#deseos`).
+- Foto de perfil: se reduce a 400 px y se guarda en WebP sin metadatos. Aparece también en el botón "Mi cuenta".
+- Lista de deseos: corazón en cada tarjeta y en la ficha del producto; se marca sin recargar la página.
+  Los invitados que lo tocan van a iniciar sesión.
+- "Avísame cuando haya stock": cuando la variante elegida está agotada, invitados (con su correo) y clientes (con un
+  clic) piden un aviso. Al reabastecer, por cualquier motivo, se envía un solo correo por persona.
+- Botón de WhatsApp en la ficha del producto ("Preguntar por WhatsApp") y en el pedido ("Consultar mi pedido por
+  WhatsApp"), con el mensaje ya escrito. Solo aparece si en Ajustes hay un número de WhatsApp.
+
 ## 2026-12-15 · Etapa 1: arreglos rápidos y avisos amigables
 
 - Botón de ojo para ver u ocultar la contraseña en inicio de sesión, registro, recuperar contraseña y "Mi cuenta".

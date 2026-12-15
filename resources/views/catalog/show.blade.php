@@ -98,6 +98,35 @@
             @endif
         </form>
 
+        @if (! $product->isService() && $product->track_inventory)
+            {{-- Se muestra solo cuando la variante elegida está agotada (resources/js/app.js). --}}
+            <form method="POST" action="{{ route('stock-alerts.store') }}" id="stock-alert" class="card card-body bg-body-tertiary mt-3" @if ($product->isAvailable() && ! $errors->has('alert_email')) hidden @endif>
+                @csrf
+                @include('services._honeypot')
+                <input type="hidden" name="variant_id" id="stock-alert-variant" value="{{ $product->variants->first()?->id }}">
+                <div class="fw-semibold mb-1">{{ __('¿Lo quieres? Te avisamos cuando vuelva.') }}</div>
+                @auth
+                    <p class="small text-body-secondary mb-2">{{ __('Te escribiremos a :email una sola vez.', ['email' => auth()->user()->email]) }}</p>
+                    <div><button type="submit" class="btn btn-outline-primary">{{ __('Avísame cuando haya stock') }}</button></div>
+                @else
+                    <div class="input-group">
+                        <input type="email" name="alert_email" value="{{ old('alert_email') }}" required maxlength="191" autocomplete="email"
+                            class="form-control @error('alert_email') is-invalid @enderror" placeholder="{{ __('Tu correo electrónico') }}" aria-label="{{ __('Tu correo electrónico') }}">
+                        <button type="submit" class="btn btn-outline-primary">{{ __('Avísame') }}</button>
+                    </div>
+                @endauth
+                @error('alert_email')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+            </form>
+        @endif
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            @include('partials.wishlist-button', ['product' => $product])
+            @include('partials.whatsapp-button', [
+                'message' => __('Hola, me interesa este producto: :product :url', ['product' => $product->translate('name'), 'url' => route('catalog.product', $product)]),
+                'label' => __('Preguntar por WhatsApp'),
+            ])
+        </div>
+
         @if ($product->translate('description'))
             <hr class="my-4">
             <h2 class="h6">{{ __('Descripción') }}</h2>

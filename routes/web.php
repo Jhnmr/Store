@@ -13,6 +13,8 @@ use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceRequestController;
+use App\Http\Controllers\StockAlertController;
+use App\Http\Controllers\WishlistController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
 
@@ -63,6 +65,15 @@ Route::post('/preferencias', [PreferencesController::class, 'update'])
 
 // Cuenta del cliente (el inicio de sesión, registro y contraseñas los maneja Laravel Fortify).
 Route::get('/cuenta', AccountController::class)->middleware(['auth', 'verified'])->name('account');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/cuenta/foto', [AccountController::class, 'updateAvatar'])->middleware('throttle:10,1')->name('account.avatar');
+    Route::delete('/cuenta/foto', [AccountController::class, 'destroyAvatar'])->name('account.avatar.destroy');
+    Route::delete('/cuenta/avisos/{alert}', [StockAlertController::class, 'destroy'])->name('account.stock-alerts.destroy');
+});
+
+// Lista de deseos (con cuenta) y "avísame cuando haya stock" (invitados o con cuenta).
+Route::post('/deseos/{product:slug}', [WishlistController::class, 'toggle'])->middleware(['auth', 'throttle:60,1'])->name('wishlist.toggle');
+Route::post('/avisos-de-stock', [StockAlertController::class, 'store'])->middleware('throttle:5,1')->name('stock-alerts.store');
 
 // Panel de administración: cada sección pide su propio permiso.
 Route::prefix('admin')
