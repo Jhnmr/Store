@@ -21,8 +21,15 @@ class Settings
     /** @var array<string, mixed>|null */
     private ?array $loaded = null;
 
+    /** @var array<string, mixed> Valores solo para esta petición (vista previa de una plantilla); no se guardan. */
+    private array $overrides = [];
+
     public function get(string $key, mixed $default = null): mixed
     {
+        if (array_key_exists($key, $this->overrides)) {
+            return $this->overrides[$key];
+        }
+
         $stored = $this->all();
 
         if (array_key_exists($key, $stored)) {
@@ -41,13 +48,28 @@ class Settings
     {
         $values = (array) config('store.'.$group, []);
 
-        foreach ($this->all() as $key => $value) {
+        foreach (array_merge($this->all(), $this->overrides) as $key => $value) {
             if (str_starts_with($key, $group.'.')) {
                 Arr::set($values, substr($key, strlen($group) + 1), $value);
             }
         }
 
         return $values;
+    }
+
+    /**
+     * Cambia valores solo para la petición actual, sin guardarlos (p. ej. para ver una plantilla).
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public function override(array $values): void
+    {
+        $this->overrides = $values + $this->overrides;
+    }
+
+    public function clearOverrides(): void
+    {
+        $this->overrides = [];
     }
 
     public function set(string $key, mixed $value): void

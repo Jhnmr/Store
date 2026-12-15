@@ -20,6 +20,7 @@ class HistoryController extends Controller
         'product' => 'admin.products.edit', 'category' => 'admin.categories.edit', 'page' => 'admin.pages.edit',
         'location' => 'admin.locations.edit', 'coupon' => 'admin.coupons.edit', 'settings' => 'admin.settings.edit',
         'theme' => 'admin.theme.edit', 'payments' => 'admin.payments.edit', 'layout' => 'admin.editor.index',
+        'template' => 'admin.templates.index',
     ];
 
     public function index(Request $request, RevisionRecorder $history, string $area, ?int $id = null): View

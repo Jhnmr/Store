@@ -71,6 +71,6 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Etapa 6 · Ubicaciones con fotos, mapa y WhatsApp; días no laborables y vacaciones
 - [x] Etapa 7 · Historial de cambios y deshacer
 - [x] Etapa 8 · Editor visual de bloques con vista previa
-- [ ] Etapa 9 · Plantillas de tienda al clonar
+- [x] Etapa 9 · Plantillas de tienda
 - [ ] Etapa 10 · Carritos abandonados y copias de seguridad desde el panel
 

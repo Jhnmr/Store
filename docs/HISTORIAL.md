@@ -2,6 +2,19 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 9: plantillas de tienda
+
+- **Mi tienda → Plantillas** con seis estilos listos: Clásica, Moda y ropa, Comida y restaurante, Servicios y citas,
+  Tecnología y Natural y belleza. Cada tarjeta muestra una miniatura con los colores, la letra y los bordes.
+- Una plantilla cambia los colores, la letra, los bordes y los bloques del inicio. No toca productos, páginas,
+  menú, pie de página ni el logo.
+- **Vista previa** (`/?plantilla=moda`): solo quien puede cambiar ajustes ve la tienda con la plantilla; no se
+  guarda nada y los enlaces mantienen la vista previa. El service worker no guarda esas páginas.
+- **Usar esta plantilla** guarda antes cómo estaba la tienda en el Historial, así que se deshace con un toque. Si
+  había un borrador en el Editor visual, su inicio pasa a ser el de la plantilla.
+- Los botones con borde (por ejemplo «Mi cuenta» y «Carrito») ahora usan el color principal de la tienda.
+- Guía nueva "Plantillas".
+
 ## 2026-12-15 · Etapa 8: editor visual con vista previa
 
 - **Mi tienda → Editor visual** con tres pestañas: Inicio, Menú y Pie de página. Cada una es una lista de bloques

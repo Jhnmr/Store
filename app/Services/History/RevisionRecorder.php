@@ -45,6 +45,7 @@ class RevisionRecorder
         'theme' => [null, Permissions::SETTINGS_MANAGE, 'Diseño'],
         'payments' => [null, Permissions::SETTINGS_MANAGE, 'Métodos de pago'],
         'layout' => [null, Permissions::SETTINGS_MANAGE, 'Editor visual'],
+        'template' => [null, Permissions::SETTINGS_MANAGE, 'Plantillas'],
     ];
 
     /** Revisión creada en esta petición (para ofrecer "Deshacer"). */
