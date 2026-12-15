@@ -2,6 +2,10 @@
 
 @section('title', __('Ajustes de la tienda'))
 
+@section('actions')
+    @include('admin.history._button', ['area' => 'settings'])
+@endsection
+
 @section('content')
 <form method="POST" action="{{ route('admin.settings.update') }}" class="card card-body" style="max-width: 720px" novalidate>
     @csrf

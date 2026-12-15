@@ -2,6 +2,17 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 7: historial y deshacer cambios
+
+- Cada vez que se guarda un producto, categoría, página, sucursal, cupón, los ajustes, el diseño o los métodos de
+  pago, se anota cómo estaba antes (quién y cuándo). Se guardan las últimas 50 versiones de cada cosa.
+- El aviso verde de "guardado" trae el botón **Deshacer**.
+- Botón **Historial** en cada pantalla de edición: muestra qué campos cambiaron (en esa versión y ahora; los colores
+  con su muestra) y **Volver a esta versión**. Volver también queda guardado, así que se puede deshacer.
+- No se versionan las fotos ni el stock ni las variantes. Los archivos de logo e ícono ya no se borran al
+  reemplazarlos, para poder recuperarlos.
+- Guía nueva "Historial y deshacer".
+
 ## 2026-12-15 · Etapa 6: sucursales, días no laborables y vacaciones
 
 - **Sucursales** (Mi tienda → Sucursales): nombre, dirección, ciudad, enlace de Google Maps (solo se aceptan

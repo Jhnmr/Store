@@ -2,6 +2,10 @@
 
 @section('title', __('Métodos de pago'))
 
+@section('actions')
+    @include('admin.history._button', ['area' => 'payments'])
+@endsection
+
 @section('content')
 <form method="POST" action="{{ route('admin.payments.update') }}" style="max-width: 900px" novalidate>
     @csrf

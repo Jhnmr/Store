@@ -2,6 +2,12 @@
 
 @section('title', $category->exists ? __('Editar categoría') : __('Agregar categoría'))
 
+@section('actions')
+    @if ($category->exists)
+        @include('admin.history._button', ['area' => 'category', 'id' => $category->id])
+    @endif
+@endsection
+
 @section('content')
 <form method="POST" action="{{ $category->exists ? route('admin.categories.update', $category) : route('admin.categories.store') }}" enctype="multipart/form-data" class="card card-body" style="max-width: 760px" novalidate>
     @csrf

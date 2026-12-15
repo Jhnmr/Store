@@ -2,6 +2,10 @@
 
 @section('title', __('Diseño'))
 
+@section('actions')
+    @include('admin.history._button', ['area' => 'theme'])
+@endsection
+
 @section('content')
 @php
     $colorLabels = [

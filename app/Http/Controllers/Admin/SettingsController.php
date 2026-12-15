@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\RevisionRecorder;
 use App\Support\ActivityLogger;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
@@ -60,6 +61,7 @@ class SettingsController extends Controller
         }
 
         $changes = self::changes($settings, $values);
+        app(RevisionRecorder::class)->recordSettings('settings', $values);
         $settings->setMany($values);
 
         if ($changes !== []) {

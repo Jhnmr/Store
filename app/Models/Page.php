@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRevisions;
 use App\Models\Concerns\HasTranslations;
 use App\Support\Settings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 #[Fillable(['slug', 'title', 'body', 'meta_description', 'published', 'in_footer', 'sort'])]
 class Page extends Model
 {
-    use HasTranslations;
+    use HasRevisions, HasTranslations;
 
     /** Datos de la tienda que se pueden escribir en el texto y se reemplazan al mostrarlo. */
     public const PLACEHOLDERS = ['{tienda}', '{correo}', '{telefono}', '{direccion}'];
@@ -62,5 +63,11 @@ class Page extends Model
         $description = $this->translate('meta_description', $locale);
 
         return $description !== '' ? $description : Str::limit(trim(strip_tags((string) $this->html($locale))), 155);
+    }
+
+    /** @return list<string> */
+    public function revisionFields(): array
+    {
+        return ['slug', 'title', 'body', 'meta_description', 'published', 'in_footer', 'sort'];
     }
 }
