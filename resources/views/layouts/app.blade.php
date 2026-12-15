@@ -62,6 +62,9 @@
             <div class="collapse navbar-collapse" id="main-menu">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('catalog.*')]) href="{{ route('catalog.index') }}">{{ __('Tienda') }}</a></li>
+                    @if ($hasLocations = \App\Models\Location::query()->where('active', true)->exists())
+                        <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('locations.*')]) href="{{ route('locations.index') }}">{{ __('Sucursales') }}</a></li>
+                    @endif
                     <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('help.*', 'support.*')]) href="{{ route('help.index') }}">{{ __('Ayuda') }}</a></li>
                 </ul>
 
@@ -89,6 +92,9 @@
 
     <main class="flex-grow-1 py-5">
         <div class="container">
+            @if ($closedMessage = app(\App\Services\Schedule\WorkCalendar::class)->closedMessage())
+                <div class="alert alert-info small py-2 mb-4" role="status">{{ $closedMessage }}</div>
+            @endif
             <x-status />
 
             @yield('content')
@@ -99,6 +105,9 @@
         <div class="container">
             @php($footerPages = \App\Models\Page::query()->published()->where('in_footer', true)->orderBy('sort')->get(['slug', 'title']))
             <ul class="list-inline mb-2">
+                @if ($hasLocations ?? false)
+                    <li class="list-inline-item"><a href="{{ route('locations.index') }}" class="link-secondary">{{ __('Sucursales') }}</a></li>
+                @endif
                 <li class="list-inline-item"><a href="{{ route('help.index') }}" class="link-secondary">{{ __('Ayuda') }}</a></li>
                 <li class="list-inline-item"><a href="{{ route('support.create') }}" class="link-secondary">{{ __('Soporte') }}</a></li>
                     @foreach ($footerPages as $footerPage)

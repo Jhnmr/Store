@@ -233,3 +233,15 @@ Se registran horas en cuartos (0.25 = 15 minutos), un registro por tarea, hasta 
 pago: cada país y empresa paga distinto, así que el reporte da las horas aprobadas por persona y mes para la
 planilla. Nadie aprueba sus propias horas salvo el administrador.
 
+## 2026-12-15 · Un solo calendario de trabajo
+Los días de trabajo salen del mismo horario de atención que usan las reservas: un día sin horario es un día libre,
+y los días bloqueados (feriados, vacaciones) también. Así el dueño configura todo en un lugar. Si no cargó ningún
+horario, se trabaja todos los días que no estén bloqueados, para no mostrar avisos en tiendas que no usan horario.
+La tienda no se cierra esos días: sigue vendiendo y solo avisa cuándo se revisa el pedido (`App\Services\Schedule\WorkCalendar`).
+
+## 2026-12-15 · Sucursales con enlaces de Google Maps
+Para no pagar una API de mapas, cada sucursal guarda el enlace de "Compartir" de Google Maps; si falta, se arma una
+búsqueda con la dirección. Solo se aceptan enlaces https de Google Maps para que un error al pegar no mande a los
+clientes a otra página. Nombre y dirección van en un solo idioma (son nombres propios); horario e indicaciones
+van por idioma.
+

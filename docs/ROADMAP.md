@@ -68,7 +68,7 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Etapa 3 · Modo oscuro y app instalable (PWA) con modo sin conexión
 - [x] Etapa 4 · Panel de vendedor ordenado, salud de la cuenta, ayuda y soporte
 - [x] Etapa 5 · Roles de contador, agente de inventario y transportista; horas extra
-- [ ] Etapa 6 · Ubicaciones con fotos, mapa y WhatsApp; días no laborables y vacaciones
+- [x] Etapa 6 · Ubicaciones con fotos, mapa y WhatsApp; días no laborables y vacaciones
 - [ ] Etapa 7 · Historial de cambios y deshacer
 - [ ] Etapa 8 · Editor visual de bloques con vista previa
 - [ ] Etapa 9 · Plantillas de tienda al clonar

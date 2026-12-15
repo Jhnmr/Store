@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', __('Horario de atención'))
+@section('title', __('Horario y vacaciones'))
 
 @section('content')
 <div class="row g-4">
@@ -49,27 +49,50 @@
                 <div class="col-md-4"><x-field name="max_days_ahead" type="number" min="1" max="365" :label="__('Reservar hasta (días)')" :value="$rules['max_days_ahead']" /></div>
             </div>
             <x-field name="notifications_email" type="email" :label="__('Correo para avisos de cotizaciones y reservas')" :value="$rules['notifications_email']" :help="__('Si lo dejas vacío se usa el correo de contacto de la tienda.')" />
+            <x-check name="closed_notice" :label="__('Avisar en la tienda los días que no trabajamos')" :checked="$rules['closed_notice']" />
+            <p class="form-text mt-n1">{{ __('Los días sin horario y los bloqueados, los clientes ven: «Hoy no trabajamos. Puedes comprar igual: revisaremos tu pedido el…» con el siguiente día de trabajo.') }}</p>
             <div><button type="submit" class="btn btn-primary">{{ __('Guardar') }}</button></div>
         </form>
     </div>
 
     <div class="col-lg-5">
         <div class="card card-body">
-            <h2 class="h6">{{ __('Días bloqueados') }}</h2>
-            <p class="small text-body-secondary">{{ __('Feriados, vacaciones o días sin atención. No se podrá reservar en ellos.') }}</p>
+            <h2 class="h6">{{ __('Días sin atención y vacaciones') }}</h2>
+            <p class="small text-body-secondary">{{ __('Feriados, vacaciones o días sin atención. No se podrá reservar en ellos y la tienda avisará que los pedidos se revisan al volver.') }}</p>
             <form method="POST" action="{{ route('admin.schedule.block') }}" class="row g-2 mb-3" novalidate>
                 @csrf
-                <div class="col-sm-5"><input type="date" name="date" required min="{{ now()->format('Y-m-d') }}" class="form-control form-control-sm @error('date') is-invalid @enderror" aria-label="{{ __('Fecha') }}"></div>
-                <div class="col-sm-5"><input type="text" name="reason" maxlength="120" class="form-control form-control-sm" placeholder="{{ __('Motivo (opcional)') }}"></div>
-                <div class="col-sm-2"><button class="btn btn-sm btn-outline-primary w-100">{{ __('Bloquear') }}</button></div>
+                <div class="col-6">
+                    <label for="block-date" class="form-label small mb-1">{{ __('Desde') }}</label>
+                    <input type="date" id="block-date" name="date" required min="{{ now()->format('Y-m-d') }}" value="{{ old('date') }}" class="form-control form-control-sm @error('date') is-invalid @enderror">
+                </div>
+                <div class="col-6">
+                    <label for="block-until" class="form-label small mb-1">{{ __('Hasta (opcional)') }}</label>
+                    <input type="date" id="block-until" name="until" min="{{ now()->format('Y-m-d') }}" value="{{ old('until') }}" class="form-control form-control-sm @error('until') is-invalid @enderror">
+                </div>
+                <div class="col-sm-8"><input type="text" name="reason" maxlength="120" value="{{ old('reason') }}" class="form-control form-control-sm" placeholder="{{ __('Motivo (opcional), p. ej. Vacaciones') }}" aria-label="{{ __('Motivo') }}"></div>
+                <div class="col-sm-4"><button class="btn btn-sm btn-outline-primary w-100">{{ __('Bloquear') }}</button></div>
+                @error('date')<div class="col-12 text-danger small">{{ $message }}</div>@enderror
+                @error('until')<div class="col-12 text-danger small">{{ $message }}</div>@enderror
             </form>
             <ul class="list-group list-group-flush">
-                @forelse ($blocked as $day)
+                @forelse ($blocked as $group)
                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <span>{{ $day->date->format('d/m/Y') }} <span class="text-body-secondary small">{{ $day->reason }}</span></span>
-                        <form method="POST" action="{{ route('admin.schedule.unblock', $day) }}">
+                        <span>
+                            @if ($group['days'] === 1)
+                                {{ $group['from']->date->format('d/m/Y') }}
+                            @else
+                                {{ __(':from al :to', ['from' => $group['from']->date->format('d/m/Y'), 'to' => $group['to']->date->format('d/m/Y')]) }}
+                                <span class="badge text-bg-light border">{{ trans_choice(':count día|:count días', $group['days'], ['count' => $group['days']]) }}</span>
+                            @endif
+                            <span class="text-body-secondary small">{{ $group['reason'] }}</span>
+                        </span>
+                        <form method="POST" action="{{ $group['days'] === 1 ? route('admin.schedule.unblock', $group['from']) : route('admin.schedule.unblock-range') }}">
                             @csrf
                             @method('DELETE')
+                            @if ($group['days'] > 1)
+                                <input type="hidden" name="from" value="{{ $group['from']->date->format('Y-m-d') }}">
+                                <input type="hidden" name="to" value="{{ $group['to']->date->format('Y-m-d') }}">
+                            @endif
                             <button class="btn btn-sm btn-link text-danger">{{ __('Quitar') }}</button>
                         </form>
                     </li>

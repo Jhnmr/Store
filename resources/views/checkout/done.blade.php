@@ -8,6 +8,9 @@
         <h1 class="h3">{{ __('¡Gracias! Recibimos tu pedido') }}</h1>
         <p class="lead fs-6">{{ __('Número de pedido') }}: <strong>{{ $order->reference }}</strong></p>
         <p class="text-body-secondary">{{ __('Te enviamos el resumen por correo.') }}</p>
+        @if ($order->created_at->isToday() && ($reviewNote = app(\App\Services\Schedule\WorkCalendar::class)->afterOrderMessage()))
+            <p class="fw-semibold">{{ $reviewNote }}</p>
+        @endif
     </div>
     @include('account._order-summary', ['order' => $order])
     @include('account._payment', ['order' => $order])

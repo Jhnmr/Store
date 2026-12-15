@@ -8,6 +8,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PreferencesController;
@@ -87,6 +88,7 @@ Route::post('/avisos-de-stock', [StockAlertController::class, 'store'])->middlew
 // Ayuda y soporte para compradores (y para el personal, que entra desde "Pedir ayuda" en el panel).
 Route::get('/ayuda', [HelpController::class, 'index'])->name('help.index');
 Route::get('/ayuda/{slug}', [HelpController::class, 'show'])->name('help.show');
+Route::get('/sucursales', [LocationController::class, 'index'])->name('locations.index');
 Route::get('/soporte', [SupportController::class, 'create'])->name('support.create');
 Route::post('/soporte', [SupportController::class, 'store'])->middleware('throttle:5,1')->name('support.store');
 Route::get('/soporte/{ticket}', [SupportController::class, 'show'])->middleware('throttle:30,1')->name('support.show');
@@ -120,6 +122,8 @@ Route::prefix('admin')
             Route::get('perfil', [Admin\StoreProfileController::class, 'edit'])->name('profile.edit');
             Route::get('perfil/exportar', [Admin\StoreProfileController::class, 'export'])->name('profile.export');
             Route::post('perfil/importar', [Admin\StoreProfileController::class, 'import'])->name('profile.import');
+            Route::resource('sucursales', Admin\LocationController::class)
+                ->except(['show'])->parameters(['sucursales' => 'location'])->names('locations');
             Route::resource('cupones', Admin\CouponController::class)
                 ->except(['show'])->parameters(['cupones' => 'coupon'])->names('coupons');
         });
@@ -219,6 +223,7 @@ Route::prefix('admin')
             Route::get('horario', [Admin\ScheduleController::class, 'edit'])->name('schedule.edit');
             Route::put('horario', [Admin\ScheduleController::class, 'update'])->name('schedule.update');
             Route::post('horario/bloqueos', [Admin\ScheduleController::class, 'block'])->name('schedule.block');
+            Route::delete('horario/bloqueos/rango', [Admin\ScheduleController::class, 'unblockRange'])->name('schedule.unblock-range');
             Route::delete('horario/bloqueos/{blockedDate}', [Admin\ScheduleController::class, 'unblock'])->name('schedule.unblock');
         });
 

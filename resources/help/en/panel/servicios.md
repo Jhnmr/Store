@@ -14,5 +14,5 @@ Bookings arrive as **to be confirmed**. Confirm or decline them in **Sales → B
 
 ## Opening hours
 
-In **My store → Business hours** you set the days and hours you work, and block specific dates
-(holidays, vacations). Customers can only book free slots.
+In **My store → Hours and vacations** you set the days and hours you work, and block holidays or
+vacations. Customers can only book free slots. Read the "Hours, holidays and vacations" guide.

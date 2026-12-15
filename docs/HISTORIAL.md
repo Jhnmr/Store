@@ -2,6 +2,19 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-15 · Etapa 6: sucursales, días no laborables y vacaciones
+
+- **Sucursales** (Mi tienda → Sucursales): nombre, dirección, ciudad, enlace de Google Maps (solo se aceptan
+  enlaces de Google Maps), teléfono, WhatsApp Business, correo, horario e indicaciones por idioma, y hasta 6 fotos
+  (se reducen y se guardan en WebP sin metadatos). Página pública `/sucursales` con botones **Cómo llegar**,
+  **WhatsApp**, **Llamar** y **Correo**; aparece en el menú y el pie de la tienda cuando hay alguna activa.
+- **Días no laborables**: los días sin horario de atención (p. ej. sábado) y los bloqueados son días sin trabajo.
+  Esos días la tienda sigue vendiendo y muestra "Hoy no trabajamos. Puedes comprar igual: revisaremos tu pedido el
+  lunes 21/12." El mismo aviso sale al terminar la compra y en el correo de confirmación. Se puede apagar.
+- **Vacaciones**: en Horario y vacaciones se bloquea un rango de días (hasta 120) con su motivo; los días seguidos
+  se muestran juntos y se quitan de una vez. "Horario de atención" ahora se llama "Horario y vacaciones".
+- Guías nuevas "Horario, feriados y vacaciones" y "Sucursales".
+
 ## 2026-12-15 · Etapa 5: roles de contador, agente de inventario y transportista; horas extra
 
 - Roles nuevos listos para usar (y permisos que se pueden combinar en cualquier rol):
