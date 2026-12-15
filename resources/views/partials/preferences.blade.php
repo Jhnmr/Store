@@ -1,5 +1,5 @@
 @php($currentCountry = $storeContext->country())
-<form method="POST" action="{{ route('preferences.update') }}" class="ms-auto d-flex align-items-center gap-2" data-autosubmit>
+<form method="POST" action="{{ route('preferences.update') }}" class="d-flex flex-wrap align-items-center gap-2" data-autosubmit>
     @csrf
     @if ($storeContext->countries()->count() > 1)
         <label class="visually-hidden" for="pref-country">{{ __('País') }}</label>

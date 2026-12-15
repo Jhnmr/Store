@@ -15,6 +15,7 @@ use App\Models\QuoteRequest;
 use App\Models\User;
 use App\Services\Currency\PriceFormatter;
 use App\Services\Reports\SalesReport;
+use App\Services\Seller\AccountHealth;
 use App\Support\Permissions;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
@@ -22,9 +23,10 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, Settings $settings, PriceFormatter $prices): View
+    public function __invoke(Request $request, Settings $settings, PriceFormatter $prices, AccountHealth $health): View
     {
         $user = $request->user();
+        $checks = $health->checks($user);
         $pending = [];
         $sales = null;
 
@@ -53,6 +55,9 @@ class DashboardController extends Controller
         }
 
         return view('admin.dashboard', [
+            'checks' => $checks,
+            'score' => $health->score($checks),
+            'steps' => $health->setupSteps($user),
             'pending' => $pending,
             'sales' => $sales,
             'money' => fn ($amount) => $prices->display($amount, null),

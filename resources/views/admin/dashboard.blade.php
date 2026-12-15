@@ -3,6 +3,69 @@
 @section('title', __('Inicio'))
 
 @section('content')
+@php($pendingSteps = collect($steps)->where('done', false))
+@if ($pendingSteps->isNotEmpty())
+    {{-- Primeros pasos: desaparece cuando la tienda está lista. --}}
+    <div class="card mb-4 border-primary-subtle">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h2 class="h6 mb-0">{{ __('Primeros pasos para dejar lista tu tienda') }}</h2>
+                <span class="small text-body-secondary">{{ __(':done de :total listos', ['done' => count($steps) - $pendingSteps->count(), 'total' => count($steps)]) }}</span>
+            </div>
+            <div class="progress mb-3" role="progressbar" aria-label="{{ __('Primeros pasos') }}" aria-valuenow="{{ count($steps) - $pendingSteps->count() }}" aria-valuemin="0" aria-valuemax="{{ count($steps) }}" style="height: 6px">
+                <div class="progress-bar" style="width: {{ round((count($steps) - $pendingSteps->count()) / count($steps) * 100) }}%"></div>
+            </div>
+            <ul class="list-unstyled mb-0 row row-cols-1 row-cols-md-2 g-1">
+                @foreach ($steps as $step)
+                    <li class="col d-flex align-items-center gap-2">
+                        @if ($step['done'])
+                            <span class="text-success" aria-hidden="true">✓</span>
+                            <span class="text-body-secondary text-decoration-line-through">{{ $step['label'] }}</span>
+                            <span class="visually-hidden">{{ __('Listo') }}</span>
+                        @else
+                            <span class="text-body-tertiary" aria-hidden="true">○</span>
+                            <a href="{{ $step['url'] }}">{{ $step['label'] }}</a>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+@endif
+
+@if ($checks !== [])
+    {{-- Salud de la cuenta: semáforo con lo que necesita atención. --}}
+    @php($scoreColor = $score >= 90 ? 'success' : ($score >= 60 ? 'warning' : 'danger'))
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                <div class="rounded-circle border border-4 border-{{ $scoreColor }} d-flex align-items-center justify-content-center fw-bold fs-5" style="width: 64px; height: 64px">{{ $score }}</div>
+                <div>
+                    <h2 class="h6 mb-0">{{ __('Salud de la cuenta') }}</h2>
+                    <div class="small text-body-secondary">
+                        {{ $score >= 90 ? __('Tu tienda está al día. ¡Bien hecho!') : ($score >= 60 ? __('Hay algunas cosas por atender.') : __('Hay clientes esperando: atiende lo marcado en rojo primero.')) }}
+                    </div>
+                </div>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (collect($checks)->sortBy(fn ($check) => ['danger' => 0, 'warning' => 1, 'ok' => 2][$check['status']]) as $check)
+                    <li class="list-group-item px-0 d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill text-bg-{{ ['ok' => 'success', 'warning' => 'warning', 'danger' => 'danger'][$check['status']] }}" style="width: .8rem; height: .8rem; padding: 0">
+                            <span class="visually-hidden">{{ ['ok' => __('Bien'), 'warning' => __('Atención'), 'danger' => __('Urgente')][$check['status']] }}</span>
+                        </span>
+                        <span class="flex-grow-1">{{ $check['label'] }}</span>
+                        @if ($check['url'])
+                            <a href="{{ $check['url'] }}" class="small text-nowrap">{{ $check['detail'] }} →</a>
+                        @else
+                            <span class="small text-body-secondary text-end">{{ $check['detail'] }}</span>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+@endif
+
 @if ($pending !== [])
     <div class="row g-3 mb-4">
         @foreach ($pending as [$label, $count, $url])

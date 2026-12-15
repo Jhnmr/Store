@@ -13,7 +13,8 @@
         @if ($order->tracking_number) · {{ __('Número de guía: :number', ['number' => $order->tracking_number]) }} @endif</p>
     @include('account._order-summary', ['order' => $order])
     @include('account._payment', ['order' => $order])
-    <div class="text-center mt-3">
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+        <a href="{{ route('support.create', ['tema' => 'order', 'pedido' => $order->reference]) }}" class="btn btn-outline-secondary">{{ __('¿Algún problema con este pedido?') }}</a>
         @include('partials.whatsapp-button', [
             'message' => __('Hola, tengo una consulta sobre mi pedido :reference.', ['reference' => $order->reference]),
             'label' => __('Consultar mi pedido por WhatsApp'),
