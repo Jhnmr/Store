@@ -65,8 +65,8 @@ self.addEventListener('fetch', (event) => {
 
     // Páginas: siempre se piden a la tienda (precios y stock al día); sin internet se muestra la copia guardada.
     if (request.mode === 'navigate') {
-        // La vista previa del editor visual nunca se guarda: muestra un borrador.
-        const cacheable = !url.searchParams.has('vista-previa') && CACHEABLE_PAGES.some((pattern) => pattern.test(url.pathname));
+        // La vista previa (del editor visual o de una plantilla) nunca se guarda: no es lo publicado.
+        const cacheable = !url.searchParams.has('vista-previa') && !url.searchParams.has('plantilla') && CACHEABLE_PAGES.some((pattern) => pattern.test(url.pathname));
         event.respondWith((async () => {
             try {
                 const response = await fetch(request);

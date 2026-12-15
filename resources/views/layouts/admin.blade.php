@@ -45,6 +45,7 @@
         [__('Mi tienda'), [
             ['admin.settings.edit', __('Ajustes de la tienda'), $P::SETTINGS_MANAGE],
             ['admin.theme.edit', __('Diseño'), $P::SETTINGS_MANAGE],
+            ['admin.templates.index', __('Plantillas'), $P::SETTINGS_MANAGE],
             ['admin.editor.index', __('Editor visual'), $P::SETTINGS_MANAGE],
             ['admin.pages.index', __('Páginas'), $P::CONTENT_MANAGE],
             ['admin.payments.edit', __('Métodos de pago'), $P::SETTINGS_MANAGE],

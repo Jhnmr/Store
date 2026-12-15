@@ -130,6 +130,8 @@ Route::prefix('admin')
             Route::put('editor/borrador', [Admin\LayoutEditorController::class, 'draft'])->name('editor.draft');
             Route::delete('editor/borrador', [Admin\LayoutEditorController::class, 'discard'])->name('editor.discard');
             Route::post('editor/publicar', [Admin\LayoutEditorController::class, 'publish'])->name('editor.publish');
+            Route::get('plantillas', [Admin\TemplateController::class, 'index'])->name('templates.index');
+            Route::post('plantillas/{key}', [Admin\TemplateController::class, 'apply'])->name('templates.apply');
             Route::post('editor/imagen', [Admin\LayoutEditorController::class, 'image'])->middleware('throttle:30,1')->name('editor.image');
             Route::resource('sucursales', Admin\LocationController::class)
                 ->except(['show'])->parameters(['sucursales' => 'location'])->names('locations');

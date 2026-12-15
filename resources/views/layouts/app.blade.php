@@ -36,14 +36,17 @@
     <meta name="apple-mobile-web-app-title" content="{{ \Illuminate\Support\Str::limit($settings->get('name'), 12, '') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>{!! $theme->css() !!}</style>
-    @if ($storeLayout->isPreview())
-        {{-- Vista previa: los enlaces de la tienda siguen mostrando el borrador. --}}
+    @if ($storeLayout->isPreview() || request()->attributes->has('template_preview'))
+        {{-- Vista previa (borrador o plantilla): los enlaces de la tienda la siguen mostrando. --}}
         <script>
             document.addEventListener('click', (event) => {
                 const link = event.target.closest('a[href]');
                 if (!link || link.origin !== location.origin || link.pathname.startsWith('/admin')) return;
                 const url = new URL(link.href);
-                url.searchParams.set('vista-previa', '1');
+                const current = new URLSearchParams(location.search);
+                for (const key of ['vista-previa', 'plantilla']) {
+                    if (current.has(key)) url.searchParams.set(key, current.get(key));
+                }
                 link.href = url.toString();
             }, true);
         </script>
@@ -104,7 +107,12 @@
 
     <main class="flex-grow-1 py-5">
         <div class="container">
-            @if ($storeLayout->isPreview())
+            @if ($previewTemplate = request()->attributes->get('template_preview'))
+                <div class="alert alert-warning small py-2 mb-4 d-flex flex-wrap gap-2 align-items-center" role="status">
+                    <span>{{ __('Vista previa de la plantilla «:name». Tus clientes no ven este cambio.', ['name' => __(\App\Support\StoreTemplates::TEMPLATES[$previewTemplate]['name'])]) }}</span>
+                    <a href="{{ route('admin.templates.index') }}" class="alert-link ms-auto">{{ __('Volver a Plantillas') }}</a>
+                </div>
+            @elseif ($storeLayout->isPreview())
                 <div class="alert alert-warning small py-2 mb-4" role="status">{{ __('Vista previa del borrador: así se verá la tienda cuando publiques.') }}</div>
             @endif
             @if ($closedMessage = app(\App\Services\Schedule\WorkCalendar::class)->closedMessage())

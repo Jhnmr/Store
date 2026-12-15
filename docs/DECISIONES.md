@@ -262,3 +262,12 @@ sin HTML, enlaces solo `/ruta` o `https://`, imágenes solo las subidas por el e
 esas páginas. Para arrastrar se usa SortableJS (pequeña, sin dependencias y con soporte táctil); las flechas
 ↑ ↓ quedan para quien no puede arrastrar.
 
+## 2026-12-15 · Plantillas como valores de ajustes, con vista previa sin guardar
+Una plantilla es solo un conjunto de valores de ajustes (`theme.*` y `layout.home`) definido en
+`App\Support\StoreTemplates`; aplicarla es guardar esos valores, igual que en Diseño y en el Editor visual, y
+antes se anota el estado anterior en el Historial (área `template`). No se copian productos ni páginas: el
+«clonar tienda» ya cubre eso. La vista previa usa `Settings::override()`, que cambia los valores solo durante esa
+petición y solo para quien puede cambiar ajustes (middleware `PreviewTemplate`); la respuesta va con
+`Cache-Control: no-store`. Los textos de las plantillas vienen en español e inglés; en otros idiomas se usa el
+idioma de respaldo (`app.fallback_locale`), como en el resto del Editor visual.
+
