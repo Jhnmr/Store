@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'reference', 'user_id', 'courier_id', 'courier_assigned_at', 'status', 'payment_method', 'payment_label', 'payment_instructions', 'payment_status', 'paid_at', 'name', 'email', 'phone', 'locale', 'country_code', 'currency_code',
+    'reference', 'user_id', 'courier_id', 'recovered_cart', 'courier_assigned_at', 'status', 'payment_method', 'payment_label', 'payment_instructions', 'payment_status', 'paid_at', 'name', 'email', 'phone', 'locale', 'country_code', 'currency_code',
     'exchange_rate', 'shipping_method', 'shipping_label', 'region_id', 'region_name', 'city', 'address',
     'address_reference', 'tracking_number', 'subtotal', 'coupon_code', 'discount_amount', 'shipping_cost', 'tax_rate', 'tax_amount',
     'tax_included', 'total', 'weight_grams', 'customer_note', 'admin_note',
@@ -47,6 +47,7 @@ class Order extends Model
     {
         return [
             'exchange_rate' => 'decimal:6',
+            'recovered_cart' => 'boolean',
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'shipping_cost' => 'decimal:2',

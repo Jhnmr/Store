@@ -46,6 +46,8 @@ class RevisionRecorder
         'payments' => [null, Permissions::SETTINGS_MANAGE, 'Métodos de pago'],
         'layout' => [null, Permissions::SETTINGS_MANAGE, 'Editor visual'],
         'template' => [null, Permissions::SETTINGS_MANAGE, 'Plantillas'],
+        'carts' => [null, Permissions::SETTINGS_MANAGE, 'Recordatorios de carrito'],
+        'backups' => [null, Permissions::BACKUPS_MANAGE, 'Copias de seguridad'],
     ];
 
     /** Revisión creada en esta petición (para ofrecer "Deshacer"). */
@@ -221,7 +223,10 @@ class RevisionRecorder
         'theme.primary_color' => 'Color principal', 'theme.secondary_color' => 'Color secundario', 'theme.background_color' => 'Color de fondo',
         'theme.text_color' => 'Color del texto', 'theme.border_radius' => 'Bordes redondeados', 'theme.font_family' => 'Tipo de letra',
         'theme.color_scheme' => 'Modo claro u oscuro', 'layout.home' => 'Bloques del inicio', 'layout.menu' => 'Menú',
-        'layout.footer' => 'Pie de página', 'theme.logo' => 'Logo', 'theme.favicon' => 'Ícono de la pestaña',
+        'layout.footer' => 'Pie de página',
+        'cart_reminders.enabled' => 'Enviar recordatorios automáticamente', 'cart_reminders.first_hours' => 'Primer correo (horas)',
+        'cart_reminders.second_hours' => 'Segundo correo (horas)', 'cart_reminders.coupon_code' => 'Cupón en el segundo correo',
+        'backups.keep' => 'Copias a guardar', 'theme.logo' => 'Logo', 'theme.favicon' => 'Ícono de la pestaña',
     ];
 
     /** Texto corto para mostrar un valor guardado. */

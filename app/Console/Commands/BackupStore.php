@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Backups\BackupFiles;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -11,8 +12,9 @@ use ZipArchive;
 /**
  * Copia de seguridad en un ZIP: la base de datos y los archivos subidos (fotos de
  * productos, logo, comprobantes de pago y fotos de cotizaciones). Se guardan en
- * storage/app/backups y se conservan las últimas N (store.backups.keep).
- * Para que sirvan de algo hay que copiarlas fuera del servidor (ver docs/PUBLICAR.md).
+ * storage/app/backups y se conservan las últimas N (se cambia en el panel, Mi tienda → Copias de seguridad).
+ * Si STORE_BACKUPS_COPY_PATH apunta a una carpeta (otro disco, Google Drive sincronizado...), cada copia
+ * se guarda también ahí. Ver docs/PUBLICAR.md.
  */
 class BackupStore extends Command
 {
@@ -20,9 +22,9 @@ class BackupStore extends Command
 
     protected $description = 'Crea una copia de seguridad de la base de datos y los archivos subidos';
 
-    public function handle(): int
+    public function handle(BackupFiles $backups): int
     {
-        $dir = storage_path('app/backups');
+        $dir = BackupFiles::dir();
         File::ensureDirectoryExists($dir, 0700);
         $name = 'respaldo-'.now()->format('Y-m-d-His');
         $dump = $dir.'/'.$name.'.sql';
@@ -60,7 +62,20 @@ class BackupStore extends Command
 
         chmod($zipPath, 0600);
         $this->info('Copia creada: '.$zipPath.' ('.number_format(filesize($zipPath) / 1048576, 1).' MB)');
-        $this->prune($dir, (int) ($this->option('keep') ?: config('store.backups.keep', 14)));
+        $keep = (int) ($this->option('keep') ?: $backups->keep());
+        $this->prune($dir, $keep);
+
+        // Copia fuera del servidor. Si falla, la copia local ya quedó hecha: se avisa y se sigue.
+        if (($copyPath = $backups->copyPath()) !== null) {
+            if (! $backups->copyPathWritable() || ! @copy($zipPath, $copyPath.'/'.basename($zipPath))) {
+                $this->error('No se pudo copiar a la carpeta externa: '.$copyPath);
+                report(new RuntimeException('No se pudo copiar la copia de seguridad a '.$copyPath));
+
+                return self::FAILURE;
+            }
+            $this->info('Copiada también a: '.$copyPath);
+            $this->prune($copyPath, $keep);
+        }
 
         return self::SUCCESS;
     }

@@ -49,6 +49,7 @@ Route::get('/carrito', [CartController::class, 'show'])->name('cart.show');
 Route::post('/carrito', [CartController::class, 'store'])->middleware('throttle:60,1')->name('cart.store');
 Route::post('/carrito/cupon', [CartController::class, 'applyCoupon'])->middleware('throttle:10,1')->name('cart.coupon');
 Route::delete('/carrito/cupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.destroy');
+Route::get('/carrito/recordatorios/{user}/no-enviar', [CartController::class, 'stopReminders'])->middleware(['signed', 'throttle:10,1'])->name('cart-reminders.unsubscribe');
 Route::patch('/carrito/{item}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/carrito/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
@@ -137,6 +138,20 @@ Route::prefix('admin')
                 ->except(['show'])->parameters(['sucursales' => 'location'])->names('locations');
             Route::resource('cupones', Admin\CouponController::class)
                 ->except(['show'])->parameters(['cupones' => 'coupon'])->names('coupons');
+        });
+
+        Route::middleware('can:'.Permissions::ORDERS_MANAGE)->group(function () {
+            Route::get('carritos', [Admin\AbandonedCartController::class, 'index'])->name('carts.index');
+            Route::put('carritos/ajustes', [Admin\AbandonedCartController::class, 'settings'])->name('carts.settings');
+            Route::post('carritos/{cart}/recordar', [Admin\AbandonedCartController::class, 'remind'])->middleware('throttle:20,1')->name('carts.remind');
+        });
+
+        Route::middleware('can:'.Permissions::BACKUPS_MANAGE)->group(function () {
+            Route::get('copias', [Admin\BackupController::class, 'index'])->name('backups.index');
+            Route::post('copias', [Admin\BackupController::class, 'store'])->middleware('throttle:3,10')->name('backups.store');
+            Route::put('copias/ajustes', [Admin\BackupController::class, 'settings'])->name('backups.settings');
+            Route::get('copias/{name}', [Admin\BackupController::class, 'download'])->middleware('throttle:10,1')->name('backups.download');
+            Route::delete('copias/{name}', [Admin\BackupController::class, 'destroy'])->name('backups.destroy');
         });
 
         Route::middleware('can:'.Permissions::CONTENT_MANAGE)->group(function () {

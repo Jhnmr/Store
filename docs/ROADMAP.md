@@ -72,5 +72,5 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Etapa 7 · Historial de cambios y deshacer
 - [x] Etapa 8 · Editor visual de bloques con vista previa
 - [x] Etapa 9 · Plantillas de tienda
-- [ ] Etapa 10 · Carritos abandonados y copias de seguridad desde el panel
+- [x] Etapa 10 · Carritos abandonados y copias de seguridad desde el panel
 

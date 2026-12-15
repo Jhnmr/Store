@@ -49,10 +49,21 @@ return [
         'timeout' => 10,
     ],
 
-    // Reservas de servicios. Las horas se muestran y se eligen en esta zona horaria.
+    // Copias de seguridad diarias en storage/app/backups (los días a guardar se cambian en el panel).
     'backups' => [
-        // Copias diarias que se conservan en storage/app/backups.
         'keep' => (int) env('STORE_BACKUPS_KEEP', 14),
+        // Carpeta fuera del servidor donde se copia cada respaldo (otro disco, una carpeta de Google Drive
+        // sincronizada, un disco de red...). Vacío = no se copia.
+        'copy_path' => env('STORE_BACKUPS_COPY_PATH'),
+    ],
+
+    // Correo a clientes con sesión iniciada que dejaron productos en el carrito.
+    'cart_reminders' => [
+        'enabled' => false,
+        'first_hours' => 4,
+        'second_hours' => 24,
+        // Código de un cupón existente que se ofrece en el segundo correo (vacío = sin cupón).
+        'coupon_code' => null,
     ],
 
     // Reseñas de productos: siempre pasan por moderación antes de publicarse.

@@ -25,6 +25,8 @@ class HelpCenter
         'admin.history.' => 'historial',
         'admin.editor.' => 'editor-visual',
         'admin.templates.' => 'plantillas',
+        'admin.carts.' => 'carritos-abandonados',
+        'admin.backups.' => 'copias-de-seguridad',
         'admin.shipping.' => 'envios',
         'admin.products.' => 'productos',
         'admin.categories.' => 'productos',
