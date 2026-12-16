@@ -63,13 +63,20 @@ veces es mucho más rápido. El script:
 
 1. Revisa que Docker esté instalado y te dice qué hacer si no.
 2. Crea el archivo `.env` con una contraseña de base de datos al azar (solo si no existe).
+   La primera vez te pregunta **con qué correo quieres entrar como administrador y como cliente**
+   (Enter deja `admin@tienda.test` y `cliente@tienda.test`). Se guardan solo en tu `.env`, en
+   `DEMO_ADMIN_EMAIL` y `DEMO_CUSTOMER_EMAIL`; para cambiarlos después, edítalos ahí y corre el script otra vez.
 3. Levanta la aplicación, MySQL y Mailpit.
 4. Crea las tablas y carga datos de ejemplo: productos, servicios, zonas de envío, páginas legales, 28 pedidos de
    los últimos 30 días, el cupón `PRUEBA10` y métodos de pago de prueba.
 5. Crea cuatro usuarios de prueba y **te muestra sus contraseñas al final**.
 
-Las contraseñas son nuevas cada vez que ejecutas el script y también quedan guardadas en
-`storage/app/private/usuarios-de-prueba.txt` (ese archivo no se sube a GitHub).
+Las contraseñas se crean al azar la primera vez y **se conservan** las siguientes veces que corres el script.
+Quedan guardadas en `storage/app/private/usuarios-de-prueba.txt` (ese archivo no se sube a GitHub). Si quieres
+contraseñas nuevas: `./probar-local.sh --nuevas-contrasenas`.
+
+Los correos que envía la tienda en tu computadora (verificación, pedidos) **no llegan a tu Gmail**: se quedan en
+Mailpit, en http://localhost:8025, aunque uses un correo real.
 
 ## 4. Usar la tienda
 
@@ -89,7 +96,7 @@ una reserva en la sección de servicios.
 
 ### Como cliente
 
-Inicia sesión con `cliente@tienda.test` y la contraseña que mostró el script. En **Mi cuenta** verás sus pedidos
+Inicia sesión con el correo de cliente (`cliente@tienda.test` si no pusiste otro) y la contraseña que mostró el script. En **Mi cuenta** verás sus pedidos
 (ya tiene algunos de ejemplo) y sus reservas. En un pedido entregado puede dejar una reseña, que el editor
 aprueba en el panel antes de que se publique. También
 puedes registrar un cliente nuevo con tu propio correo inventado: el correo de verificación aparece en Mailpit.
@@ -108,10 +115,10 @@ Cierra sesión del cliente (o usa otra ventana privada) y entra con cada usuario
 
 | Usuario | Rol | Qué puede hacer |
 | --- | --- | --- |
-| `admin@tienda.test` | Administrador | Todo: ajustes de la tienda, diseño, países y monedas, pagos, usuarios, reportes |
+| `admin@tienda.test` (o el que pusiste) | Administrador | Todo: ajustes de la tienda, diseño, países y monedas, pagos, usuarios, reportes |
 | `empleado@tienda.test` | Empleado | Productos, inventario, pedidos, comprobantes, reservas, cotizaciones y reportes |
 | `editor@tienda.test` | Contenido | Páginas legales, moderar reseñas, países e idiomas |
-| `cliente@tienda.test` | Cliente | Solo la tienda; no entra al panel |
+| `cliente@tienda.test` (o el que pusiste) | Cliente | Solo la tienda; no entra al panel |
 
 En **Panel → Reportes** verás las ventas de los pedidos de ejemplo, y puedes descargarlas en Excel.
 
@@ -141,6 +148,7 @@ docker compose stop          # apaga todo (los datos se conservan)
 docker compose start         # lo vuelve a encender
 ./probar-local.sh            # también sirve para encender y actualizar después de un git pull
 ./probar-local.sh --reiniciar   # borra la base de datos de prueba y empieza desde cero
+./probar-local.sh --nuevas-contrasenas   # cambia las contraseñas de los usuarios de prueba
 ```
 
 ## Problemas comunes
@@ -161,7 +169,11 @@ ejecutar el script.
 
 **La página se ve sin estilos**: vuelve a ejecutar `./probar-local.sh`, que compila los estilos de nuevo.
 
-**Olvidé las contraseñas**: están en `storage/app/private/usuarios-de-prueba.txt`, o ejecuta el script otra vez
-para generar nuevas.
+**Olvidé las contraseñas**: están en `storage/app/private/usuarios-de-prueba.txt`, o ejecuta
+`./probar-local.sh --nuevas-contrasenas` para generar nuevas.
+
+**Cambié los correos y el cliente nuevo no tiene pedidos**: los pedidos de ejemplo se crean solo cuando la base está
+vacía. Usa `./probar-local.sh --reiniciar` para empezar de cero con los correos nuevos. Los usuarios con los correos
+anteriores siguen existiendo hasta que reinicies.
 
 Si aparece otro error, copia el mensaje completo de la terminal y compártelo.

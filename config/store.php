@@ -142,6 +142,13 @@ return [
     // Correo que recibe los avisos de nuevas cotizaciones y reservas (si está vacío se usa contact.email).
     'notifications_email' => env('STORE_NOTIFICATIONS_EMAIL'),
 
+    // Correos del administrador y del cliente que crea `php artisan store:demo` (solo en local).
+    // Vacíos = admin@tienda.test y cliente@tienda.test. Se ponen en el .env para no escribir correos reales aquí.
+    'demo' => [
+        'admin_email' => env('DEMO_ADMIN_EMAIL'),
+        'customer_email' => env('DEMO_CUSTOMER_EMAIL'),
+    ],
+
     'theme' => [
         'logo' => null,
         'favicon' => null,

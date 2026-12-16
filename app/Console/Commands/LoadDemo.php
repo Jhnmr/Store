@@ -20,22 +20,47 @@ use Illuminate\Support\Str;
 /**
  * Carga una tienda de prueba completa para revisarla en tu computadora: productos y servicios de
  * ejemplo, métodos de pago con datos ficticios, un cupón, pedidos de los últimos 30 días y un
- * usuario por rol. Las contraseñas se generan al azar en cada ejecución y solo se muestran aquí.
- * Se niega a funcionar fuera del entorno local para que nunca llegue a un servidor real.
+ * usuario por rol. Las contraseñas se generan al azar la primera vez y se conservan en las siguientes
+ * ejecuciones (salvo con --nuevas-contrasenas); solo se muestran aquí y en un archivo privado local.
+ * Los correos del administrador y del cliente se pueden cambiar en el .env (DEMO_ADMIN_EMAIL,
+ * DEMO_CUSTOMER_EMAIL), así un correo personal nunca queda escrito en el repositorio. Se niega a funcionar fuera del entorno local para que nunca llegue a un servidor real.
  */
 class LoadDemo extends Command
 {
-    protected $signature = 'store:demo {--sin-pedidos : No crear pedidos de ejemplo}';
+    protected $signature = 'store:demo
+        {--sin-pedidos : No crear pedidos de ejemplo}
+        {--nuevas-contrasenas : Generar contraseñas nuevas aunque los usuarios ya existan}';
 
     protected $description = 'Carga datos y usuarios de prueba (solo en entorno local)';
 
-    /** Correos de los usuarios de prueba: dominio .test, que no existe en internet. */
+    /** Usuarios de prueba por defecto: dominio .test, que no existe en internet. */
     public const USERS = [
         Permissions::ROLE_ADMIN => ['Admin de prueba', 'admin@tienda.test'],
         Permissions::ROLE_EMPLOYEE => ['Empleado de prueba', 'empleado@tienda.test'],
         Permissions::ROLE_EDITOR => ['Editor de prueba', 'editor@tienda.test'],
         Permissions::ROLE_CUSTOMER => ['Cliente de prueba', 'cliente@tienda.test'],
     ];
+
+    /** Archivo local (fuera de git) donde quedan los usuarios y contraseñas de prueba. */
+    public const CREDENTIALS_FILE = 'app/private/usuarios-de-prueba.txt';
+
+    /**
+     * Usuarios de prueba con los correos del .env aplicados al administrador y al cliente.
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function users(): array
+    {
+        $users = self::USERS;
+        foreach ([Permissions::ROLE_ADMIN => 'admin_email', Permissions::ROLE_CUSTOMER => 'customer_email'] as $role => $key) {
+            $email = strtolower(trim((string) config("store.demo.{$key}")));
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $users[$role][1] = $email;
+            }
+        }
+
+        return $users;
+    }
 
     public function handle(Settings $settings): int
     {
@@ -63,30 +88,60 @@ class LoadDemo extends Command
             return true;
         });
 
+        $file = storage_path(self::CREDENTIALS_FILE);
+        $saved = $this->option('nuevas-contrasenas') ? [] : $this->savedPasswords($file);
+        $users = self::users();
+
         $credentials = [];
-        foreach (self::USERS as $role => [$name, $email]) {
-            $password = Str::password(14, symbols: false);
+        foreach ($users as $role => [$name, $email]) {
             $user = User::query()->firstOrNew(['email' => $email]);
-            $user->forceFill(['name' => $name, 'password' => Hash::make($password), 'email_verified_at' => now()])->save();
+            $password = $saved[$email] ?? null;
+            if (! $user->exists || $password === null || ! Hash::check($password, (string) $user->password)) {
+                $password = Str::password(14, symbols: false);
+                $user->forceFill(['password' => Hash::make($password)]);
+            }
+            $user->forceFill(['name' => $user->name ?: $name, 'email_verified_at' => $user->email_verified_at ?? now()])->save();
             $user->syncRoles([$role]);
             $credentials[] = [ucfirst($role), $email, $password];
         }
 
         if (! $this->option('sin-pedidos') && ! Order::query()->exists()) {
-            $this->components->task('Pedidos de ejemplo de los últimos 30 días', fn () => $this->orders(User::query()->where('email', 'cliente@tienda.test')->first()));
+            $customerEmail = $users[Permissions::ROLE_CUSTOMER][1];
+            $this->components->task('Pedidos de ejemplo de los últimos 30 días', fn () => $this->orders(User::query()->where('email', $customerEmail)->first()));
         }
 
         $this->newLine();
-        $this->components->warn('Usuarios SOLO para probar en tu computadora (las contraseñas cambian cada vez que corres este comando):');
+        $this->components->warn('Usuarios SOLO para probar en tu computadora (la contraseña se conserva; usa --nuevas-contrasenas para cambiarla):');
         $this->table(['Rol', 'Correo', 'Contraseña'], $credentials);
 
-        $file = storage_path('app/private/usuarios-de-prueba.txt');
         File::put($file, 'Usuarios de prueba (solo local) · '.now()->format('Y-m-d H:i')."\n\n"
             .collect($credentials)->map(fn ($row) => implode('  ', $row))->implode("\n")."\n");
         chmod($file, 0600);
         $this->line('También quedaron guardadas en storage/app/private/usuarios-de-prueba.txt');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Contraseñas guardadas en la ejecución anterior, por correo.
+     *
+     * @return array<string, string>
+     */
+    private function savedPasswords(string $file): array
+    {
+        if (! File::exists($file)) {
+            return [];
+        }
+
+        $passwords = [];
+        foreach (preg_split('/\R/', File::get($file)) as $line) {
+            $parts = preg_split('/\s{2,}/', trim($line));
+            if (count($parts) === 3 && filter_var($parts[1], FILTER_VALIDATE_EMAIL)) {
+                $passwords[strtolower($parts[1])] = $parts[2];
+            }
+        }
+
+        return $passwords;
     }
 
     /** Pedidos variados para ver el panel, los reportes y las reseñas con datos. */

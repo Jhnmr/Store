@@ -3,6 +3,7 @@
 #
 #   ./probar-local.sh              primera vez, o para volver a levantarla
 #   ./probar-local.sh --reiniciar  borra la base de datos local y empieza de cero
+#   ./probar-local.sh --nuevas-contrasenas  cambia las contraseñas de los usuarios de prueba
 #
 # Al terminar muestra las direcciones y los usuarios de prueba (solo para uso local).
 set -euo pipefail
@@ -14,7 +15,13 @@ rojo() { printf '\033[31m%s\033[0m\n' "$*" >&2; }
 paso() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
 REINICIAR=0
-[[ "${1:-}" == "--reiniciar" ]] && REINICIAR=1
+NUEVAS=()
+for arg in "$@"; do
+    case "$arg" in
+        --reiniciar) REINICIAR=1 ;;
+        --nuevas-contrasenas) NUEVAS=(--nuevas-contrasenas) ;;
+    esac
+done
 
 # --- 1. Docker ---------------------------------------------------------------
 paso "Revisando Docker"
@@ -79,6 +86,35 @@ else
     verde "Ya existe .env; se usa tal cual."
 fi
 
+# Correos del administrador y del cliente de prueba. Se guardan solo en tu .env (no se suben a GitHub).
+# Se preguntan una sola vez; para cambiarlos después edita DEMO_ADMIN_EMAIL y DEMO_CUSTOMER_EMAIL en .env.
+poner_env() {
+    if grep -q "^$1=" .env; then
+        sed -i "s|^$1=.*|$1=$2|" .env
+    else
+        printf '%s=%s\n' "$1" "$2" >> .env
+    fi
+}
+preguntar_correo() {
+    local clave="$1" texto="$2" defecto="$3" actual correo
+    actual="$(grep -m1 "^${clave}=" .env 2>/dev/null | cut -d= -f2- | tr -d '"' || true)"
+    [[ -n "$actual" ]] && return 0
+    correo="$defecto"
+    if [[ -t 0 ]]; then
+        while true; do
+            read -r -p "  ${texto} [Enter = ${defecto}]: " correo || correo=""
+            correo="${correo// /}"
+            correo="${correo:-$defecto}"
+            [[ "$correo" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] && break
+            amarillo "  Ese correo no parece válido; prueba otra vez."
+        done
+    fi
+    poner_env "$clave" "${correo,,}"
+}
+preguntar_correo DEMO_ADMIN_EMAIL "Correo para entrar como administrador" "admin@tienda.test"
+preguntar_correo DEMO_CUSTOMER_EMAIL "Correo para entrar como cliente" "cliente@tienda.test"
+verde "Administrador de prueba: $(grep -m1 '^DEMO_ADMIN_EMAIL=' .env | cut -d= -f2-) · Cliente: $(grep -m1 '^DEMO_CUSTOMER_EMAIL=' .env | cut -d= -f2-)"
+
 # --- 3. Contenedores ---------------------------------------------------------
 paso "Construyendo y levantando los contenedores (la primera vez tarda varios minutos)"
 if [[ $REINICIAR == 1 ]]; then
@@ -114,7 +150,8 @@ app php artisan migrate --force
 app php artisan storage:link --force >/dev/null 2>&1 || true
 
 paso "Cargando datos y usuarios de prueba"
-app php artisan store:demo
+app php artisan config:clear >/dev/null 2>&1 || true
+app php artisan store:demo "${NUEVAS[@]}"
 
 PORT="${APP_PORT:-8080}"
 cat <<TXT
@@ -132,6 +169,7 @@ $(verde "¡Listo! La tienda está corriendo en tu computadora.")
   Apagar:            docker compose stop
   Volver a encender: ./probar-local.sh
   Borrar todo:       ./probar-local.sh --reiniciar
+  Contraseñas nuevas: ./probar-local.sh --nuevas-contrasenas
 
 Guía completa: docs/PROBAR-EN-LOCAL.md
 TXT

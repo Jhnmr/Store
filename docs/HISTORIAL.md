@@ -2,6 +2,12 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-16 · Correos y contraseñas de los usuarios de prueba
+
+- `./probar-local.sh` pregunta una vez con qué correo entrar como administrador y como cliente, y lo guarda en el
+  `.env` (`DEMO_ADMIN_EMAIL`, `DEMO_CUSTOMER_EMAIL`). Vacíos, siguen `admin@tienda.test` y `cliente@tienda.test`.
+- `store:demo` conserva las contraseñas de una ejecución a otra; `--nuevas-contrasenas` las cambia.
+
 ## 2026-12-16 · Conexión con Rastreo (entregas y transportistas)
 
 - El sistema de transportistas vive ahora en su propia app, **Rastreo** (repositorio `Jhnmr/rastreo`). La tienda
