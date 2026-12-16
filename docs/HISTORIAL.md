@@ -8,6 +8,12 @@ Registro de lo que se ha hecho, de la más reciente a la más antigua.
   `.env` (`DEMO_ADMIN_EMAIL`, `DEMO_CUSTOMER_EMAIL`). Vacíos, siguen `admin@tienda.test` y `cliente@tienda.test`.
 - `store:demo` conserva las contraseñas de una ejecución a otra; `--nuevas-contrasenas` las cambia.
 
+## 2026-12-16 · Probar la tienda junto con Rastreo en local
+
+- El contenedor de la tienda ahora llega a otros programas de tu computadora por `host.docker.internal`, para
+  hablar con Rastreo cuando también corre en local (puerto 8090).
+- Guía: `docs/PROBAR-EN-LOCAL.md`, sección 7. El ejemplo de puertos alternativos ya no usa los de Rastreo.
+
 ## 2026-12-16 · Conexión con Rastreo (entregas y transportistas)
 
 - El sistema de transportistas vive ahora en su propia app, **Rastreo** (repositorio `Jhnmr/rastreo`). La tienda
