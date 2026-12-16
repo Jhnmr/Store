@@ -2,6 +2,11 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-16 · Probar en local: arranques rápidos
+
+- `probar-local.sh` solo instala composer y npm cuando cambian `composer.lock` o `package-lock.json` (o faltan
+  `vendor/` y `node_modules/`), y solo recompila los estilos si cambió algo en `resources/`.
+
 ## 2026-12-16 · Correos y contraseñas de los usuarios de prueba
 
 - `./probar-local.sh` pregunta una vez con qué correo entrar como administrador y como cliente, y lo guarda en el

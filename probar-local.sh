@@ -125,15 +125,39 @@ docker compose up -d --build
 
 app() { docker compose exec -T -u www-data app "$@"; }
 
-paso "Instalando dependencias de PHP"
-app composer install --no-interaction --prefer-dist
+# Las dependencias solo se instalan cuando cambian (o faltan): así volver a encender es rápido y no se descarga
+# nada de nuevo. Cada carpeta guarda una "huella" de lo que se instaló; si la huella no cambió, se salta el paso.
+huella() { cat "$@" 2>/dev/null | sha256sum | cut -c1-16; }
+huella_fuentes() { find resources vite.config.js package.json package-lock.json -type f -print0 2>/dev/null | sort -z | xargs -0 cat 2>/dev/null | sha256sum | cut -c1-16; }
+
+paso "Dependencias de PHP (composer)"
+HUELLA_PHP="$(huella composer.json composer.lock)"
+if [[ -f vendor/autoload.php && "$(cat vendor/.huella 2>/dev/null)" == "$HUELLA_PHP" ]]; then
+    verde "Sin cambios; no se instala nada."
+else
+    app composer install --no-interaction --prefer-dist
+    echo "$HUELLA_PHP" > vendor/.huella
+fi
 
 if ! grep -q '^APP_KEY=base64:' .env; then
     app php artisan key:generate --force
 fi
 
-paso "Compilando estilos y JavaScript"
-docker compose run --rm node sh -c "npm ci --no-audit --no-fund && npm run build"
+paso "Estilos y JavaScript (npm)"
+HUELLA_NPM="$(huella package.json package-lock.json)"
+HUELLA_FUENTES="$(huella_fuentes)"
+if [[ -d node_modules && "$(cat node_modules/.huella 2>/dev/null)" == "$HUELLA_NPM" ]]; then
+    if [[ -f public/build/manifest.json && "$(cat public/build/.huella 2>/dev/null)" == "$HUELLA_FUENTES" ]]; then
+        verde "Sin cambios; no se compila nada."
+    else
+        docker compose run --rm node npm run build
+        echo "$HUELLA_FUENTES" > public/build/.huella
+    fi
+else
+    docker compose run --rm node sh -c "npm ci --no-audit --no-fund && npm run build"
+    echo "$HUELLA_NPM" > node_modules/.huella
+    echo "$HUELLA_FUENTES" > public/build/.huella
+fi
 
 paso "Esperando a la base de datos"
 for i in $(seq 1 60); do
