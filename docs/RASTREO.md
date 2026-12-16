@@ -21,6 +21,9 @@ variables de abajo están vacías, no se manda nada.
 
 4. `php artisan config:clear` (o `config:cache` en producción).
 
+En tu computadora no hace falta copiar nada: el `./probar-local.sh` de Rastreo crea la conexión y la escribe en
+el `.env` de la tienda (ver `docs/PROBAR-EN-LOCAL.md`, sección 7).
+
 ## Qué pasa después
 
 - Cuando un pedido a domicilio pasa a **Pagado** o **En preparación**, se manda a Rastreo con la dirección, lo

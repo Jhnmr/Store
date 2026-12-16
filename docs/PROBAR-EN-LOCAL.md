@@ -143,6 +143,21 @@ docker compose start         # lo vuelve a encender
 ./probar-local.sh --reiniciar   # borra la base de datos de prueba y empieza desde cero
 ```
 
+## 7. Probar junto con Rastreo (entregas y transportistas)
+
+Rastreo es otra app, en su propio repositorio. Se descarga al lado de la tienda y se arranca con su propio script,
+que además conecta la tienda sola (escribe `RASTREO_URL`, `RASTREO_TOKEN` y `RASTREO_WEBHOOK_SECRET` en este `.env`):
+
+```bash
+cd ~
+git clone https://github.com/Jhnmr/Rastreo.git
+cd ~/Rastreo
+./probar-local.sh
+```
+
+Rastreo queda en http://localhost:8090. La prueba completa (comprar con entrega a domicilio, marcar el pedido como
+pagado, asignarlo en Rastreo y entregarlo como transportista) está en `docs/PROBAR-EN-LOCAL.md` de Rastreo.
+
 ## Problemas comunes
 
 **`permission denied while trying to connect to the Docker daemon`**: no cerraste sesión después de
@@ -151,10 +166,10 @@ docker compose start         # lo vuelve a encender
 **`port is already allocated` o `address already in use`**: otro programa usa el puerto 8080 o 3307. Elige otros:
 
 ```bash
-APP_PORT=8090 FORWARD_DB_PORT=3308 ./probar-local.sh
+APP_PORT=8081 FORWARD_DB_PORT=3309 ./probar-local.sh
 ```
 
-(y abre http://localhost:8090).
+(y abre http://localhost:8081). No uses 8090 ni 3308: son los de Rastreo.
 
 **`toomanyrequests` al descargar imágenes**: Docker Hub limita descargas seguidas. Espera unos minutos y vuelve a
 ejecutar el script.
