@@ -2,6 +2,17 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-16 · Conexión con Rastreo (entregas y transportistas)
+
+- El sistema de transportistas vive ahora en su propia app, **Rastreo** (repositorio `Jhnmr/rastreo`). La tienda
+  se conecta con tres variables (`RASTREO_URL`, `RASTREO_TOKEN`, `RASTREO_WEBHOOK_SECRET`); vacías, no cambia nada.
+- Los pedidos a domicilio se mandan solos a Rastreo al pasar a pagado o en preparación, con el monto a cobrar si
+  no están pagados. Si se cancelan en la tienda, se cancelan allá. Botón **Mandar a Rastreo ahora** por si falló.
+- **Webhook `/webhooks/rastreo`** con firma: "en camino" marca el pedido como enviado y "entregado" como
+  entregado (y pagado si el transportista cobró).
+- El cliente ve **Rastrear mi pedido** en "Mi cuenta" y en los correos; el panel muestra el código y el último
+  estado. Guía de conexión en `docs/RASTREO.md`.
+
 ## 2026-12-15 · Etapa 10: carritos abandonados y copias de seguridad en el panel
 
 - **Marketing → Carritos abandonados**: carritos con productos sin tocar desde hace una hora (últimos 30 días),

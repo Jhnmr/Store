@@ -286,3 +286,11 @@ con un segundo disco, con «Google Drive para escritorio» o con un NAS. En un s
 documentado rclone. Las copias traen todos los datos, así que tienen su propio permiso (`backups.manage`) y cada
 descarga queda en Actividad.
 
+## 2026-12-16 · Transportistas en una app aparte (Rastreo)
+Daniel pidió que el sistema de transportistas no viva en esta tienda. Rastreo es una app propia; la tienda solo
+le manda los pedidos a domicilio por su API y recibe los cambios por un webhook firmado. Las credenciales van en
+`.env` (`config/services.php`) y no en Ajustes, porque son secretos. El pedido se manda al pasar a pagado o en
+preparación (no al comprar) para no ocupar a los transportistas con pedidos sin confirmar. Los correos al cliente
+sobre la entrega los manda Rastreo; por eso el webhook no manda correos desde la tienda. El rol de transportista
+de la Etapa 5 sigue funcionando para quien no use Rastreo.
+

@@ -82,6 +82,22 @@
             <div><a href="{{ route('admin.orders.receipt', $order) }}" class="btn btn-sm btn-outline-secondary">{{ __('Descargar PDF del pedido') }}</a></div>
         </div>
 
+        @if ($order->isHomeDelivery() && ($order->rastreo_code || app(\App\Services\Shipping\Rastreo::class)->enabled()))
+            <div class="card card-body mb-4">
+                <h2 class="h6">{{ __('Entrega con Rastreo') }}</h2>
+                @if ($order->rastreo_code)
+                    <p class="small mb-1">{{ __('Código') }}: <a href="{{ $order->rastreo_url }}" target="_blank" rel="noopener" class="font-monospace">{{ $order->rastreo_code }}</a></p>
+                    <p class="small text-body-secondary mb-0">{{ __('Último aviso de Rastreo') }}: {{ $order->rastreo_status ? __(\App\Models\Order::RASTREO_STATUSES[$order->rastreo_status] ?? $order->rastreo_status) : '—' }}</p>
+                @else
+                    <p class="small text-body-secondary">{{ __('Se manda solo cuando el pedido pasa a pagado o en preparación.') }}</p>
+                    @error('rastreo')<div class="text-danger small mb-2">{{ $message }}</div>@enderror
+                    @if ($canManage && ! in_array($order->status, ['pending', 'delivered', 'cancelled'], true))
+                        <form method="POST" action="{{ route('admin.orders.rastreo', $order) }}">@csrf<button type="submit" class="btn btn-sm btn-outline-primary">{{ __('Mandar a Rastreo ahora') }}</button></form>
+                    @endif
+                @endif
+            </div>
+        @endif
+
         @if (! $canManage)
             <div class="card card-body small">
                 <p class="mb-1"><strong>{{ __('Número de guía') }}:</strong> {{ $order->tracking_number ?: '—' }}</p>

@@ -40,6 +40,9 @@ class OrderStatusChanged extends Notification
         if ($this->note) {
             $message->line($this->note);
         }
+        if ($order->rastreo_url) {
+            $message->line(__('Sigue tu entrega en: :link', ['link' => $order->rastreo_url]));
+        }
         $message->action(__('Ver mi pedido'), URL::temporarySignedRoute('orders.access', now()->addDays(30), $order));
 
         return $message->salutation(__('Saludos, :store', ['store' => app(Settings::class)->get('name')]));

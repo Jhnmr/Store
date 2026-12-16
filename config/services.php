@@ -18,6 +18,13 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    // Rastreo: app de entregas y transportistas (repositorio Jhnmr/rastreo). Ver docs/RASTREO.md.
+    'rastreo' => [
+        'url' => env('RASTREO_URL'),
+        'token' => env('RASTREO_TOKEN'),
+        'webhook_secret' => env('RASTREO_WEBHOOK_SECRET'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

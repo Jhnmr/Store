@@ -74,3 +74,9 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Etapa 9 · Plantillas de tienda
 - [x] Etapa 10 · Carritos abandonados y copias de seguridad desde el panel
 
+## Plan de transportistas (en la app Rastreo, repositorio Jhnmr/rastreo)
+
+- [x] Etapa 11 · Rastreo: seguimiento con código, prueba de entrega, entregas fallidas, WhatsApp, API y webhook
+- [x] Conectar la tienda con Rastreo (`docs/RASTREO.md`)
+- [ ] Etapas 12 a 14: se siguen en `docs/ROADMAP.md` de Rastreo
+
