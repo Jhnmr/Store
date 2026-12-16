@@ -14,6 +14,9 @@
     @include('account._order-summary', ['order' => $order])
     @include('account._payment', ['order' => $order])
     <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+        @if ($order->rastreo_url)
+            <a href="{{ $order->rastreo_url }}" target="_blank" rel="noopener" class="btn btn-primary">{{ __('Rastrear mi pedido') }}</a>
+        @endif
         <a href="{{ route('support.create', ['tema' => 'order', 'pedido' => $order->reference]) }}" class="btn btn-outline-secondary">{{ __('¿Algún problema con este pedido?') }}</a>
         @include('partials.whatsapp-button', [
             'message' => __('Hola, tengo una consulta sobre mi pedido :reference.', ['reference' => $order->reference]),

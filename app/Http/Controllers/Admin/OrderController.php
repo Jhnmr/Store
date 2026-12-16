@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\DeliveryAssigned;
 use App\Notifications\OrderStatusChanged;
 use App\Notifications\PaymentProofRejected;
+use App\Services\Shipping\Rastreo;
 use App\Services\Shop\OrderStatusService;
 use App\Services\Shop\ReceiptPdf;
 use App\Support\ActivityLogger;
@@ -162,6 +163,20 @@ class OrderController extends Controller
         $logger->log('order.proof_reviewed', "Comprobante del pedido {$order->reference}: {$data['decision']}", $order);
 
         return to_route('admin.orders.show', $order)->with('status', $approve ? __('Pago confirmado.') : __('Comprobante rechazado; avisamos al cliente.'));
+    }
+
+    /** Manda (o vuelve a mandar) el pedido a Rastreo, por si no estaba conectado o no respondió. */
+    public function sendToRastreo(Order $order, Rastreo $rastreo, ActivityLogger $logger): RedirectResponse
+    {
+        if (! $rastreo->enabled() || ! $order->isHomeDelivery() || in_array($order->status, ['pending', 'delivered', 'cancelled'], true)) {
+            return back()->withErrors(['rastreo' => __('Este pedido no se puede mandar a Rastreo.')]);
+        }
+        if (! $rastreo->send($order)) {
+            return back()->withErrors(['rastreo' => __('Rastreo no respondió. Inténtalo de nuevo en unos minutos.')]);
+        }
+        $logger->log('order.rastreo', "Pedido {$order->reference} mandado a Rastreo", $order);
+
+        return to_route('admin.orders.show', $order)->with('status', __('Pedido mandado a Rastreo. Código: :code', ['code' => $order->rastreo_code]));
     }
 
     public function receipt(Order $order, ReceiptPdf $pdf): Response

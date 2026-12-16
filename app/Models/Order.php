@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'reference', 'user_id', 'courier_id', 'recovered_cart', 'courier_assigned_at', 'status', 'payment_method', 'payment_label', 'payment_instructions', 'payment_status', 'paid_at', 'name', 'email', 'phone', 'locale', 'country_code', 'currency_code',
     'exchange_rate', 'shipping_method', 'shipping_label', 'region_id', 'region_name', 'city', 'address',
-    'address_reference', 'tracking_number', 'subtotal', 'coupon_code', 'discount_amount', 'shipping_cost', 'tax_rate', 'tax_amount',
+    'address_reference', 'tracking_number', 'rastreo_code', 'rastreo_url', 'rastreo_status', 'subtotal', 'coupon_code', 'discount_amount', 'shipping_cost', 'tax_rate', 'tax_amount',
     'tax_included', 'total', 'weight_grams', 'customer_note', 'admin_note',
 ])]
 class Order extends Model
@@ -22,6 +22,17 @@ class Order extends Model
         'paid' => 'Pagado',
         'preparing' => 'En preparación',
         'shipped' => 'Enviado',
+        'delivered' => 'Entregado',
+        'cancelled' => 'Cancelado',
+    ];
+
+    /** Estados que avisa Rastreo (app de entregas), para mostrarlos en el panel. */
+    public const RASTREO_STATUSES = [
+        'received' => 'Recibido',
+        'assigned' => 'Asignado',
+        'on_the_way' => 'En camino',
+        'failed' => 'Intento de entrega fallido',
+        'returned' => 'Devuelto a la bodega',
         'delivered' => 'Entregado',
         'cancelled' => 'Cancelado',
     ];
@@ -88,6 +99,23 @@ class Order extends Model
     public function courier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'courier_id');
+    }
+
+    /** ¿Va con un transportista? (no aplica al retiro en tienda) */
+    public function isHomeDelivery(): bool
+    {
+        return $this->shipping_method !== 'pickup';
+    }
+
+    /** Monto que el transportista cobra al entregar, en la moneda del cliente; null si ya está pagado. */
+    public function amountToCollect(): ?float
+    {
+        if ($this->payment_status === 'paid') {
+            return null;
+        }
+        $decimals = self::currency($this->currency_code)?->decimals ?? 2;
+
+        return round((float) $this->total * (float) $this->exchange_rate, $decimals);
     }
 
     /** Enlace de Google Maps que busca la dirección de entrega (sin API ni costo). */

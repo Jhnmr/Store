@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Rastreo avisa los cambios de estado con su propia firma (ver RastreoWebhookController).
+        $middleware->validateCsrfTokens(except: ['webhooks/rastreo']);
         $middleware->web(append: [
             ApplyStorePreferences::class,
             SecurityHeaders::class,

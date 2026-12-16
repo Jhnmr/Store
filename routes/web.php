@@ -18,6 +18,7 @@ use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\StockAlertController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\Webhooks\RastreoWebhookController;
 use App\Http\Controllers\WishlistController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,9 @@ Route::get('/pedido/{order}/pago', [OrderPaymentController::class, 'access'])->m
 Route::post('/pedido/{order}/comprobante', [OrderPaymentController::class, 'uploadProof'])->middleware('throttle:10,1')->name('orders.proof');
 Route::get('/pedido/{order}/comprobante.pdf', [OrderPaymentController::class, 'receipt'])->middleware('throttle:20,1')->name('orders.receipt');
 Route::get('/cuenta/pedidos/{order}', [AccountOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('account.orders.show');
+
+// Rastreo (entregas) avisa aquí cada cambio de estado, con su firma.
+Route::post('/webhooks/rastreo', RastreoWebhookController::class)->middleware('throttle:120,1')->name('webhooks.rastreo');
 
 // Servicios: cotizaciones y reservas (invitados o clientes con cuenta).
 Route::get('/cotizar/{product:slug?}', [ServiceRequestController::class, 'quoteForm'])->name('services.quote');
@@ -231,6 +235,7 @@ Route::prefix('admin')
 
         Route::middleware('can:'.Permissions::ORDERS_MANAGE)->group(function () {
             Route::put('pedidos/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');
+            Route::post('pedidos/{order}/rastreo', [Admin\OrderController::class, 'sendToRastreo'])->middleware('throttle:10,1')->name('orders.rastreo');
             Route::post('pedidos/{order}/comprobantes/{proof}/revisar', [Admin\OrderController::class, 'review'])->name('orders.review');
             Route::get('envios', [Admin\ShippingZoneController::class, 'index'])->name('shipping.index');
             Route::put('envios/retiro', [Admin\ShippingZoneController::class, 'pickup'])->name('shipping.pickup');
