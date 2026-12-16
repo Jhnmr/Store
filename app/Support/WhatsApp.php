@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\Order;
+use Illuminate\Support\Str;
+
 /**
  * Enlaces "Escríbenos por WhatsApp" con el mensaje ya escrito.
  * Usan wa.me, que abre la app en el celular o WhatsApp Web en la computadora, sin costo ni API.
@@ -42,5 +45,30 @@ class WhatsApp
         }
 
         return 'https://wa.me/'.ltrim($digits, '0').($message !== '' ? '?text='.rawurlencode($message) : '');
+    }
+
+    /**
+     * Mensajes listos para que el transportista avise al cliente, cada uno con el enlace de seguimiento.
+     * Se abren en WhatsApp para enviarlos con un toque (sin API ni costo).
+     *
+     * @return array<string, string> texto del botón => enlace de WhatsApp
+     */
+    public static function deliveryMessages(Order $order, string $courierName, string $store): array
+    {
+        $replace = [
+            'name' => Str::of($order->name)->before(' ')->toString(),
+            'courier' => Str::of($courierName)->before(' ')->toString(),
+            'store' => $store,
+            'reference' => $order->reference,
+            'link' => (string) $order->trackingUrl(),
+        ];
+        $messages = [
+            __('Voy en camino') => __('Hola :name, soy :courier de :store. Ya voy en camino con tu pedido :reference. Puedes seguirlo aquí: :link', $replace),
+            __('Llego en 10 minutos') => __('Hola :name, soy :courier de :store. Llego en unos 10 minutos con tu pedido :reference.', $replace),
+            __('Estoy afuera') => __('Hola :name, soy :courier de :store. Ya estoy afuera con tu pedido :reference.', $replace),
+            __('No te encontré') => __('Hola :name, soy :courier de :store. Pasé a entregar tu pedido :reference y no te encontré. ¿Cuándo te queda bien que vuelva? Seguimiento: :link', $replace),
+        ];
+
+        return array_filter(array_map(fn (string $message) => self::chat($order->phone, $message), $messages));
     }
 }

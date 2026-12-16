@@ -24,6 +24,10 @@ class OrderStatusChanged extends Notification
             'paid' => __('Confirmamos el pago de tu pedido. Pronto lo prepararemos.'),
             'preparing' => __('Estamos preparando tu pedido.'),
             'shipped' => __('Tu pedido va en camino.'),
+            'failed' => $order->delivery_date
+                ? __('Intentamos entregar tu pedido pero no fue posible. Lo intentaremos de nuevo el :date.', ['date' => $order->delivery_date->translatedFormat('l j \\d\\e F')])
+                : __('Intentamos entregar tu pedido pero no fue posible. Te contactaremos para coordinar otro intento.'),
+            'returned' => __('Tu pedido regresó a la tienda porque no pudimos entregarlo. Escríbenos para coordinar una nueva entrega.'),
             'delivered' => __('Tu pedido fue entregado. ¡Gracias por tu compra!'),
             'cancelled' => __('Tu pedido fue cancelado. Si tienes dudas, contáctanos.'),
             default => __('Tu pedido cambió de estado: :status', ['status' => $order->statusLabel()]),
@@ -39,6 +43,9 @@ class OrderStatusChanged extends Notification
         }
         if ($this->note) {
             $message->line($this->note);
+        }
+        if ($order->trackingUrl()) {
+            $message->line(__('Sigue tu pedido en: :link', ['link' => $order->trackingUrl()]));
         }
         $message->action(__('Ver mi pedido'), URL::temporarySignedRoute('orders.access', now()->addDays(30), $order));
 

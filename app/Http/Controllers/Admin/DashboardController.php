@@ -53,7 +53,7 @@ class DashboardController extends Controller
                 ->whereHas('product', fn ($query) => $query->where('track_inventory', true))->count(), route('admin.inventory.index', ['bajo' => 1])];
         }
         if ($user->can(Permissions::DELIVERIES_MANAGE)) {
-            $pending[] = [__('Entregas asignadas a ti'), Order::query()->where('courier_id', $user->id)->whereIn('status', ['paid', 'preparing', 'shipped'])->count(), route('admin.deliveries.index')];
+            $pending[] = [__('Entregas asignadas a ti'), Order::query()->where('courier_id', $user->id)->whereIn('status', Order::COURIER_OPEN_STATUSES)->count(), route('admin.deliveries.index')];
         }
         if ($user->can(Permissions::OVERTIME_APPROVE)) {
             $pending[] = [__('Horas extra por revisar'), OvertimeEntry::query()->where('status', 'pending')->count(), route('admin.overtime-review.index', ['estado' => 'pending'])];

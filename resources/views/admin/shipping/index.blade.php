@@ -14,6 +14,29 @@
     </div>
 </form>
 
+<form method="POST" action="{{ route('admin.shipping.delivery') }}" class="card card-body mb-4" novalidate>
+    @csrf
+    @method('PUT')
+    <h2 class="h6">{{ __('Entregas a domicilio') }}</h2>
+    <p class="small text-body-secondary">{{ __('Lo que pide la app del transportista al marcar un pedido como entregado.') }}</p>
+    @php($proofOptions = ['always' => __('Siempre'), 'cod' => __('Solo si cobra contra entrega'), 'never' => __('Opcional')])
+    <div class="row g-2 align-items-end">
+        @foreach (['photo_required' => __('Foto del paquete'), 'signature_required' => __('Firma de quien recibe')] as $field => $fieldLabel)
+            <div class="col-md-4 mb-3">
+                <label for="{{ $field }}" class="form-label">{{ $fieldLabel }}</label>
+                <select id="{{ $field }}" name="{{ $field }}" class="form-select">
+                    @foreach ($proofOptions as $value => $optionLabel)
+                        <option value="{{ $value }}" @selected(old($field, $delivery[$field] ?? 'never') === $value)>{{ $optionLabel }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @endforeach
+        <div class="col-md-2"><x-field name="max_attempts" type="number" :label="__('Intentos')" :value="$delivery['max_attempts'] ?? 3" min="1" max="5" /></div>
+        <div class="col-md-2 mb-3"><button type="submit" class="btn btn-outline-primary">{{ __('Guardar') }}</button></div>
+    </div>
+    <div class="form-text mt-0">{{ __('Después de ese número de intentos fallidos el pedido pasa a «Devuelto a la tienda».') }}</div>
+</form>
+
 @foreach ($countries as $country)
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">

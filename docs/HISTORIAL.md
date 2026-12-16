@@ -2,6 +2,27 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-16 · Etapa 11: seguimiento de pedidos y prueba de entrega
+
+- **Código de seguimiento** en cada pedido (`TRK-` y 8 caracteres fáciles de dictar). Los pedidos que ya
+  existían recibieron el suyo. Llega en el correo de compra, en cada aviso de cambio de estado, en la página de
+  gracias y en "Mi cuenta".
+- **Página pública `/seguimiento`** (enlace "Rastrear mi pedido" al pie de la tienda): línea de tiempo con flechas
+  Recibido → Preparando → Asignado → En camino → Entregado, con los desvíos a la vista (intento fallido,
+  reprogramado, devuelto, cancelado). Sin mapa y sin datos personales: solo ciudad, nombre del transportista y
+  quién recibió.
+- **Prueba de entrega** en "Mis entregas": quién recibe, foto del paquete (con la cámara del celular) y firma con
+  el dedo. Se guardan en el disco privado y el personal las ve en el pedido, con la ubicación del celular si dio
+  permiso.
+- **Entrega fallida**: motivo (no había nadie, dirección mala, no contesta, no lo quiso, dañado, otro), detalle,
+  foto opcional y fecha para reintentar. Estados nuevos **Intento de entrega fallido** y **Devuelto a la tienda**;
+  al llegar al máximo de intentos el paquete regresa solo a la tienda.
+- **Mensajes de WhatsApp listos** para el transportista (Voy en camino, Llego en 10 minutos, Estoy afuera, No te
+  encontré) con el enlace de seguimiento, y botón para enviar el enlace desde el pedido.
+- **Configuración → Envíos → Entregas a domicilio**: foto y firma obligatorias siempre, solo contra entrega u
+  opcionales, y número de intentos (1 a 5). El pedido tiene una **fecha de entrega** opcional para reprogramar.
+- Guía "Entregas con transportista" actualizada y guía nueva para clientes "Rastrear mi pedido".
+
 ## 2026-12-15 · Etapa 10: carritos abandonados y copias de seguridad en el panel
 
 - **Marketing → Carritos abandonados**: carritos con productos sin tocar desde hace una hora (últimos 30 días),

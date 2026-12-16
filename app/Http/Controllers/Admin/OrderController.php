@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DeliveryAttempt;
 use App\Models\Order;
 use App\Models\PaymentProof;
 use App\Models\User;
 use App\Notifications\DeliveryAssigned;
 use App\Notifications\OrderStatusChanged;
 use App\Notifications\PaymentProofRejected;
+use App\Services\Shipping\DeliveryService;
 use App\Services\Shop\OrderStatusService;
 use App\Services\Shop\ReceiptPdf;
 use App\Support\ActivityLogger;
@@ -58,7 +60,7 @@ class OrderController extends Controller
     public function show(Order $order): View
     {
         return view('admin.orders.show', [
-            'order' => $order->load(['items', 'statusChanges.user', 'user', 'courier', 'paymentProofs.reviewer']),
+            'order' => $order->load(['items', 'statusChanges.user', 'user', 'courier', 'paymentProofs.reviewer', 'deliveryAttempts.courier']),
             'statuses' => Order::STATUSES,
             'couriers' => $order->shipping_method === 'pickup' ? collect() : $this->couriers(),
         ]);
@@ -81,6 +83,7 @@ class OrderController extends Controller
             'tracking_number' => ['nullable', 'string', 'max:80'],
             'admin_note' => ['nullable', 'string', 'max:2000'],
             'courier_id' => ['nullable', 'integer', Rule::in($this->couriers()->modelKeys())],
+            'delivery_date' => ['nullable', 'date'],
         ]);
 
         $courierId = $request->has('courier_id') ? ($data['courier_id'] ?? null) : $order->courier_id;
@@ -91,6 +94,7 @@ class OrderController extends Controller
             'admin_note' => $data['admin_note'] ?? null,
             'courier_id' => $courierId,
             'courier_assigned_at' => $courierChanged ? ($courierId ? now() : null) : $order->courier_assigned_at,
+            'delivery_date' => $request->has('delivery_date') ? ($data['delivery_date'] ?? null) : $order->delivery_date,
         ]);
 
         if ($courierChanged) {
@@ -124,6 +128,15 @@ class OrderController extends Controller
         return $isPdf
             ? Storage::disk('local')->download($proof->path, $order->reference.'-'.$proof->id.'.pdf')
             : Storage::disk('local')->response($proof->path, headers: ['Cache-Control' => 'private, max-age=3600']);
+    }
+
+    /** Foto o firma de una entrega (disco privado). */
+    public function deliveryFile(Order $order, DeliveryAttempt $attempt, string $kind): StreamedResponse
+    {
+        $path = $kind === 'firma' ? $attempt->signature_path : $attempt->photo_path;
+        abort_unless($attempt->order_id === $order->id && $path && Storage::disk(DeliveryService::DISK)->exists($path), 404);
+
+        return Storage::disk(DeliveryService::DISK)->response($path, headers: ['Cache-Control' => 'private, max-age=3600']);
     }
 
     /** Aprueba o rechaza un comprobante. Aprobar marca el pedido como pagado. */

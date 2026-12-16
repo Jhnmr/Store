@@ -18,6 +18,7 @@ use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\StockAlertController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\WishlistController;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,10 @@ Route::get('/pedido/{order}/pago', [OrderPaymentController::class, 'access'])->m
 Route::post('/pedido/{order}/comprobante', [OrderPaymentController::class, 'uploadProof'])->middleware('throttle:10,1')->name('orders.proof');
 Route::get('/pedido/{order}/comprobante.pdf', [OrderPaymentController::class, 'receipt'])->middleware('throttle:20,1')->name('orders.receipt');
 Route::get('/cuenta/pedidos/{order}', [AccountOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('account.orders.show');
+
+// Seguimiento público del pedido con su código (sin iniciar sesión).
+Route::get('/seguimiento', [TrackingController::class, 'index'])->middleware('throttle:20,1')->name('tracking.index');
+Route::get('/seguimiento/{code}', [TrackingController::class, 'show'])->middleware('throttle:30,1')->name('tracking.show');
 
 // Servicios: cotizaciones y reservas (invitados o clientes con cuenta).
 Route::get('/cotizar/{product:slug?}', [ServiceRequestController::class, 'quoteForm'])->name('services.quote');
@@ -209,12 +214,15 @@ Route::prefix('admin')
             Route::get('pedidos/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
             Route::get('pedidos/{order}/pdf', [Admin\OrderController::class, 'receipt'])->name('orders.receipt');
             Route::get('pedidos/{order}/comprobantes/{proof}', [Admin\OrderController::class, 'proof'])->name('orders.proof');
+            Route::get('pedidos/{order}/entregas/{attempt}/{kind}', [Admin\OrderController::class, 'deliveryFile'])->whereIn('kind', ['foto', 'firma'])->name('orders.delivery-file');
         });
 
         Route::middleware('can:'.Permissions::DELIVERIES_MANAGE)->group(function () {
             Route::get('entregas', [Admin\DeliveryController::class, 'index'])->name('deliveries.index');
             Route::get('entregas/{order}', [Admin\DeliveryController::class, 'show'])->name('deliveries.show');
             Route::put('entregas/{order}', [Admin\DeliveryController::class, 'update'])->name('deliveries.update');
+            Route::post('entregas/{order}/entregado', [Admin\DeliveryController::class, 'deliver'])->middleware('throttle:20,1')->name('deliveries.deliver');
+            Route::post('entregas/{order}/fallido', [Admin\DeliveryController::class, 'fail'])->middleware('throttle:20,1')->name('deliveries.fail');
         });
 
         Route::middleware('can:'.Permissions::OVERTIME_LOG)->group(function () {
@@ -234,6 +242,7 @@ Route::prefix('admin')
             Route::post('pedidos/{order}/comprobantes/{proof}/revisar', [Admin\OrderController::class, 'review'])->name('orders.review');
             Route::get('envios', [Admin\ShippingZoneController::class, 'index'])->name('shipping.index');
             Route::put('envios/retiro', [Admin\ShippingZoneController::class, 'pickup'])->name('shipping.pickup');
+            Route::put('envios/entregas', [Admin\ShippingZoneController::class, 'delivery'])->name('shipping.delivery');
             Route::get('envios/zonas/crear', [Admin\ShippingZoneController::class, 'create'])->name('shipping.create');
             Route::post('envios/zonas', [Admin\ShippingZoneController::class, 'store'])->name('shipping.store');
             Route::get('envios/zonas/{zone}/editar', [Admin\ShippingZoneController::class, 'edit'])->name('shipping.edit');

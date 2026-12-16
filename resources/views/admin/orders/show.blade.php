@@ -82,6 +82,50 @@
             <div><a href="{{ route('admin.orders.receipt', $order) }}" class="btn btn-sm btn-outline-secondary">{{ __('Descargar PDF del pedido') }}</a></div>
         </div>
 
+        @if ($order->isHomeDelivery())
+            @php($trackingWhatsapp = \App\Support\WhatsApp::chat($order->phone, __('Hola :name, puedes seguir tu pedido :reference aquí: :link', ['name' => \Illuminate\Support\Str::of($order->name)->before(' '), 'reference' => $order->reference, 'link' => $order->trackingUrl()])))
+            <div class="card card-body mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h6 mb-0">{{ __('Seguimiento y entrega') }}</h2>
+                    @if ($order->delivery_attempts > 0)
+                        <span class="badge text-bg-light border">{{ trans_choice(':count intento|:count intentos', $order->delivery_attempts, ['count' => $order->delivery_attempts]) }}</span>
+                    @endif
+                </div>
+                @if ($order->tracking_code)
+                    <p class="small mb-2">{{ __('Código') }}: <a href="{{ $order->trackingUrl() }}" target="_blank" rel="noopener" class="font-monospace">{{ $order->tracking_code }}</a>
+                        @if ($trackingWhatsapp) · <a href="{{ $trackingWhatsapp }}" target="_blank" rel="noopener">{{ __('Enviar por WhatsApp') }}</a> @endif</p>
+                @endif
+                @if ($order->delivery_date)
+                    <p class="small mb-2">{{ __('Entrega programada') }}: <strong>{{ $order->delivery_date->translatedFormat('l j \d\e F') }}</strong></p>
+                @endif
+                @forelse ($order->deliveryAttempts as $attempt)
+                    <div class="border rounded p-2 mb-2 small">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span @class(['fw-semibold', 'text-success' => $attempt->delivered(), 'text-danger' => ! $attempt->delivered()])>
+                                {{ $attempt->delivered() ? __('Entregado a :name', ['name' => $attempt->recipient_name]) : $attempt->reasonLabel() }}
+                            </span>
+                            <span class="text-body-secondary">{{ $attempt->created_at->setTimezone($tz)->format('d/m/Y H:i') }}</span>
+                        </div>
+                        <div class="text-body-secondary">{{ $attempt->courier?->name ?? '—' }}@if ($attempt->collected) · {{ __('cobró al entregar') }}@endif
+                            @if ($attempt->latitude !== null) · <a href="https://www.openstreetmap.org/?mlat={{ $attempt->latitude }}&mlon={{ $attempt->longitude }}#map=18/{{ $attempt->latitude }}/{{ $attempt->longitude }}" target="_blank" rel="noopener">{{ __('ver ubicación') }}</a>@endif</div>
+                        @if ($attempt->note)<div>{{ $attempt->note }}</div>@endif
+                        @if ($attempt->photo_path || $attempt->signature_path)
+                            <div class="d-flex gap-2 mt-2">
+                                @if ($attempt->photo_path)
+                                    <a href="{{ route('admin.orders.delivery-file', [$order, $attempt, 'foto']) }}" target="_blank" rel="noopener"><img src="{{ route('admin.orders.delivery-file', [$order, $attempt, 'foto']) }}" alt="{{ __('Foto de la entrega') }}" class="rounded border" style="height: 72px; width: 96px; object-fit: cover" loading="lazy"></a>
+                                @endif
+                                @if ($attempt->signature_path)
+                                    <a href="{{ route('admin.orders.delivery-file', [$order, $attempt, 'firma']) }}" target="_blank" rel="noopener"><img src="{{ route('admin.orders.delivery-file', [$order, $attempt, 'firma']) }}" alt="{{ __('Firma') }}" class="rounded border bg-white" style="height: 72px; width: 140px; object-fit: contain" loading="lazy"></a>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    <p class="small text-body-secondary mb-0">{{ __('Todavía no hay intentos de entrega.') }}</p>
+                @endforelse
+            </div>
+        @endif
+
         @if (! $canManage)
             <div class="card card-body small">
                 <p class="mb-1"><strong>{{ __('Número de guía') }}:</strong> {{ $order->tracking_number ?: '—' }}</p>
@@ -122,6 +166,10 @@
                     @error('courier_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     <div class="form-text">{{ $order->courier_assigned_at ? __('Asignado el :date', ['date' => $order->courier_assigned_at->setTimezone($tz)->format('d/m/Y H:i')]) : __('Le llega un correo y lo ve en «Mis entregas».') }}</div>
                 </div>
+            @endif
+            @if ($order->isHomeDelivery())
+                <x-field name="delivery_date" type="date" :label="__('Fecha de entrega (opcional)')" :value="$order->delivery_date?->toDateString()"
+                    :help="__('El transportista y el cliente ven esta fecha. Útil para reprogramar.')" />
             @endif
             <div class="mb-3">
                 <label for="admin_note" class="form-label">{{ __('Notas internas') }}</label>

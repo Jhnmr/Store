@@ -74,3 +74,9 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Etapa 9 · Plantillas de tienda
 - [x] Etapa 10 · Carritos abandonados y copias de seguridad desde el panel
 
+## Plan de transportistas
+
+- [x] Etapa 11 · Código y página de seguimiento, prueba de entrega (foto, firma), entregas fallidas y WhatsApp
+- [ ] Etapa 12 · Ficha del transportista (licencias, vehículo, documentos), zonas y asignación, ruta del día, ubicación y mapa para administradores, rol Despachador
+- [ ] Etapa 13 · Pago al transportista (por entrega, km y zona), cierre de caja, gastos, reportes y calificación
+- [ ] Etapa 14 · Reembolsos y devoluciones con reglas automáticas, guías y páginas de ayuda

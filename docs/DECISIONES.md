@@ -286,3 +286,15 @@ con un segundo disco, con «Google Drive para escritorio» o con un NAS. En un s
 documentado rclone. Las copias traen todos los datos, así que tienen su propio permiso (`backups.manage`) y cada
 descarga queda en Actividad.
 
+## 2026-12-16 · Seguimiento con código público y prueba de entrega privada
+El cliente rastrea con un código aleatorio (`orders.tracking_code`, `TRK-` y 8 caracteres sin 0/O ni 1/I/L) en
+lugar de la referencia del pedido, que es corta y se ve en comprobantes. La página es pública, sin iniciar sesión,
+y por eso muestra solo el estado, la ciudad, el nombre del transportista y quién recibió; nada de dirección,
+teléfono, correo ni productos. Tampoco lleva mapa: Daniel la quiere ligera, y el mapa queda para el panel.
+Cada intento se guarda en `delivery_attempts` (entregado o fallido, con motivo, foto, firma y coordenadas). Fotos y
+firmas van al disco privado; la firma llega como PNG en base64 y se vuelve a dibujar con Intervention antes de
+guardarla. La ubicación del celular se toma solo al confirmar (si el transportista da permiso), y servirá para
+calcular kilómetros en la Etapa 13. Los intentos fallidos usan dos estados nuevos del pedido (`failed` y
+`returned`) en lugar de un estado aparte de "entrega", para que reportes, filtros e historial sigan funcionando
+igual; un pedido devuelto se puede volver a enviar o cancelar (cancelar devuelve el stock).
+

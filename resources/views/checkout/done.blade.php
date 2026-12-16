@@ -8,6 +8,10 @@
         <h1 class="h3">{{ __('¡Gracias! Recibimos tu pedido') }}</h1>
         <p class="lead fs-6">{{ __('Número de pedido') }}: <strong>{{ $order->reference }}</strong></p>
         <p class="text-body-secondary">{{ __('Te enviamos el resumen por correo.') }}</p>
+        @if ($order->trackingUrl())
+            <p class="mb-0">{{ __('Código de seguimiento') }}: <strong class="font-monospace">{{ $order->tracking_code }}</strong>
+                · <a href="{{ $order->trackingUrl() }}">{{ __('Rastrear mi pedido') }}</a></p>
+        @endif
         @if ($order->created_at->isToday() && ($reviewNote = app(\App\Services\Schedule\WorkCalendar::class)->afterOrderMessage()))
             <p class="fw-semibold">{{ $reviewNote }}</p>
         @endif

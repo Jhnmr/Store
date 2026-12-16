@@ -5,7 +5,7 @@
 @section('content')
 <ul class="nav nav-pills mb-3 gap-1">
     <li class="nav-item"><a href="{{ route('admin.deliveries.index') }}" @class(['nav-link py-1', 'active' => ! $done])>{{ __('Por entregar') }} <span class="badge text-bg-light border">{{ $pendingCount }}</span></a></li>
-    <li class="nav-item"><a href="{{ route('admin.deliveries.index', ['ver' => 'entregadas']) }}" @class(['nav-link py-1', 'active' => $done])>{{ __('Entregadas (30 días)') }}</a></li>
+    <li class="nav-item"><a href="{{ route('admin.deliveries.index', ['ver' => 'entregadas']) }}" @class(['nav-link py-1', 'active' => $done])>{{ __('Terminadas (30 días)') }}</a></li>
 </ul>
 
 @forelse ($orders as $order)
@@ -16,6 +16,14 @@
                 <div class="small text-body-secondary">{{ $order->reference }} · {{ trans_choice(':count producto|:count productos', $order->items_count, ['count' => $order->items_count]) }}</div>
                 @if ($order->address)
                     <div class="small mt-1">{{ $order->address }}, {{ $order->city }}</div>
+                @endif
+                @if ($order->delivery_date)
+                    <div @class(['small mt-1 fw-semibold', 'text-danger' => $order->delivery_date->isPast() && ! $order->delivery_date->isToday()])>
+                        {{ $order->delivery_date->isToday() ? __('Entregar hoy') : __('Entregar el :date', ['date' => $order->delivery_date->translatedFormat('D j M')]) }}
+                    </div>
+                @endif
+                @if ($order->delivery_attempts > 0 && $order->status !== 'delivered')
+                    <div class="small text-body-secondary">{{ trans_choice(':count intento|:count intentos', $order->delivery_attempts, ['count' => $order->delivery_attempts]) }}</div>
                 @endif
             </div>
             @include('admin.orders._status', ['order' => $order])

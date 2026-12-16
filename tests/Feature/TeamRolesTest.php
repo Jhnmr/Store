@@ -12,8 +12,10 @@ use App\Support\Permissions;
 use App\Support\Settings;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Etapa 5: contador, agente de inventario, transportista y horas extra. */
@@ -123,6 +125,7 @@ class TeamRolesTest extends TestCase
 
     public function test_courier_sees_only_their_deliveries_and_marks_them_delivered(): void
     {
+        Storage::fake('local');
         $courier = User::factory()->withRole(Permissions::ROLE_COURIER)->create();
         $other = User::factory()->withRole(Permissions::ROLE_COURIER)->create();
         $mine = $this->order(['courier_id' => $courier->id, 'courier_assigned_at' => now(), 'payment_status' => 'unpaid', 'status' => 'preparing']);
@@ -142,14 +145,15 @@ class TeamRolesTest extends TestCase
         $this->put(route('admin.deliveries.update', $mine), ['status' => 'shipped'])->assertRedirect(route('admin.deliveries.show', $mine));
         $this->assertSame('shipped', $mine->fresh()->status);
 
-        $this->put(route('admin.deliveries.update', $mine), ['status' => 'delivered', 'collected' => '1'])->assertRedirect(route('admin.deliveries.index'));
+        $this->post(route('admin.deliveries.deliver', $mine), ['recipient_name' => 'Ana', 'collected' => '1', 'photo' => UploadedFile::fake()->image('paquete.jpg')])
+            ->assertRedirect(route('admin.deliveries.index'));
         $mine->refresh();
         $this->assertSame('delivered', $mine->status);
         $this->assertSame('paid', $mine->payment_status);
         $this->assertSame($courier->id, $mine->statusChanges()->latest('id')->first()->user_id);
         Notification::assertSentTimes(OrderStatusChanged::class, 2);
 
-        $this->put(route('admin.deliveries.update', $theirs), ['status' => 'delivered'])->assertNotFound();
+        $this->put(route('admin.deliveries.update', $theirs), ['status' => 'shipped'])->assertNotFound();
         $this->put(route('admin.deliveries.update', $mine), ['status' => 'shipped'])->assertSessionHasErrors('status');
     }
 

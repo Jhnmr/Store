@@ -52,6 +52,10 @@ class OrderPlaced extends Notification
             $message->line($reviewNote);
         }
 
+        if ($order->trackingUrl()) {
+            $message->line(__('Tu código de seguimiento es :code. Síguelo en :link', ['code' => $order->tracking_code, 'link' => $order->trackingUrl()]));
+        }
+
         // Enlace firmado: sirve también a quien compró sin cuenta.
         $message->action(__('Ver mi pedido'), URL::temporarySignedRoute('orders.access', now()->addDays(30), $order));
 

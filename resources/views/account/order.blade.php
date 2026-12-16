@@ -10,10 +10,14 @@
         <span class="badge text-bg-light border fs-6">{{ $order->statusLabel() }}</span>
     </div>
     <p class="small text-body-secondary">{{ __('Realizado el :date', ['date' => $order->created_at->setTimezone(\App\Models\Booking::timezone())->format('d/m/Y H:i')]) }}
+        @if ($order->tracking_code) · {{ __('Seguimiento') }}: <span class="font-monospace">{{ $order->tracking_code }}</span> @endif
         @if ($order->tracking_number) · {{ __('Número de guía: :number', ['number' => $order->tracking_number]) }} @endif</p>
     @include('account._order-summary', ['order' => $order])
     @include('account._payment', ['order' => $order])
     <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+        @if ($order->trackingUrl())
+            <a href="{{ $order->trackingUrl() }}" class="btn btn-primary">{{ __('Rastrear mi pedido') }}</a>
+        @endif
         <a href="{{ route('support.create', ['tema' => 'order', 'pedido' => $order->reference]) }}" class="btn btn-outline-secondary">{{ __('¿Algún problema con este pedido?') }}</a>
         @include('partials.whatsapp-button', [
             'message' => __('Hola, tengo una consulta sobre mi pedido :reference.', ['reference' => $order->reference]),

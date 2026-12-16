@@ -120,6 +120,15 @@ return [
         ],
     ],
 
+    'delivery' => [
+        // Prueba de entrega que pide el transportista al marcar "Entregado":
+        // always (siempre) · cod (solo si cobra contra entrega) · never (opcional).
+        'photo_required' => 'always',
+        'signature_required' => 'cod',
+        // Intentos fallidos antes de que el paquete regrese solo a la tienda.
+        'max_attempts' => 3,
+    ],
+
     'payments' => [
         // Formas de pago disponibles. Se activan y configuran en el panel → Métodos de pago.
         'methods' => [

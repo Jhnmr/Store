@@ -80,7 +80,7 @@ class AccountHealth
         }
 
         if ($user->can(Permissions::DELIVERIES_MANAGE)) {
-            $deliveries = Order::query()->where('courier_id', $user->id)->whereIn('status', ['paid', 'preparing', 'shipped'])
+            $deliveries = Order::query()->where('courier_id', $user->id)->whereIn('status', Order::COURIER_OPEN_STATUSES)
                 ->where('courier_assigned_at', '<', now()->subHours(48))->count();
             $add('deliveries_late', __('Tus entregas asignadas hace más de 2 días'), $deliveries, 'warning',
                 trans_choice(':count entrega pendiente|:count entregas pendientes', $deliveries, ['count' => $deliveries]), route('admin.deliveries.index'));

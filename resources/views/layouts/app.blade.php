@@ -130,6 +130,7 @@
                 @foreach ($storeLayout->links('footer') as [$linkLabel, $linkUrl])
                     <li class="list-inline-item"><a href="{{ $linkUrl }}" class="link-secondary">{{ $linkLabel }}</a></li>
                 @endforeach
+                <li class="list-inline-item"><a href="{{ route('tracking.index') }}" class="link-secondary">{{ __('Rastrear mi pedido') }}</a></li>
             </ul>
             @foreach ($storeLayout->notes('footer') as $note)
                 <p class="mb-2" style="white-space: pre-line">{{ $note }}</p>

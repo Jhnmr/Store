@@ -22,6 +22,9 @@ class ShippingZoneController extends Controller
 {
     public const MAX_RATES = 6;
 
+    /** always · cod (solo pago contra entrega) · never (opcional). */
+    public const PROOF_RULES = ['always', 'cod', 'never'];
+
     public function index(Settings $settings): View
     {
         return view('admin.shipping.index', [
@@ -32,6 +35,7 @@ class ShippingZoneController extends Controller
                 'enabled' => (bool) $settings->get('shipping.pickup_enabled', true),
                 'address' => $settings->get('shipping.pickup_address'),
             ],
+            'delivery' => $settings->group('delivery'),
         ]);
     }
 
@@ -83,6 +87,26 @@ class ShippingZoneController extends Controller
         $changes = SettingsController::changes($settings, $values);
         $settings->setMany($values);
         $logger->log('settings.updated', 'Retiro en tienda actualizado', properties: $changes);
+
+        return to_route('admin.shipping.index')->with('status', __('Ajustes guardados.'));
+    }
+
+    /** Prueba de entrega que se pide al transportista y cuántos intentos se hacen antes de devolver el paquete. */
+    public function delivery(Request $request, Settings $settings, ActivityLogger $logger): RedirectResponse
+    {
+        $data = $request->validate([
+            'photo_required' => ['required', Rule::in(self::PROOF_RULES)],
+            'signature_required' => ['required', Rule::in(self::PROOF_RULES)],
+            'max_attempts' => ['required', 'integer', 'between:1,5'],
+        ]);
+        $values = [
+            'delivery.photo_required' => $data['photo_required'],
+            'delivery.signature_required' => $data['signature_required'],
+            'delivery.max_attempts' => (int) $data['max_attempts'],
+        ];
+        $changes = SettingsController::changes($settings, $values);
+        $settings->setMany($values);
+        $logger->log('settings.updated', 'Ajustes de entregas actualizados', properties: $changes);
 
         return to_route('admin.shipping.index')->with('status', __('Ajustes guardados.'));
     }

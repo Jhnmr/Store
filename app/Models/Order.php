@@ -4,13 +4,14 @@ namespace App\Models;
 
 use App\Services\Payments\PaymentRegistry;
 use App\Support\Settings;
+use App\Support\TrackingCode;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'reference', 'user_id', 'courier_id', 'recovered_cart', 'courier_assigned_at', 'status', 'payment_method', 'payment_label', 'payment_instructions', 'payment_status', 'paid_at', 'name', 'email', 'phone', 'locale', 'country_code', 'currency_code',
+    'reference', 'tracking_code', 'user_id', 'courier_id', 'recovered_cart', 'courier_assigned_at', 'delivery_date', 'delivery_attempts', 'status', 'payment_method', 'payment_label', 'payment_instructions', 'payment_status', 'paid_at', 'name', 'email', 'phone', 'locale', 'country_code', 'currency_code',
     'exchange_rate', 'shipping_method', 'shipping_label', 'region_id', 'region_name', 'city', 'address',
     'address_reference', 'tracking_number', 'subtotal', 'coupon_code', 'discount_amount', 'shipping_cost', 'tax_rate', 'tax_amount',
     'tax_included', 'total', 'weight_grams', 'customer_note', 'admin_note',
@@ -22,9 +23,14 @@ class Order extends Model
         'paid' => 'Pagado',
         'preparing' => 'En preparación',
         'shipped' => 'Enviado',
+        'failed' => 'Intento de entrega fallido',
+        'returned' => 'Devuelto a la tienda',
         'delivered' => 'Entregado',
         'cancelled' => 'Cancelado',
     ];
+
+    /** Estados en los que el pedido sigue en manos del transportista (por entregar o por reintentar). */
+    public const COURIER_OPEN_STATUSES = ['paid', 'preparing', 'shipped', 'failed'];
 
     public const PAYMENT_STATUSES = [
         'unpaid' => 'Sin pagar',
@@ -33,12 +39,17 @@ class Order extends Model
         'rejected' => 'Comprobante rechazado',
     ];
 
-    /** A qué estados se puede pasar desde cada estado. Cancelado y entregado son finales. */
+    /**
+     * A qué estados se puede pasar desde cada estado. Cancelado y entregado son finales.
+     * Un intento fallido se reintenta (vuelve a "enviado") o el paquete regresa a la tienda.
+     */
     public const TRANSITIONS = [
         'pending' => ['paid', 'preparing', 'cancelled'],
         'paid' => ['preparing', 'shipped', 'delivered', 'cancelled'],
         'preparing' => ['shipped', 'delivered', 'cancelled'],
-        'shipped' => ['delivered', 'cancelled'],
+        'shipped' => ['delivered', 'failed', 'cancelled'],
+        'failed' => ['shipped', 'returned', 'cancelled'],
+        'returned' => ['shipped', 'cancelled'],
         'delivered' => [],
         'cancelled' => [],
     ];
@@ -58,7 +69,34 @@ class Order extends Model
             'weight_grams' => 'integer',
             'paid_at' => 'datetime',
             'courier_assigned_at' => 'datetime',
+            'delivery_date' => 'date',
+            'delivery_attempts' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Order $order) {
+            $order->tracking_code ??= TrackingCode::generate();
+        });
+    }
+
+    /** Página pública de seguimiento: se entra con el código, sin iniciar sesión. */
+    public function trackingUrl(): ?string
+    {
+        return $this->tracking_code ? route('tracking.show', $this->tracking_code) : null;
+    }
+
+    /** ¿Va con un transportista de la tienda? (no aplica al retiro en tienda) */
+    public function isHomeDelivery(): bool
+    {
+        return $this->shipping_method !== 'pickup';
+    }
+
+    /** @return HasMany<DeliveryAttempt, $this> */
+    public function deliveryAttempts(): HasMany
+    {
+        return $this->hasMany(DeliveryAttempt::class)->orderBy('id');
     }
 
     public function getRouteKeyName(): string
