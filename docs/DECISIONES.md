@@ -159,9 +159,14 @@ Una copia diaria con la base de datos y los archivos subidos, con permisos solo 
 guía insiste en copiarla fuera del servidor (rclone), porque una copia en la misma máquina no protege de perderla.
 
 ## 2026-12-14 · Usuarios de prueba sin contraseñas conocidas
-`store:demo` solo funciona con `APP_ENV=local` y genera contraseñas nuevas al azar en cada ejecución; se muestran en
+`store:demo` solo funciona con `APP_ENV=local` y genera contraseñas al azar; se muestran en
 pantalla y se guardan en `storage/app/private` con permisos solo para el dueño. Así nunca existe una cuenta con una
 contraseña publicada en el repositorio, aunque el `.env` de pruebas llegara por error a un servidor.
+
+Actualización 2026-12-16: la contraseña se crea la primera vez y se conserva en las siguientes ejecuciones (se lee
+del archivo privado y se comprueba contra el hash); `--nuevas-contrasenas` la cambia. Los correos del administrador
+y del cliente de prueba se leen del `.env` (`DEMO_ADMIN_EMAIL`, `DEMO_CUSTOMER_EMAIL`) en vez de escribirse en el
+código, porque el repositorio es público y no debe llevar correos personales.
 
 ## 2026-12-14 · Búsqueda en columnas traducibles igual en SQLite y MySQL
 Los nombres traducibles se guardan como JSON. MySQL compara JSON en binario (distingue mayúsculas y acentos), así que

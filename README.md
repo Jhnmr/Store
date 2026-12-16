@@ -82,7 +82,7 @@ php artisan serve             # http://localhost:8000
 | `vendor/bin/pint` | Ordena el estilo del código |
 | `php artisan rates:update` | Actualiza los tipos de cambio automáticos |
 | `php artisan store:create-admin` | Crea un usuario administrador |
-| `php artisan store:demo` | Solo en local: datos de ejemplo, pedidos y usuarios de prueba con contraseñas al azar |
+| `php artisan store:demo` | Solo en local: datos de ejemplo, pedidos y usuarios de prueba con contraseñas al azar que se conservan (`--nuevas-contrasenas` para cambiarlas) |
 | `php artisan store:backup` | Copia de seguridad de la base de datos y los archivos subidos |
 | `php artisan store:export-profile perfil.json` | Exporta el perfil de la tienda (para clonarla) |
 | `php artisan store:import-profile perfil.json` | Importa un perfil de tienda |
