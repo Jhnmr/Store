@@ -151,6 +151,12 @@ docker compose start         # lo vuelve a encender
 ./probar-local.sh --nuevas-contrasenas   # cambia las contraseñas de los usuarios de prueba
 ```
 
+**¿Se descarga todo cada vez? No.** La primera vez se bajan las imágenes de Docker y las librerías de PHP
+(`vendor/`) y de JavaScript (`node_modules/`). Después el script solo las instala de nuevo si cambian (por
+ejemplo, tras un `git pull` que agrega una librería), y solo recompila los estilos si cambió algo en `resources/`.
+Volver a encender no llena el disco: se reutiliza lo mismo. Para ver cuánto ocupa Docker: `docker system df`;
+para borrar lo que ya no usa: `docker system prune`.
+
 ## 7. Probar junto con Rastreo (entregas y transportistas)
 
 Rastreo es otra app, en su propio repositorio. Se descarga al lado de la tienda y se arranca con su propio script,
