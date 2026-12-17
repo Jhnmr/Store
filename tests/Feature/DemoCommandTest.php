@@ -6,6 +6,7 @@ use App\Console\Commands\LoadDemo;
 use App\Models\Order;
 use App\Models\User;
 use App\Support\Permissions;
+use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
@@ -21,6 +22,17 @@ class DemoCommandTest extends TestCase
 
         $this->artisan('store:demo')->assertFailed();
         $this->assertSame(0, User::query()->count());
+    }
+
+    public function test_public_demo_runs_outside_local_and_brands_the_store(): void
+    {
+        $this->app['env'] = 'production';
+        config(['store.demo.public' => true]);
+
+        $this->artisan('store:demo', ['--sin-pedidos' => true])->assertSuccessful();
+
+        $this->assertSame('Nativa', app(Settings::class)->get('name'));
+        $this->assertSame(count(LoadDemo::USERS), User::query()->count());
     }
 
     private string $storage;

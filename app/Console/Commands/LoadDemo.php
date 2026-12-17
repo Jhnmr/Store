@@ -23,7 +23,8 @@ use Illuminate\Support\Str;
  * usuario por rol. Las contraseñas se generan al azar la primera vez y se conservan en las siguientes
  * ejecuciones (salvo con --nuevas-contrasenas); solo se muestran aquí y en un archivo privado local.
  * Los correos del administrador y del cliente se pueden cambiar en el .env (DEMO_ADMIN_EMAIL,
- * DEMO_CUSTOMER_EMAIL), así un correo personal nunca queda escrito en el repositorio. Se niega a funcionar fuera del entorno local para que nunca llegue a un servidor real.
+ * DEMO_CUSTOMER_EMAIL), así un correo personal nunca queda escrito en el repositorio. Se niega a funcionar fuera del entorno local para que nunca llegue a un servidor real, salvo en una demo
+ * pública marcada con STORE_DEMO_PUBLIC=true, cuya base se borra en cada arranque.
  */
 class LoadDemo extends Command
 {
@@ -64,7 +65,8 @@ class LoadDemo extends Command
 
     public function handle(Settings $settings): int
     {
-        if (! app()->environment('local', 'testing')) {
+        $public = (bool) config('store.demo.public');
+        if (! $public && ! app()->environment('local', 'testing')) {
             $this->error('store:demo solo funciona con APP_ENV=local. No uses datos ni usuarios de prueba en un servidor real.');
 
             return self::FAILURE;
@@ -87,6 +89,18 @@ class LoadDemo extends Command
 
             return true;
         });
+
+        if ($public) {
+            $this->components->task('Nombre y colores de la tienda de muestra', function () use ($settings) {
+                $settings->setMany([
+                    'name' => 'Nativa',
+                    'tagline' => 'Ropa, calzado y accesorios · tienda de demostración',
+                    'theme.primary_color' => '#2a6f97',
+                ]);
+
+                return true;
+            });
+        }
 
         $file = storage_path(self::CREDENTIALS_FILE);
         $saved = $this->option('nuevas-contrasenas') ? [] : $this->savedPasswords($file);
@@ -118,6 +132,9 @@ class LoadDemo extends Command
             .collect($credentials)->map(fn ($row) => implode('  ', $row))->implode("\n")."\n");
         chmod($file, 0600);
         $this->line('También quedaron guardadas en storage/app/private/usuarios-de-prueba.txt');
+        if ($public) {
+            $this->components->warn('Demo pública: las contraseñas cambian en cada arranque y solo se ven en este registro.');
+        }
 
         return self::SUCCESS;
     }

@@ -18,7 +18,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: intl, pdo_sqlite, zip, gd
-          coverage: none
+          coverage: pcov
 
       - uses: actions/setup-node@v4
         with:
@@ -29,4 +29,22 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: npm ci && npm run build
       - run: vendor/bin/pint --test
-      - run: php artisan test
+      # Pruebas con cobertura: el resumen por archivo queda en el registro del job.
+      - run: php artisan test --coverage
+
+  larastan:
+    name: Análisis estático (Larastan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_sqlite, zip, gd
+          coverage: none
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      # Larastan se instala solo aquí para no cambiar las dependencias de producción.
+      - run: composer require --dev larastan/larastan:^3 --no-interaction --no-progress -W
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G

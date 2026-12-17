@@ -299,3 +299,12 @@ preparación (no al comprar) para no ocupar a los transportistas con pedidos sin
 sobre la entrega los manda Rastreo; por eso el webhook no manda correos desde la tienda. El rol de transportista
 de la Etapa 5 sigue funcionando para quien no use Rastreo.
 
+## Demo pública en Render (2026-12-17)
+
+La demo usa el plan gratuito de Render con Docker y SQLite dentro del contenedor, y recarga los datos de muestra en
+cada arranque. Así no hace falta una base de datos aparte ni pagar nada, y lo que cambien los visitantes se borra
+solo. `store:demo` sigue negándose fuera del entorno local salvo con `STORE_DEMO_PUBLIC=true`, que solo pone la
+imagen de la demo. Las contraseñas de los usuarios de prueba se generan al azar y solo se ven en los registros.
+
+Larastan se instala solo en el job de CI (no en `composer.json`) para no tocar el `composer.lock` mientras se
+revisan los avisos; cuando el análisis quede limpio se puede pasar a `require-dev`.

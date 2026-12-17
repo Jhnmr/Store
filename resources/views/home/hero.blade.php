@@ -15,9 +15,10 @@
         </div>
     </section>
 @else
-    <section class="text-center mb-5">
-        <h1 class="display-6">{{ $title }}</h1>
-        @if ($subtitle)<p class="lead text-body-secondary">{{ $subtitle }}</p>@endif
-        <a href="{{ $link }}" class="btn btn-primary mt-2">{{ $button }}</a>
+    {{-- Sin imagen: panel con un degradado del color principal de la tienda. --}}
+    <section class="text-center mb-5 rounded-4 py-5 px-3" style="background: linear-gradient(135deg, color-mix(in srgb, var(--bs-primary) 18%, transparent), color-mix(in srgb, var(--bs-primary) 4%, transparent))">
+        <h1 class="display-5 fw-semibold">{{ $title }}</h1>
+        @if ($subtitle)<p class="lead text-body-secondary mb-4">{{ $subtitle }}</p>@endif
+        <a href="{{ $link }}" class="btn btn-primary btn-lg px-4">{{ $button }}</a>
     </section>
 @endif

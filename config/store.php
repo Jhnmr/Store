@@ -147,6 +147,9 @@ return [
     'demo' => [
         'admin_email' => env('DEMO_ADMIN_EMAIL'),
         'customer_email' => env('DEMO_CUSTOMER_EMAIL'),
+        // Demo pública (por ejemplo en Render): permite store:demo fuera del entorno local. La base se borra en
+        // cada arranque, así que nunca debe activarse en una tienda real.
+        'public' => (bool) env('STORE_DEMO_PUBLIC', false),
     ],
 
     'theme' => [
