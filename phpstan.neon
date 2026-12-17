@@ -1,4 +1,4 @@
-# Análisis estático con Larastan (PHPStan para Laravel). En CI: ver .github/workflows/tests.yml
+# Análisis estático con Larastan (PHPStan para Laravel): vendor/bin/phpstan analyse
 includes:
     - vendor/larastan/larastan/extension.neon
 

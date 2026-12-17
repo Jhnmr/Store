@@ -306,5 +306,5 @@ cada arranque. Así no hace falta una base de datos aparte ni pagar nada, y lo q
 solo. `store:demo` sigue negándose fuera del entorno local salvo con `STORE_DEMO_PUBLIC=true`, que solo pone la
 imagen de la demo. Las contraseñas de los usuarios de prueba se generan al azar y solo se ven en los registros.
 
-Larastan se instala solo en el job de CI (no en `composer.json`) para no tocar el `composer.lock` mientras se
-revisan los avisos; cuando el análisis quede limpio se puede pasar a `require-dev`.
+Larastan va en `require-dev` (no llega a producción, que instala con `--no-dev`). Al agregarlo, Composer subió
+Laravel y Symfony a sus versiones de parche más recientes (13.48 y 7.4.27), las mismas que ya usa Rastreo.

@@ -45,6 +45,4 @@ jobs:
           coverage: none
 
       - run: composer install --no-interaction --prefer-dist --no-progress
-      # Larastan se instala solo aquí para no cambiar las dependencias de producción.
-      - run: composer require --dev larastan/larastan:^3 --no-interaction --no-progress -W
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
