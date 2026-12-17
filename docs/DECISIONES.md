@@ -308,3 +308,8 @@ imagen de la demo. Las contraseñas de los usuarios de prueba se generan al azar
 
 Larastan va en `require-dev` (no llega a producción, que instala con `--no-dev`). Al agregarlo, Composer subió
 Laravel y Symfony a sus versiones de parche más recientes (13.48 y 7.4.27), las mismas que ya usa Rastreo.
+
+Al activarlo aparecieron 73 avisos en código que ya existía (tipos de fechas en vistas, `translate()` sobre
+modelos genéricos, parámetros de rutas firmadas...). Quedan en `phpstan-baseline.neon` para que el CI falle solo
+con avisos nuevos; se van quitando de ahí a medida que se corrigen.
+

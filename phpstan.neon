@@ -1,6 +1,9 @@
 # Análisis estático con Larastan (PHPStan para Laravel): vendor/bin/phpstan analyse
 includes:
     - vendor/larastan/larastan/extension.neon
+    # Los 73 avisos que ya existían al activar Larastan (2026-12-17). Los nuevos sí hacen fallar el CI;
+    # al corregir uno, se borra su entrada aquí.
+    - phpstan-baseline.neon
 
 parameters:
     paths:
