@@ -10,7 +10,7 @@ Registro de lo que se ha hecho, de la más reciente a la más antigua.
   servicios (antes eran cilindros iguales y los servicios no tenían imagen).
 - Portada sin imagen con un degradado del color principal de la tienda; menos espacio arriba en el teléfono.
 - `TRUSTED_PROXIES` para servir bien con HTTPS detrás de un proxy.
-- CI: pruebas con cobertura (pcov) y un job de Larastan nivel 5.
+- CI: pruebas con cobertura (pcov) y un job de Larastan nivel 5 (`vendor/bin/phpstan analyse`, en `require-dev`).
 - README con GIF del recorrido, capturas de escritorio y teléfono, diagrama y badges.
 
 ## 2026-12-16 · Probar en local: arranques rápidos

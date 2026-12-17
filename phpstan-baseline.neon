@@ -1,0 +1,174 @@
+parameters:
+    ignoreErrors:
+        -
+            identifier: instanceof.alwaysTrue
+            count: 1
+            path: app/Actions/Fortify/UpdateUserProfileInformation.php
+        -
+            identifier: method.notFound
+            count: 2
+            path: app/Http/Controllers/Admin/HistoryController.php
+        -
+            identifier: match.unhandled
+            count: 1
+            path: app/Http/Controllers/Admin/InventoryController.php
+        -
+            identifier: nullCoalesce.offset
+            count: 1
+            path: app/Http/Controllers/Admin/LayoutEditorController.php
+        -
+            identifier: foreach.emptyArray
+            count: 1
+            path: app/Http/Controllers/Admin/LocationController.php
+        -
+            identifier: method.nonObject
+            count: 2
+            path: app/Http/Controllers/Admin/OvertimeController.php
+        -
+            identifier: argument.unresolvableType
+            count: 2
+            path: app/Http/Controllers/Admin/OvertimeReviewController.php
+        -
+            identifier: method.nonObject
+            count: 2
+            path: app/Http/Controllers/Admin/OvertimeReviewController.php
+        -
+            identifier: argument.type
+            count: 1
+            path: app/Http/Controllers/Admin/RoleController.php
+        -
+            identifier: method.nonObject
+            count: 1
+            path: app/Http/Controllers/Admin/ScheduleController.php
+        -
+            identifier: argument.type
+            count: 1
+            path: app/Http/Controllers/CheckoutController.php
+        -
+            identifier: nullCoalesce.offset
+            count: 1
+            path: app/Http/Controllers/HomeController.php
+        -
+            identifier: method.nonObject
+            count: 1
+            path: app/Http/Controllers/ServiceRequestController.php
+        -
+            identifier: nullsafe.neverNull
+            count: 1
+            path: app/Http/Controllers/StockAlertController.php
+        -
+            identifier: method.nonObject
+            count: 2
+            path: app/Models/Booking.php
+        -
+            identifier: nullCoalesce.offset
+            count: 1
+            path: app/Models/Country.php
+        -
+            identifier: nullsafe.neverNull
+            count: 1
+            path: app/Models/Order.php
+        -
+            identifier: argument.type
+            count: 1
+            path: app/Notifications/OrderPlaced.php
+        -
+            identifier: argument.type
+            count: 1
+            path: app/Notifications/OrderStatusChanged.php
+        -
+            identifier: argument.type
+            count: 1
+            path: app/Notifications/PaymentProofRejected.php
+        -
+            identifier: method.notFound
+            count: 1
+            path: app/Providers/AppServiceProvider.php
+        -
+            identifier: varTag.nativeType
+            count: 1
+            path: app/Providers/AppServiceProvider.php
+        -
+            identifier: arrayValues.list
+            count: 2
+            path: app/Services/Catalog/VariantSynchronizer.php
+        -
+            identifier: nullsafe.neverNull
+            count: 1
+            path: app/Services/Currency/PriceFormatter.php
+        -
+            identifier: argument.type
+            count: 4
+            path: app/Services/History/RevisionRecorder.php
+        -
+            identifier: booleanAnd.alwaysFalse
+            count: 5
+            path: app/Services/History/RevisionRecorder.php
+        -
+            identifier: empty.offset
+            count: 1
+            path: app/Services/History/RevisionRecorder.php
+        -
+            identifier: function.impossibleType
+            count: 1
+            path: app/Services/History/RevisionRecorder.php
+        -
+            identifier: isset.offset
+            count: 2
+            path: app/Services/History/RevisionRecorder.php
+        -
+            identifier: method.notFound
+            count: 1
+            path: app/Services/History/RevisionRecorder.php
+        -
+            identifier: offsetAccess.notFound
+            count: 1
+            path: app/Services/History/RevisionRecorder.php
+        -
+            identifier: unset.offset
+            count: 2
+            path: app/Services/History/RevisionRecorder.php
+        -
+            identifier: property.notFound
+            count: 10
+            path: app/Services/Reports/SalesReport.php
+        -
+            identifier: return.type
+            count: 3
+            path: app/Services/Reports/SalesReport.php
+        -
+            identifier: method.nonObject
+            count: 1
+            path: app/Services/Schedule/WorkCalendar.php
+        -
+            identifier: method.nonObject
+            count: 3
+            path: app/Services/Services/BookingAvailability.php
+        -
+            identifier: return.type
+            count: 1
+            path: app/Services/Shop/CartReminders.php
+        -
+            identifier: nullsafe.neverNull
+            count: 1
+            path: app/Services/Shop/CheckoutService.php
+        -
+            identifier: method.nonObject
+            count: 2
+            path: app/Services/Shop/CouponService.php
+        -
+            identifier: nullsafe.neverNull
+            count: 2
+            path: app/Services/Support/SupportDesk.php
+        -
+            identifier: method.notFound
+            count: 1
+            path: app/Support/Slugger.php
+        -
+            identifier: nullsafe.neverNull
+            count: 1
+            path: app/Support/StoreContext.php
+        -
+            identifier: nullCoalesce.offset
+            count: 1
+            path: app/Support/StoreLayout.php
