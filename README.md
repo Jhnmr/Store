@@ -12,7 +12,8 @@ configuran sin tocar código.
 
 > Estado: **las 6 fases están terminadas**; falta publicarla en un servidor real. Ver [docs/ROADMAP.md](docs/ROADMAP.md)
 > para lo que sigue y [docs/HISTORIAL.md](docs/HISTORIAL.md) para lo que se ha hecho.
-> **Demo pública:** ver [docs/DEMO.md](docs/DEMO.md) (Render, plan gratuito).
+> **Demo pública:** [tienda-demo-ofse.onrender.com](https://tienda-demo-ofse.onrender.com) (plan gratuito: tarda cerca de un
+> minuto en despertar). Detalles en [docs/DEMO.md](docs/DEMO.md).
 
 ![Recorrido: inicio, tienda, producto y carrito](docs/capturas/recorrido.gif)
 
