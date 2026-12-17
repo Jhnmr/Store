@@ -2,6 +2,17 @@
 
 Registro de lo que se ha hecho, de la más reciente a la más antigua.
 
+## 2026-12-17 · Demo pública, capturas y análisis estático
+
+- Demo pública gratuita en Render (`render.yaml`, `docker/demo/`, guía en `docs/DEMO.md`). `store:demo` acepta
+  `STORE_DEMO_PUBLIC=true` para correr fuera del entorno local y le pone nombre y color a la tienda de muestra.
+- Ilustraciones de muestra más claras: camiseta, polo, pantalón, tenis, sandalias, gorra, mochila y casa para los
+  servicios (antes eran cilindros iguales y los servicios no tenían imagen).
+- Portada sin imagen con un degradado del color principal de la tienda; menos espacio arriba en el teléfono.
+- `TRUSTED_PROXIES` para servir bien con HTTPS detrás de un proxy.
+- CI: pruebas con cobertura (pcov) y un job de Larastan nivel 5.
+- README con GIF del recorrido, capturas de escritorio y teléfono, diagrama y badges.
+
 ## 2026-12-16 · Probar en local: arranques rápidos
 
 - `probar-local.sh` solo instala composer y npm cuando cambian `composer.lock` o `package-lock.json` (o faltan

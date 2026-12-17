@@ -1,0 +1,11 @@
+# Análisis estático con Larastan (PHPStan para Laravel). En CI: ver .github/workflows/tests.yml
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    level: 5

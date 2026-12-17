@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Detrás de un proxy con HTTPS (Render, Cloudflare...): TRUSTED_PROXIES=* o una lista de IPs separadas por coma.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
         // Rastreo avisa los cambios de estado con su propia firma (ver RastreoWebhookController).
         $middleware->validateCsrfTokens(except: ['webhooks/rastreo']);
         $middleware->web(append: [

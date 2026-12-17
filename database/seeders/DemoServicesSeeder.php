@@ -30,6 +30,7 @@ class DemoServicesSeeder extends Seeder
             ?? Category::query()->create([
                 'name' => ['es' => 'Servicios', 'en' => 'Services'],
                 'slug' => Slugger::unique(Category::class, 'Servicios'),
+                'image' => DemoCatalogSeeder::image('categories/demo-servicios.webp', '#bc6c25', 'house'),
                 'active' => true,
                 'sort' => 10,
             ]);
@@ -62,6 +63,8 @@ class DemoServicesSeeder extends Seeder
                 'featured' => $mode !== 'quote',
             ]);
             $variants->sync($product, []);
+            $palette = ['#bc6c25', '#577590', '#6a994e', '#9d4edd'];
+            $product->images()->create(['path' => DemoCatalogSeeder::image("products/demo-{$product->id}-0.webp", $palette[$product->id % 4], 'house'), 'sort' => 0]);
         }
     }
 }

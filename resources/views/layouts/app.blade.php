@@ -105,7 +105,7 @@
         </div></nav>
     </header>
 
-    <main class="flex-grow-1 py-5">
+    <main class="flex-grow-1 py-4 py-md-5">
         <div class="container">
             @if ($previewTemplate = request()->attributes->get('template_preview'))
                 <div class="alert alert-warning small py-2 mb-4 d-flex flex-wrap gap-2 align-items-center" role="status">

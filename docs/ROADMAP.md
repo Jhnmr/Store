@@ -54,6 +54,7 @@ Lo que falta por hacer, por fases. Se marca cada punto al terminarlo.
 - [x] Copias de seguridad y guía de publicación (`docs/PUBLICAR.md`)
 - [x] Probar la tienda en local con un solo comando y datos de prueba (`docs/PROBAR-EN-LOCAL.md`)
 - [ ] Contratar hosting y dominio, y publicar (lo hace el dueño con la guía)
+- [x] Demo pública gratuita para el portafolio (`docs/DEMO.md`)
 
 ## Después del lanzamiento
 - [ ] Verificación en dos pasos para el personal

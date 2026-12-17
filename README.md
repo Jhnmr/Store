@@ -1,11 +1,42 @@
 # Tienda en línea
 
+[![Pruebas](https://github.com/Jhnmr/Store/actions/workflows/tests.yml/badge.svg)](https://github.com/Jhnmr/Store/actions/workflows/tests.yml)
+![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777bb4?logo=php&logoColor=white)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-ff2d20?logo=laravel&logoColor=white)
+![Larastan](https://img.shields.io/badge/Larastan-nivel%205-2a6f97)
+![Pruebas](https://img.shields.io/badge/pruebas-216-success)
+
 Tienda en línea modular y parametrizable hecha con **Laravel 13** y **Bootstrap 5.3**. El mismo código sirve para
 una tienda de productos (ropa, calzado…) o de servicios: nombre, colores, logo, países, monedas e idiomas se
 configuran sin tocar código.
 
-> Estado: **fase 2 de 6** (usuarios, roles y panel). Ver [docs/ROADMAP.md](docs/ROADMAP.md) para lo que falta y
-> [docs/HISTORIAL.md](docs/HISTORIAL.md) para lo que se ha hecho.
+> Estado: **las 6 fases están terminadas**; falta publicarla en un servidor real. Ver [docs/ROADMAP.md](docs/ROADMAP.md)
+> para lo que sigue y [docs/HISTORIAL.md](docs/HISTORIAL.md) para lo que se ha hecho.
+> **Demo pública:** ver [docs/DEMO.md](docs/DEMO.md) (Render, plan gratuito).
+
+![Recorrido: inicio, tienda, producto y carrito](docs/capturas/recorrido.gif)
+
+| Catálogo | Producto | Reportes del panel |
+| --- | --- | --- |
+| ![Catálogo](docs/capturas/catalogo.jpg) | ![Producto](docs/capturas/producto.jpg) | ![Reportes](docs/capturas/reportes.jpg) |
+
+| Móvil: inicio | Móvil: tienda | Móvil: producto |
+| --- | --- | --- |
+| ![Inicio en el teléfono](docs/capturas/movil-inicio.jpg) | ![Tienda en el teléfono](docs/capturas/movil-catalogo.jpg) | ![Producto en el teléfono](docs/capturas/movil-producto.jpg) |
+
+## Cómo está armada
+
+```mermaid
+flowchart LR
+    C[Cliente<br/>navegador o PWA] --> W[Tienda Laravel<br/>Blade + Bootstrap]
+    P[Personal<br/>/admin] --> W
+    W --> DB[(MySQL / SQLite)]
+    W --> FX[API de tipo de cambio]
+    W --> PAY[Pasarelas de pago<br/>BAC · Pagadito · PayPal]
+    W -- pedido pagado, API con token --> R[Rastreo<br/>entregas y transportistas]
+    R -- webhook firmado con cambios de estado --> W
+    W --> M[Correo<br/>SMTP / Brevo]
+```
 
 ## Qué incluye hoy
 
@@ -105,7 +136,7 @@ En producción, el programador de tareas se activa con un cron que ejecute `php 
 | `config/store.php` | Valores por defecto de la tienda |
 | `lang/` | Traducciones |
 | `docs/` | Historial, decisiones y hoja de ruta |
-| `docker/` | Configuración de PHP y Nginx para desarrollo |
+| `docker/` | PHP y Nginx para desarrollo; `docker/demo` para la demo pública |
 
 ## Licencia
 
